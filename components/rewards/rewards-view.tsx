@@ -384,8 +384,8 @@ export function RewardsView({ initialSummary, initialLedger, user }: RewardsView
               <div className="text-xs text-amber-200/90 leading-relaxed">
                 <span className="font-bold">{locale === "en" ? "Legal Notice & Transparency:" : "Hukuki Bilgilendirme ve Güvence:"} </span>
                 {locale === "en"
-                  ? "This calculation is a transparent motivation simulation based on annual net company profit and real community participant scores. It does not constitute a guaranteed commercial bond, dividend right, or financial promissory note."
-                  : "Bu hesaplama, şirketin yıl sonu bağımsız denetimden geçmiş net kârına ve platformdaki tüm kullanıcıların topladığı toplam puan havuzuna göre dinamik olarak hesaplanan bir motivasyon simülasyonudur. Kesin bir senet, ticari temettü taahhüdü veya borç niteliği taşımaz."}
+                  ? "This calculation is a transparent motivation simulation based on annual net company profit and real community participant scores. It does not constitute a guaranteed commercial bond, dividend right, or financial promissory note. Apple Inc. and Google LLC are not sponsors of, affiliated with, or involved in this community program."
+                  : "Bu hesaplama, şirketin yıl sonu bağımsız denetimden geçmiş net kârına ve platformdaki tüm kullanıcıların topladığı toplam puan havuzuna göre dinamik olarak hesaplanan bir motivasyon simülasyonudur. Kesin bir senet, ticari temettü taahhüdü veya borç niteliği taşımaz. Apple Inc. ve Google LLC bu topluluk programının sponsoru değildir ve herhangi bir bağlantısı bulunmamaktadır."}
               </div>
             </div>
           </div>
@@ -654,6 +654,12 @@ export function RewardsView({ initialSummary, initialLedger, user }: RewardsView
                     : "Yeni yıla başlarken o güne kadarki aktif kayıtların üzerinden hesaplanır: (Toplam Pin × 10 × %20) + (Tamamlanan Rota × 50 × %20) + (Sosyal İlişki × 20 × %20) + (Görülen Yer × 2 × %20). Diğer puan kalemleri sonraki yıla taşınmaz; tüm oran hesaplamalarında ondalıklar en yakın tam sayıya yuvarlanır."}
                 </p>
               </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+              {locale === "en"
+                ? "Platform Notice: Apple Inc. and Google LLC are not sponsors of, affiliated with, or in any way involved in AllTripX community points, badges, or seasonal reward simulations."
+                : "Platform Bildirimi: Apple Inc. ve Google LLC, AllTripX topluluk puan, rozet veya sezonluk ödül simülasyonlarının sponsoru değildir ve bu programlarla herhangi bir bağlantısı veya sorumluluğu bulunmamaktadır."}
             </div>
           </div>
         </div>

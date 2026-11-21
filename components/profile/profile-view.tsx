@@ -29,9 +29,16 @@ import {
   Users,
   X,
   Coins,
+  Trash2,
+  AlertTriangle,
+  FileText,
+  LifeBuoy,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { getMutedTravelersAction, unmuteTravelerAction } from "@/lib/actions/social";
+import { deleteMyAccountAction } from "@/lib/actions/account";
 import { POPULAR_COUNTRIES } from "@/lib/world-cities";
 import { useTranslation } from "@/lib/i18n/context";
 import { Locale } from "@/lib/i18n/types";
@@ -47,8 +54,43 @@ const PRESET_AVATARS = [
 ];
 
 export function ProfileView({ initialData }: ProfileViewProps) {
+  const router = useRouter();
   const { locale, setLanguage, t, supportedLocales } = useTranslation();
   const [activeTab, setActiveTab] = useState<"info" | "wallet" | "password">("info");
+
+  // Hesap Silme (Apple 5.1.1(v) & Google Play) Modal State
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+
+  async function handlePermanentAccountDelete(e: React.FormEvent) {
+    e.preventDefault();
+    setIsDeletingAccount(true);
+    try {
+      const res = await deleteMyAccountAction({
+        password: deletePassword,
+        confirmationText: deleteConfirmText,
+      });
+      if (res.success) {
+        toast.success(
+          locale === "en"
+            ? "Your account has been permanently deleted."
+            : "Hesabınız ve tüm verileriniz kalıcı olarak silindi."
+        );
+        setIsDeleteModalOpen(false);
+        router.push("/login?deleted=1");
+        router.refresh();
+      } else {
+        toast.error(
+          res.error ||
+            (locale === "en" ? "Could not delete account." : "Hesap silinemedi.")
+        );
+      }
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  }
 
   // Profil Form State
   const [fullName, setFullName] = useState(initialData.user.fullName);
@@ -978,6 +1020,157 @@ export function ProfileView({ initialData }: ProfileViewProps) {
       {activeTab === "wallet" && (
         <div className="space-y-6 animate-in fade-in duration-200">
           <PointsWalletCard />
+        </div>
+      )}
+
+      {/* Yasal, Destek ve Hesap Yönetimi (Apple App Store 5.1.1(v) & Google Play Uyumluluğu) */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/privacy"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white transition-colors min-h-[44px]"
+            >
+              <ShieldCheck className="w-4 h-4 text-cyan-400" />
+              <span>{locale === "en" ? "Privacy Policy" : "Gizlilik Politikası"}</span>
+            </Link>
+            <Link
+              href="/terms"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white transition-colors min-h-[44px]"
+            >
+              <FileText className="w-4 h-4 text-cyan-400" />
+              <span>{locale === "en" ? "Terms of Use" : "Kullanım Koşulları"}</span>
+            </Link>
+            <Link
+              href="/support"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-white transition-colors min-h-[44px]"
+            >
+              <LifeBuoy className="w-4 h-4 text-cyan-400" />
+              <span>{locale === "en" ? "Support" : "Destek"}</span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-rose-950/25 border border-rose-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+              <h4 className="text-xs font-black text-rose-300 uppercase tracking-wider">
+                {locale === "en" ? "Danger Zone — Delete Account" : "Tehlikeli Bölge — Hesabı Sil"}
+              </h4>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              {locale === "en"
+                ? "Permanently delete your AllTripX account, map pins, routes, connections, messages, and points. This action cannot be undone."
+                : "AllTripX hesabınızı, harita pinlerinizi, rotalarınızı, bağlantılarınızı, mesajlarınızı ve puanlarınızı kalıcı olarak silin. Bu işlem geri alınamaz."}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDeletePassword("");
+              setDeleteConfirmText("");
+              setIsDeleteModalOpen(true);
+            }}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white text-xs font-bold transition-all cursor-pointer min-h-[44px] shrink-0"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>{locale === "en" ? "Delete My Account" : "Hesabımı Kalıcı Olarak Sil"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Kalıcı Hesap Silme Çift Onay Modalı */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 z-[3200] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl bg-slate-900 border border-rose-800/60 shadow-2xl overflow-hidden">
+            <div className="p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <h3 className="font-black text-base text-white">
+                  {locale === "en" ? "Permanently Delete Account" : "Hesabı Kalıcı Olarak Sil"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handlePermanentAccountDelete} className="p-5 space-y-4">
+              <p className="text-xs text-rose-200 bg-rose-950/50 border border-rose-900/50 rounded-2xl p-3.5 leading-relaxed">
+                {locale === "en"
+                  ? "All your travel map pins, routes, visited landmarks, messages, friend connections, and points ledger will be permanently erased and cannot be recovered."
+                  : "Tüm seyahat pinleriniz, rotalarınız, görülen mekanlarınız, mesajlarınız, arkadaş bağlantılarınız ve puan defteriniz kalıcı olarak silinecek ve geri getirilemeyecektir."}
+              </p>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                  {locale === "en" ? "Current Password *" : "Mevcut Parolanız *"}
+                </label>
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500 min-h-[44px]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                  {locale === "en"
+                    ? 'Type "DELETE" to confirm *'
+                    : 'Onaylamak için "SİL" yazın *'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder={locale === "en" ? "DELETE" : "SİL"}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500 min-h-[44px]"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsDeleteModalOpen(false)}
+                  disabled={isDeletingAccount}
+                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer min-h-[44px]"
+                >
+                  {locale === "en" ? "Cancel" : "Vazgeç"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isDeletingAccount || !deletePassword || !deleteConfirmText}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer min-h-[44px]"
+                >
+                  {isDeletingAccount ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{locale === "en" ? "Deleting..." : "Siliniyor..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-4 h-4" />
+                      <span>{locale === "en" ? "Confirm Permanent Deletion" : "Kalıcı Silmeyi Onayla"}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

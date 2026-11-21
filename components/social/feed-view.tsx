@@ -11,6 +11,7 @@ import {
   disconnectTravelerAction,
 } from "@/lib/actions/social";
 import { sendTravelerConnectionRequest } from "@/lib/actions/search-travelers";
+import { reportContentAction, type ReportReason } from "@/lib/actions/reports";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { triggerFloatingPoints } from "@/components/points/floating-points-effect";
@@ -38,6 +39,7 @@ import {
   EyeOff,
   X,
   Loader2,
+  Flag,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/i18n/context";
@@ -73,6 +75,56 @@ export function FeedView({ initialFeed, currentUserId }: FeedViewProps) {
   const [isMutedModalOpen, setIsMutedModalOpen] = useState(false);
   const [mutedList, setMutedList] = useState<MutedUserItem[]>([]);
   const [loadingMutedList, setLoadingMutedList] = useState(false);
+
+  // İçerik Bildirme (UGC Report - Apple 1.2) Modalı
+  const [reportTarget, setReportTarget] = useState<{
+    targetType: "visit" | "trip";
+    targetId: string;
+    reportedUserId: string;
+    authorName: string;
+  } | null>(null);
+  const [reportReason, setReportReason] = useState<ReportReason>("inappropriate");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportAlsoMute, setReportAlsoMute] = useState(true);
+  const [submittingReport, setSubmittingReport] = useState(false);
+
+  async function handleSubmitReport(e: React.FormEvent) {
+    e.preventDefault();
+    if (!reportTarget) return;
+    setSubmittingReport(true);
+    try {
+      const res = await reportContentAction({
+        targetType: reportTarget.targetType,
+        targetId: reportTarget.targetId,
+        reportedUserId: reportTarget.reportedUserId,
+        reason: reportReason,
+        details: reportDetails.trim() || undefined,
+        alsoMuteUser: reportAlsoMute,
+      });
+      if (res.success) {
+        if (reportAlsoMute) {
+          setFeedItems((prev) =>
+            prev.filter((it) => it.author.id !== reportTarget.reportedUserId)
+          );
+        }
+        toast.success(
+          locale === "en"
+            ? "Report received. Our moderation team will review it within 24 hours."
+            : "Bildiriminiz alındı. Moderasyon ekibimiz en geç 24 saat içinde inceleyecektir."
+        );
+        setReportTarget(null);
+        setReportDetails("");
+        setReportReason("inappropriate");
+      } else {
+        toast.error(
+          res.error ||
+            (locale === "en" ? "Could not submit report." : "Bildirim gönderilemedi.")
+        );
+      }
+    } finally {
+      setSubmittingReport(false);
+    }
+  }
 
   // Filtreleme
   const filteredItems = feedItems.filter((item) => {
@@ -505,10 +557,30 @@ export function FeedView({ initialFeed, currentUserId }: FeedViewProps) {
                               onClick={() =>
                                 handleHideTraveler(item.author.id, item.author.fullName)
                               }
-                              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer text-left"
+                              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer text-left min-h-[40px]"
                             >
                               <EyeOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                               <span>{t("feed.hideTraveler")}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenActionMenu({});
+                                setReportReason("inappropriate");
+                                setReportDetails("");
+                                setReportAlsoMute(true);
+                                setReportTarget({
+                                  targetType: item.type,
+                                  targetId: item.id,
+                                  reportedUserId: item.author.id,
+                                  authorName: item.author.fullName,
+                                });
+                              }}
+                              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 rounded-xl transition-colors cursor-pointer text-left min-h-[40px]"
+                            >
+                              <Flag className="w-3.5 h-3.5 shrink-0" />
+                              <span>{locale === "en" ? "Report Content" : "İçeriği Bildir"}</span>
                             </button>
                           </div>
                         )}
@@ -788,6 +860,143 @@ export function FeedView({ initialFeed, currentUserId }: FeedViewProps) {
                 ))
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* İçerik Bildir (UGC Report) Modalı */}
+      {reportTarget && (
+        <div className="fixed inset-0 z-[3200] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Flag className="w-5 h-5 text-rose-400" />
+                <h3 className="font-extrabold text-base text-white">
+                  {locale === "en" ? "Report Content" : "İçeriği Bildir"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReportTarget(null)}
+                className="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitReport} className="p-4 sm:p-5 space-y-4">
+              <p className="text-xs text-slate-400">
+                {locale === "en"
+                  ? `Select a reason for reporting content from ${reportTarget.authorName}.`
+                  : `${reportTarget.authorName} adlı kullanıcının paylaşımını bildirme nedeninizi seçin.`}
+              </p>
+
+              <div className="grid grid-cols-1 gap-2">
+                {(
+                  [
+                    {
+                      value: "inappropriate" as const,
+                      labelTr: "Uygunsuz veya zararlı içerik",
+                      labelEn: "Inappropriate or objectionable content",
+                    },
+                    {
+                      value: "spam" as const,
+                      labelTr: "Spam veya reklam",
+                      labelEn: "Spam or unwanted promotion",
+                    },
+                    {
+                      value: "harassment" as const,
+                      labelTr: "Taciz veya nefret söylemi",
+                      labelEn: "Harassment or hate speech",
+                    },
+                    {
+                      value: "misleading" as const,
+                      labelTr: "Yanıltıcı veya sahte konum/bilgi",
+                      labelEn: "Misleading or fake location/info",
+                    },
+                    {
+                      value: "other" as const,
+                      labelTr: "Diğer",
+                      labelEn: "Other",
+                    },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setReportReason(opt.value)}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer min-h-[44px] ${
+                      reportReason === opt.value
+                        ? "bg-rose-500/15 border-rose-500/50 text-rose-200"
+                        : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700"
+                    }`}
+                  >
+                    {locale === "en" ? opt.labelEn : opt.labelTr}
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-1">
+                  {locale === "en" ? "Additional details (optional)" : "Ek açıklama (opsiyonel)"}
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={500}
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder={
+                    locale === "en"
+                      ? "Provide brief context for our moderation team..."
+                      : "Moderasyon ekibi için kısa açıklama yazabilirsiniz..."
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none"
+                />
+              </div>
+
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer min-h-[44px]">
+                <input
+                  type="checkbox"
+                  checked={reportAlsoMute}
+                  onChange={(e) => setReportAlsoMute(e.target.checked)}
+                  className="w-4 h-4 rounded accent-rose-500"
+                />
+                <span className="text-xs text-slate-300">
+                  {locale === "en"
+                    ? "Also hide this traveler from my feed immediately"
+                    : "Bu gezgini akışımdan da anında gizle"}
+                </span>
+              </label>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setReportTarget(null)}
+                  disabled={submittingReport}
+                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer min-h-[44px]"
+                >
+                  {locale === "en" ? "Cancel" : "Vazgeç"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingReport}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold disabled:opacity-50 cursor-pointer min-h-[44px]"
+                >
+                  {submittingReport ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{locale === "en" ? "Sending..." : "Gönderiliyor..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Flag className="w-4 h-4" />
+                      <span>{locale === "en" ? "Submit Report" : "Bildirimi Gönder"}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AllTripX</string>
+    <string name="title_activity_main">AllTripX</string>
+    <string name="package_name">com.alltripx.app</string>
+    <string name="custom_url_scheme">com.alltripx.app</string>
+</resources>

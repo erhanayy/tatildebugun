@@ -6,3 +6,7 @@ node_modules/
 env.secret.yaml
 sifreler.md
 *.log
+ios/
+android/
+assets/
+mobile-shell/

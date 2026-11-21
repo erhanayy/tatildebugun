@@ -1,12 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { getServerLocale } from "@/lib/i18n/server";
 import { FloatingPointsContainer } from "@/components/points/floating-points-effect";
+import { NativeAppInitializer } from "@/components/mobile/native-app-initializer";
 
 const inter = Inter({ subsets: ["latin"] });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#020617",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alltripx.com"),
@@ -50,6 +59,7 @@ export default async function RootLayout({
     <html lang={initialLocale} suppressHydrationWarning>
       <body className={inter.className}>
         <LanguageProvider initialLocale={initialLocale}>
+          <NativeAppInitializer />
           {children}
           <Toaster position="top-right" richColors />
           <FloatingPointsContainer />

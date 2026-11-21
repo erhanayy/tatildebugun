@@ -314,7 +314,7 @@ export function LandingView() {
             <span>© 2026 AllTripX Platform. {isEn ? "All rights reserved." : "Tüm hakları saklıdır."}</span>
           </div>
 
-          <div className="flex items-center gap-4 text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-400">
             <button
               type="button"
               onClick={() => setLanguage("en")}
@@ -330,6 +330,22 @@ export function LandingView() {
             >
               Türkçe
             </button>
+            <span>•</span>
+            <Link href="/privacy" className="hover:text-white transition-colors">
+              {isEn ? "Privacy" : "Gizlilik"}
+            </Link>
+            <span>•</span>
+            <Link href="/terms" className="hover:text-white transition-colors">
+              {isEn ? "Terms" : "Koşullar"}
+            </Link>
+            <span>•</span>
+            <Link href="/support" className="hover:text-white transition-colors">
+              {isEn ? "Support" : "Destek"}
+            </Link>
+            <span>•</span>
+            <Link href="/delete-account" className="hover:text-white transition-colors">
+              {isEn ? "Delete Account" : "Hesap Silme"}
+            </Link>
             <span>•</span>
             <Link href="/login" className="hover:text-white transition-colors">
               {isEn ? "Sign In" : "Giriş Yap"}

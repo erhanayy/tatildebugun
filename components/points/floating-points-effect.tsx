@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles, Trophy, Flame } from "lucide-react";
+import { triggerHaptic } from "@/lib/mobile/capacitor-bridge";
 
 export interface FloatingPointEventDetail {
   points: number;
@@ -38,14 +39,8 @@ export function FloatingPointsContainer() {
       const { points, label, multiplier } = customEvent.detail;
       const id = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
-      // Mobile haptic feedback (Section 81.6)
-      if (typeof window !== "undefined" && "vibrate" in navigator) {
-        try {
-          navigator.vibrate([40, 50, 40]);
-        } catch {
-          // ignore if vibration is blocked by browser policy
-        }
-      }
+      // Native iOS/Android Haptics + Web vibrate fallback
+      void triggerHaptic(points < 0 ? "warning" : "success");
 
       setItems((prev) => [...prev.slice(-3), { id, points, label, multiplier }]);
 

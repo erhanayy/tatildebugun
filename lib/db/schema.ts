@@ -588,6 +588,36 @@ export const valueSharePools = pgTable(
 export type ValueSharePool = typeof valueSharePools.$inferSelect;
 export type NewValueSharePool = typeof valueSharePools.$inferInsert;
 
+// --- 22. UGC İçerik & Kullanıcı Bildirimleri (Content Reports - Apple 1.2 & Google Play) ---
+export const contentReports = pgTable(
+  "content_reports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reporterId: uuid("reporter_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    reportedUserId: uuid("reported_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    targetType: varchar("target_type", { length: 30 }).notNull(), // 'visit' | 'trip' | 'comment' | 'user'
+    targetId: varchar("target_id", { length: 100 }).notNull(),
+    reason: varchar("reason", { length: 50 }).notNull(), // 'spam' | 'harassment' | 'inappropriate' | 'misleading' | 'other'
+    details: text("details"),
+    status: varchar("status", { length: 20 }).default("pending").notNull(), // 'pending' | 'reviewed' | 'dismissed' | 'action_taken'
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    reporterIdx: index("content_reports_reporter_idx").on(table.reporterId),
+    reportedUserIdx: index("content_reports_reported_user_idx").on(table.reportedUserId),
+    statusIdx: index("content_reports_status_idx").on(table.status),
+    createdAtIdx: index("content_reports_created_at_idx").on(table.createdAt),
+  })
+);
+
+export type ContentReport = typeof contentReports.$inferSelect;
+export type NewContentReport = typeof contentReports.$inferInsert;
+
+
 
 
 

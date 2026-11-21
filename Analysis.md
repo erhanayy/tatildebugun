@@ -4922,3 +4922,70 @@ Kullanıcının *"Tatildeyim kısmından görülen her bir yere 2 puan vermek is
 3. `components/partners/travel-deals-bar.tsx` (TR/EN, mobil-first) + `tatildeyim-view.tsx`, `city-places-accordion.tsx` ve `trip-routes-drawer.tsx` entegrasyonu.
 4. `lib/actions/partners.ts` + `app/admin/partners/page.tsx` + `app/admin/page.tsx` kartı.
 5. `npx tsc --noEmit`, `npm run build` ve izole affiliate doğrulama testleri.
+
+---
+
+## 97. AllTripX Mobil v1.0.0 (iOS App Store & Google Play — IAP-Free) Lansman Mimarisi & Mağaza Uyumluluk Analizi
+
+Kullanıcının *"Şimdi Bir mobil Label at. Mobil versiyonu çıkalım artık, Apple ve Google gönderelim. İlkini içinde satınalmalar olmadan gönderelim demiştik. Gönderdikten üzerine artık getiri modellerimizi geliştiriyor olacağız."* talimatı doğrultusunda:
+- `10b9e49` commit'i üzerine **`mobile-v1.0.0-base`** yerel Git etiketi (label/tag) oluşturuldu (Kural 2 gereği GitHub'a henüz push edilmedi).
+- Mevcut web uygulaması (`https://alltripx.com`, `v2.7.1`) Apple App Store ve Google Play **v1.0.0** inceleme kurallarına göre denetlendi ve eksiksiz mağaza hazırlık mimarisi çıkarıldı.
+
+### 97.1. Mimari Seçim: Capacitor Hybrid Native Shell (`com.alltripx.app`)
+- **Uygulama Adı:** `AllTripX`
+- **Kimlik (iOS Bundle ID & Android Application ID):** `com.alltripx.app`
+- **İlk Mağaza Sürümü:** `1.0.0` (Build `1`) — **Satın Alma / Ödeme Yok (IAP-Free)**
+- **Çalışma Modeli:** Capacitor (`capacitor.config.ts`) güvenli `https://alltripx.com` canlı sunucusunu sarar (`server.url`), yanında gömülü yerel `mobile-shell/` (çevrimdışı ekran ve splash varlıkları) bulunur.
+- **Avantaj:** Next.js App Router, Server Actions, Auth.js oturumları ve veritabanı tek kod tabanından çalışır; v1.0.0 mağazadan onaylandıktan sonra web üzerinden geliştirilen özellikler anında mobilde de görünür, Faz 2'de (v1.1.0) yalnızca RevenueCat IAP eklentisi eklenip mağaza güncellenir.
+
+### 97.2. Mağaza Onay Riskleri & Zorunlu Ön Koşullar (Pre-Submission Compliance Audit)
+Mevcut kod tabanı incelendiğinde **Apple App Store ve Google Play'den tek seferde onay almak için** paketlemeden önce kapatılması zorunlu 5 madde tespit edilmiştir:
+1. **Uygulama İçi Hesap Silme (KRİTİK — Apple 5.1.1(v) & Google Play Data Deletion):**
+   - Mevcut `/profile` ekranında hesap silme aksiyonu bulunmamaktadır. Bu olmadan hem Apple hem Google **kesin red** verir.
+   - **Çözüm:** `/profile` sayfasına çift onaylı **"Hesabımı Kalıcı Olarak Sil / Delete My Account"** akışı (`deleteMyAccountAction` — kullanıcı ve ilişkili verilerin güvenli silinmesi/anonimleştirilmesi + oturum sonlandırma) + giriş gerektirmeyen `https://alltripx.com/delete-account` bilgilendirme sayfası eklenecektir.
+2. **Herkese Açık Yasal & Destek URL'leri (Giriş Yapmadan Erişilebilir):**
+   - Mağaza formlarında zorunlu olan açık sayfalar eklenecektir (TR/EN):
+     - `/privacy` (Gizlilik Politikası)
+     - `/terms` (Kullanım Koşulları / EULA)
+     - `/support` (Destek & İletişim — `hello@alltripx.com`)
+     - `/delete-account` (Hesap ve Veri Silme Politikası)
+3. **Apple 4.2 (Minimum Functionality — "Sadece Web Sitesi" Reddi Önlemi) & Native Eklentiler:**
+   - Uygulamaya gerçek yerel (native) deneyimler kazandıracak Capacitor eklentileri eklenecektir:
+     - `@capacitor/status-bar` & `@capacitor/splash-screen` (koyu tema `#020617` ve AllTripX palmiye açılış ekranı)
+     - `@capacitor/haptics` (pin/mekan işaretlemede titreşim geri bildirimi)
+     - `@capacitor/share` (iOS/Android yerel paylaşım menüsü ile davet/rota paylaşımı)
+     - `@capacitor/app` (Android donanımsal geri tuşu ve deep-link yönetimi)
+     - `@capacitor/network` + şık çevrimdışı (offline) ekranı (tarayıcı hata ekranı yerine)
+   - `app/layout.tsx` içine `viewportFit: "cover"` ve iOS Safe Area (`env(safe-area-inset-top/bottom)`) uyumu eklenecektir.
+4. **Apple 1.2 (UGC — Kullanıcı İçeriği Güvenliği):**
+   - `/feed` gönderileri için mevcut `Mute` (gizle) ve `Disconnect` özelliklerine ek olarak tek tıkla **"İçeriği Bildir / Report"** butonu ve `content_reports` tablosu (geri alınabilir SQL migrasyonu ile) eklenerek sosyal akış incelemesi garanti altına alınacaktır.
+5. **Apple 5.3 & Google Play Puan/Ödül Yasal Şerhi (`/rewards`):**
+   - `components/rewards/rewards-view.tsx` içine resmi **"Apple Inc. ve Google LLC bu topluluk puan/ödül programının sponsoru değildir ve herhangi bir bağlantısı bulunmamaktadır"** (TR & EN) yasal uyarısı eklenecektir.
+
+### 97.3. İki Adımlı Uygulama Planı
+- **Adım A — Web Uyumluluk & Native Köprü Hazırlığı (Tamamlandı — 2026-11-21):**
+  1. **Git Label:** `mobile-v1.0.0-base` etiketi `10b9e49` üzerine oluşturuldu ve kullanıcı onayıyla GitHub'a (`origin`) push edildi.
+  2. **Herkese Açık Mağaza Sayfaları (TR/EN, Mobil-First, Giriş Gerektirmez):** `components/legal/public-page-shell.tsx`, `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/support/page.tsx`, `app/delete-account/page.tsx` ve `components/landing/landing-view.tsx` footer bağlantıları eklendi.
+  3. **Uygulama İçi Kalıcı Hesap Silme (Apple 5.1.1(v) & Google Play):** `lib/actions/account.ts` (`deleteMyAccountAction` — parola + `SİL`/`DELETE` çift doğrulaması, cascade temizlik ve sezon havuzu senkronizasyonu) ve `components/profile/profile-view.tsx` Tehlikeli Bölge kartı & modalı eklendi.
+  4. **UGC İçerik Bildirimi (Apple 1.2):** `scripts/create_content_reports.sql` & `scripts/rollback_content_reports.sql` (Kural 8) canlı Cloud SQL'e uygulandı, `lib/db/schema.ts` (`contentReports`), `lib/actions/reports.ts` (`reportContentAction` — opsiyonel anında `feedMutes`) ve `components/social/feed-view.tsx` `⋮` menüsüne **İçeriği Bildir / Report Content** modalı eklendi.
+  5. **Puan/Ödül Yasal Şerhi (Apple 5.3):** `components/rewards/rewards-view.tsx` içine *"Apple Inc. ve Google LLC sponsor değildir"* (TR & EN) bildirimi eklendi.
+  6. **Capacitor 7 Hybrid Native Shell (`com.alltripx.app`, v1.0.0 Build 1):**
+     - `capacitor.config.ts`, `mobile-shell/index.html`, `lib/mobile/capacitor-bridge.ts`, `components/mobile/native-app-initializer.tsx` (koyu StatusBar `#020617`, SplashScreen, Android geri tuşu, çevrimdışı banner, yerel Share Sheet & Taptic Engine Haptics).
+     - `app/layout.tsx` (`viewportFit: "cover"`), `app/globals.css` & `components/navigation/app-header.tsx` iOS Safe Area desteği.
+     - `scripts/generate_mobile_assets.ts` + `npm run cap:assets` ile 1024×1024 uygulama ikonları ve 2732×2732 splash varlıkları (`74` Android + `7` iOS + `7` PWA) üretildi.
+     - `ios/App/App/Info.plist` (`ITSAppUsesNonExemptEncryption=false`, Fotoğraf/Kamera/Konum kullanım metinleri, `MARKETING_VERSION=1.0.0`) ve `android/app/build.gradle` (`applicationId="com.alltripx.app"`, `versionName="1.0.0"`, `versionCode=1`, `targetSdkVersion=35`, `allowBackup=false`) yapılandırıldı.
+     - `.env.example` (Kural 9: `CAPACITOR_SERVER_URL`), `.gitignore` ve `.gcloudignore` güncellendi.
+  7. **Kalite Kapısı & Yerel Derleme Doğrulaması:**
+     - `npx tsc --noEmit`: 0 hata.
+     - `scripts/test_mobile_store_compliance.ts`: **24/24** başarılı.
+     - `scripts/test_pin_trip_lifecycle.ts`: **56/56** başarılı.
+     - `scripts/test_language_system.ts`: **13/13** başarılı.
+     - `npm run build`: Başarılı (`2.3s`, `18/18` sayfa).
+     - **iOS Native Build (Xcode 16.2 / iPhoneSimulator 18.2 SDK):** `** BUILD SUCCEEDED **` (0 hata) — iPhone 16 Pro Simülatöründe başlatıldı.
+     - **Android Native Build (Gradle + Android Studio JBR JDK 21 / Android SDK 35):** `BUILD SUCCESSFUL` (`android/app/build/outputs/apk/debug/app-debug.apk`, 0 hata) — `Medium_Phone_API_36.1` emülatöründe başlatıldı.
+     - **Geleceğe Hazır Container (10 Native Eklenti):** Web güncellemeleriyle mağaza derlemesi gerektirmeden kullanılabilmesi için `@capacitor/geolocation`, `@capacitor/camera`, `@capacitor/push-notifications`, `@capacitor/local-notifications`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/network`, `@capacitor/share`, `@capacitor/splash-screen`, `@capacitor/status-bar` eklentileri ile Apple (`WhenInUse` konum, kamera/mikrofon/galeri) ve Google Play (`POST_NOTIFICATIONS`, `CAMERA`, `ACCESS_FINE_LOCATION`, Android 13+ Photo Picker uyumlu) izinleri container içine yerleştirildi (`30/30` test geçti).
+     - **Canlı Web Yayını & GitHub (2026-11-21):** Cloud Run `tatilde-bugun-00031-pmq` revizyonu (`v2.8.0`) `https://alltripx.com` üzerinde yayına alındı ve `main` dalına gönderildi.
+- **Adım B — Mağaza Hesapları & Yükleme (Sıradaki Adım):**
+  1. Web tarafındaki yeni mağaza sayfalarının (`/privacy`, `/terms`, `/support`, `/delete-account`, Hesap Silme, İçerik Bildir) `alltripx.com` canlıya deploy edilmesi + GitHub'a push edilmesi (kullanıcı komutu bekleniyor — Kural 2 & 3).
+  2. Apple Developer Program ($99/yıl) ve Google Play Console ($25 tek seferlik) hesaplarının açılması.
+  3. Xcode'da Signing Team seçilerek Archive → TestFlight / App Store gönderimi; Android Studio'da imzalı `.aab` (App Bundle) üretilerek Google Play Console'a yüklenmesi.

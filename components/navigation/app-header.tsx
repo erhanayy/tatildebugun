@@ -31,6 +31,7 @@ import { Contract } from "@/lib/db/schema";
 import { useTranslation } from "@/lib/i18n/context";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { HeaderPointsBadge } from "@/components/points/header-points-badge";
+import { nativeShare, triggerHaptic } from "@/lib/mobile/capacitor-bridge";
 
 interface AppHeaderProps {
   user: {
@@ -66,6 +67,20 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
   function handleWhatsAppShare() {
     const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(inviteMessage)}`;
     window.open(waUrl, "_blank");
+  }
+
+  async function handleNativeShareInvite() {
+    void triggerHaptic("light");
+    const method = await nativeShare({
+      title: "AllTripX",
+      text: inviteMessage,
+      url: inviteUrl,
+    });
+    if (method === "clipboard") {
+      setCopied(true);
+      toast.success(locale === "en" ? "Invite link copied! 📋" : "Davet linki kopyalandı! 📋");
+      setTimeout(() => setCopied(false), 2500);
+    }
   }
 
   const navLinks = [
@@ -124,7 +139,7 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
       {/* Gezgin İlk Kurulum & Gizlilik Tercihleri Sihirbazı */}
       <OnboardingWizard />
 
-      <header className="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-[1500]">
+      <header className="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-[1500] pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           {/* Logo & Marka */}
           <div className="flex items-center gap-4 sm:gap-6">
@@ -375,15 +390,26 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
               </button>
             </div>
 
-            {/* WhatsApp ile Hızlı Paylaş */}
-            <button
-              type="button"
-              onClick={handleWhatsAppShare}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/25 transition-all cursor-pointer"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>{t("inviteModal.shareWaBtn")}</span>
-            </button>
+            {/* Paylaşım Aksiyonları: Yerel Share Sheet + WhatsApp */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={handleNativeShareInvite}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/25 transition-all cursor-pointer min-h-[44px]"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>{locale === "en" ? "Share via App" : "Uygulama ile Paylaş"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWhatsAppShare}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/25 transition-all cursor-pointer min-h-[44px]"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{t("inviteModal.shareWaBtn")}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
