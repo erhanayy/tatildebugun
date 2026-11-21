@@ -66,7 +66,7 @@ export function HeaderPointsBadge({ initialScore = 0, className = "" }: HeaderPo
   return (
     <Link
       href="/rewards"
-      className={`relative flex items-center gap-1.5 px-2.5 h-[38px] rounded-xl border transition-all cursor-pointer group select-none min-h-[38px] ${
+      className={`relative flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 h-[34px] sm:h-[38px] rounded-xl border transition-all cursor-pointer group select-none shrink-0 ${
         isGlowing
           ? "bg-gradient-to-r from-amber-500/30 to-yellow-500/30 border-amber-400 text-amber-200 shadow-lg shadow-amber-500/40 scale-105 animate-pulse"
           : "bg-slate-900/70 hover:bg-slate-800/80 border-amber-500/30 hover:border-amber-400/60 text-amber-300 hover:text-amber-200 shadow-sm shadow-amber-500/10"
@@ -76,16 +76,16 @@ export function HeaderPointsBadge({ initialScore = 0, className = "" }: HeaderPo
     >
       {/* Altın Paralar İkonu */}
       <div className="relative">
-        <Coins className={`w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform ${isGlowing ? "animate-spin" : ""}`} />
+        <Coins className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 group-hover:scale-110 transition-transform ${isGlowing ? "animate-spin" : ""}`} />
         {isGlowing && (
           <Sparkles className="w-3 h-3 text-yellow-300 absolute -top-1.5 -right-1.5 animate-ping" />
         )}
       </div>
 
       {/* Puan Değeri */}
-      <span className="text-xs font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400">
+      <span className="text-[11px] sm:text-xs font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 whitespace-nowrap">
         {points.toLocaleString("tr-TR")}
-        <span className="text-[10px] ml-0.5 opacity-80 uppercase font-bold text-amber-400">Pts</span>
+        <span className="hidden min-[380px]:inline text-[9px] sm:text-[10px] ml-0.5 opacity-80 uppercase font-bold text-amber-400">Pts</span>
       </span>
 
       {/* Masaüstü Zarif İpucu (Tooltip) */}

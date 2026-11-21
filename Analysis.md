@@ -4985,6 +4985,47 @@ Mevcut kod tabanı incelendiğinde **Apple App Store ve Google Play'den tek sefe
      - **Android Native Build (Gradle + Android Studio JBR JDK 21 / Android SDK 35):** `BUILD SUCCESSFUL` (`android/app/build/outputs/apk/debug/app-debug.apk`, 0 hata) — `Medium_Phone_API_36.1` emülatöründe başlatıldı.
      - **Geleceğe Hazır Container (10 Native Eklenti):** Web güncellemeleriyle mağaza derlemesi gerektirmeden kullanılabilmesi için `@capacitor/geolocation`, `@capacitor/camera`, `@capacitor/push-notifications`, `@capacitor/local-notifications`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/network`, `@capacitor/share`, `@capacitor/splash-screen`, `@capacitor/status-bar` eklentileri ile Apple (`WhenInUse` konum, kamera/mikrofon/galeri) ve Google Play (`POST_NOTIFICATIONS`, `CAMERA`, `ACCESS_FINE_LOCATION`, Android 13+ Photo Picker uyumlu) izinleri container içine yerleştirildi (`30/30` test geçti).
      - **Canlı Web Yayını & GitHub (2026-11-21):** Cloud Run `tatilde-bugun-00031-pmq` revizyonu (`v2.8.0`) `https://alltripx.com` üzerinde yayına alındı ve `main` dalına gönderildi.
+
+---
+
+## 98. iPhone / Mobil Üst Menü Taşması, Native Alt Sekme Çubuğu (Bottom Tab Bar) ve Harita Mobil Yerleşim Analizi
+
+iPhone 16 Pro (393px) simülatör testinde paylaşılan ekran görüntüsü üzerinden tespit edilen yerleşim sorunları ve çözüm mimarisi:
+
+### 98.1. Tespit Edilen Kök Nedenler
+1. **`components/navigation/app-header.tsx` (Satır 297 — 8 Sekmenin Tek Satıra Sıkışması):**
+   - Mobilde üstteki 2. satırda 8 öğe (`Pano`, `Keşfet`, `Rota`, `Tatildeyim`, `Gezgin`, `Mesajlar`, `Profil Ayarları`, `Davet`) yan yana `flex` satırında yer almakta ve ~470px genişlik talep ederek 393px ekrandan sağa taşmaktadır (`Pr... Ay...` kesiliyor).
+   - Bu taşma üstteki 1. satırdaki Profil Avatarını, sayfa alt başlığını ve harita kenarını da sağdan kesmektedir (Kural 13 ihlali).
+2. **`app/dashboard/page.tsx` & `components/map/world-map.tsx` (Harita Görüş Alanı & Rozet Kalabalığı):**
+   - Mobilde üstteki 2 satırlık menü + 3 satırlık başlık bloğu + harita içi 3 satırlık büyük beyaz rozetler ekranın yarısından fazlasını kaplayarak haritayı sıkıştırmaktadır.
+
+### 98.2. Önerilen Native Mobil Tasarım (Onay Bekliyor)
+1. **Tek Satırlık Kompakt Mobil Üst Bar (`app-header.tsx`):**
+   - Sol: `🌴 AllTripX` (kompakt) · Sağ: `[🪙 125]` + `[TR]` + `[💬]` + `[🔔]` + `[👤]` — toplam <355px, 360px–430px tüm telefonlarda sağdan sıfır taşma.
+2. **Gerçek iOS / Android Sabit Alt Sekme Çubuğu (`Fixed Bottom Tab Bar`, `md:hidden`):**
+   - Üstteki 2. satır kaldırılır; yerine ekranın en altında iPhone Home Indicator uyumlu (`pb-[env(safe-area-inset-bottom)]`), 5 eşit sütunlu (`grid-cols-5`) native alt menü konur:
+     `Harita` · `Keşfet` · `Radar` · `Tatilde` · `Pasaport` (her biri ≥48px dokunma hedefi, sıfır taşma, Apple 4.2 native UX uyumu).
+   - Masaüstü görünümü (`md+`) aynen korunur.
+3. **Mobil Harita & Dashboard Optimizasyonu (`app/dashboard/page.tsx` & `components/map/world-map.tsx`):**
+   - Mobilde üstteki uzun başlık/açıklama tek kompakt satıra indirilir; harita ekranın üst bölümünde çok daha geniş yer kaplar (`h-[68vh] min-h-[460px]`).
+   - Harita üstündeki `0 Ülke` + `0 Şehir` tek mini hapta (`🌍 0 · 📍 0`) birleştirilir; `Rotalar`, `Geziler` ve `Katman` butonları kompakt mobil haplara çevrilir (`text-[11px]`), haritanın üstünü kapatmaz.
+   - Sağ alttaki `Rota Oluştur` ve `Bayrak Ekle` butonları mobilde taşmayacak şekilde kompaktlaştırılır.
+4. **Sıfır Yatay Taşma Kalkanı:** Tüm kök kapsayıcılarda `max-w-full overflow-x-clip` ve mobil alt sekme boşluğu (`pb-24 md:pb-0`) uygulanır.
+5. **Büyük Avantaj:** Bu değişiklik tamamen **web tarafındadır** — Cloud Run'a tek web deploy ile hem iPhone hem Android uygulamasında mağaza güncellemesi gerekmeden anında düzelir!
+
+### 98.3. Onay Sonrası Uygulanan Değişiklikler (Tamamlandı — 2026-11-21)
+1. **Tek Satırlık Kompakt Mobil Üst Bar & Native Alt Sekme Çubuğu (`components/navigation/app-header.tsx`):**
+   - Üstteki taşan 8 öğeli 2. satır ve mükerrer `Profile & Settings` sekmesi tamamen kaldırıldı.
+   - Üst bar mobilde tek kompakt satır (`h-14 px-3`) haline getirildi: Sol `🌴 AllTripX`, Sağ `[🪙 Puan] [TR/EN] [💬] [🔔] [EA/Profil Fotoğrafı]`. Kullanıcı avatarına (`EA` veya fotoğraf) dokunulduğunda doğrudan `/profile` açılır.
+   - Ekranın altına iPhone Home Indicator uyumlu (`pb-[env(safe-area-inset-bottom)]`) 5 eşit sütunlu (`grid-cols-5`) **Fixed Bottom Tab Bar** eklendi: `Harita/Map`, `Keşfet/Explore`, `Radar`, `Tatilde/Vacation`, `Pasaport/Passport` (İngilizce `"On"` / `"Traveler"` kesilme hatası da giderildi; sekme geçişlerinde hafif native Haptic geri bildirimi eklendi).
+2. **Kompakt Mobil Bileşenler (`header-points-badge.tsx`, `chat-badge.tsx`, `notification-bell.tsx`, `globals.css`, `profile-view.tsx`):**
+   - Üst bar ikonları mobilde `34x34px` (`sm: 38x38px`) kompakt hale getirildi; bildirim açılır menüsü dar telefonlarda taşmayacak şekilde `w-[calc(100vw-1.5rem)]` hizalandı.
+   - `app/globals.css` içine `body:has(nav[data-mobile-bottom-bar="true"])` ile yalnızca alt menülü sayfalarda güvenli alt boşluk eklendi.
+   - `profile-view.tsx` içine mobil kullanıcılar için **Çıkış Yap / Sign Out** butonu eklendi.
+3. **Mobil Harita & Dashboard Rahatlatma (`app/dashboard/page.tsx`, `components/map/world-map.tsx`, `components/map/map-theme-switcher.tsx`):**
+   - Mobilde üstteki 3 satırlık başlık tek kompakt satıra indirildi, harita `h-[calc(100svh-185px)] min-h-[460px]` yüksekliğine alındı.
+   - Harita üstündeki `Ülke` + `Şehir` tek mini hapta (`🌍 0 · 📍 0`) birleştirildi; `Rotalar`, `Geziler` ve `Katman` butonları `min-h-[34px]` ince haplara, sağ alt butonlar (`Rota Oluştur`, `Bayrak Ekle`) mobilde taşmayan kompakt düzene alındı.
+4. **Kalite Kapısı & Canlı Yayın (2026-11-21):** `npx tsc --noEmit` (0 hata) ve `npm run build` (`18/18`, başarılı). Kullanıcının açık komutuyla Cloud Run `tatilde-bugun-00032-8kj` (`v2.8.1`, `https://alltripx.com` HTTP 200) yayına alındı ve GitHub `main` dalına gönderildi.
 - **Adım B — Mağaza Hesapları & Yükleme (Sıradaki Adım):**
   1. Web tarafındaki yeni mağaza sayfalarının (`/privacy`, `/terms`, `/support`, `/delete-account`, Hesap Silme, İçerik Bildir) `alltripx.com` canlıya deploy edilmesi + GitHub'a push edilmesi (kullanıcı komutu bekleniyor — Kural 2 & 3).
   2. Apple Developer Program ($99/yıl) ve Google Play Console ($25 tek seferlik) hesaplarının açılması.

@@ -33,12 +33,14 @@ import {
   AlertTriangle,
   FileText,
   LifeBuoy,
+  LogOut,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { getMutedTravelersAction, unmuteTravelerAction } from "@/lib/actions/social";
 import { deleteMyAccountAction } from "@/lib/actions/account";
+import { logoutAction } from "@/lib/actions/auth";
 import { POPULAR_COUNTRIES } from "@/lib/world-cities";
 import { useTranslation } from "@/lib/i18n/context";
 import { Locale } from "@/lib/i18n/types";
@@ -1048,6 +1050,15 @@ export function ProfileView({ initialData }: ProfileViewProps) {
               <LifeBuoy className="w-4 h-4 text-cyan-400" />
               <span>{locale === "en" ? "Support" : "Destek"}</span>
             </Link>
+            <form action={logoutAction} className="sm:hidden">
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/50 text-xs font-bold text-rose-300 hover:text-white transition-colors cursor-pointer min-h-[44px]"
+              >
+                <LogOut className="w-4 h-4 text-rose-400" />
+                <span>{locale === "en" ? "Sign Out" : "Çıkış Yap"}</span>
+              </button>
+            </form>
           </div>
         </div>
 

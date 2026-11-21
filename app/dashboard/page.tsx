@@ -181,23 +181,23 @@ export default async function DashboardPage() {
   const visits = dbVisits;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col max-w-full overflow-x-clip">
       {/* Üst Bar / Ortak Navigasyon */}
       <AppHeader user={user} pendingContracts={pendingContracts} />
 
       {/* Ana Gövde */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full space-y-6">
-        {/* Başlık ve Hoş Geldin Mesajı */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <main className="max-w-7xl mx-auto px-2.5 sm:px-6 py-3 sm:py-6 flex-1 w-full space-y-3 sm:space-y-6">
+        {/* Başlık ve Hoş Geldin Mesajı (Mobilde tek kompakt satır, Masaüstünde zengin başlık) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-1 sm:px-0">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-semibold mb-2">
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-semibold mb-2">
               <Compass className="w-3.5 h-3.5" />
               <span>{t("dashboard.badge")}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-lg sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
               {t("dashboard.title")}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="hidden sm:block text-xs sm:text-sm text-slate-400 mt-1">
               {t("dashboard.subtitle")}
             </p>
           </div>

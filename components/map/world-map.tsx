@@ -1103,12 +1103,25 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
   };
 
   return (
-    <div className="relative w-full h-[650px] sm:h-[720px] rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-slate-950">
-      {/* 1. Üst Canlı İstatistik ve Kontrol Barı */}
-      <div className="absolute top-4 left-4 right-4 z-[990] flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+    <div className="relative w-full h-[calc(100svh-185px)] min-h-[460px] sm:h-[720px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-slate-950">
+      {/* 1. Üst Canlı İstatistik ve Kontrol Barı (Mobilde Ultra Kompakt, Masaüstünde Zengin) */}
+      <div className="absolute top-2.5 left-2.5 right-2.5 sm:top-4 sm:left-4 sm:right-4 z-[990] flex flex-wrap items-center justify-between gap-1.5 sm:gap-3 pointer-events-none">
         {/* İstatistik Rozetleri */}
-        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-white">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
+          {/* Mobilde Ülke + Şehir Tek Birleşik Mini Hap */}
+          <div className="flex sm:hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-md border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-800 dark:text-white min-h-[34px]">
+            <span className="inline-flex items-center gap-1">
+              <Globe2 className="w-3.5 h-3.5 text-cyan-500" />
+              <strong className="text-cyan-600 dark:text-cyan-400">{stats.countryCount}</strong>
+            </span>
+            <span className="text-slate-400">·</span>
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-blue-500" />
+              <strong className="text-blue-600 dark:text-blue-400">{stats.cityCount}</strong>
+            </span>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-white">
             <Globe2 className="w-4 h-4 text-cyan-500" />
             <span>
               <strong className="text-cyan-600 dark:text-cyan-400 text-sm">
@@ -1118,7 +1131,7 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-white">
+          <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-white">
             <MapPin className="w-4 h-4 text-blue-500" />
             <span>
               <strong className="text-blue-600 dark:text-blue-400 text-sm">
@@ -1157,15 +1170,15 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
         </div>
 
         {/* Sağ Üst Aksiyonlar: Rotalar, Seyahatler, Reset Zoom & Tema Seçici */}
-        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
           {currentZoom >= 5 && (
             <button
               type="button"
               onClick={handleResetZoom}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg transition-all animate-in fade-in cursor-pointer min-h-[38px]"
+              className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] sm:text-xs font-bold shadow-lg transition-all animate-in fade-in cursor-pointer min-h-[34px] sm:min-h-[38px]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t("map.backToWorld")}</span>
+              <span className="hidden sm:inline">{t("map.backToWorld")}</span>
             </button>
           )}
 
@@ -1173,22 +1186,22 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
           <button
             type="button"
             onClick={() => setIsTripRoutesDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer min-h-[38px]"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-md sm:shadow-lg border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white text-[11px] sm:text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer min-h-[34px] sm:min-h-[38px]"
             title={locale === "en" ? "View and Manage My Routes" : "Rotalarımı Görüntüle ve Yönet"}
           >
-            <Navigation className="w-4 h-4 text-indigo-500" />
-            <span>{t("map.myRoutes")} ({tripsList.length})</span>
+            <Navigation className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-500" />
+            <span>{locale === "en" ? "Routes" : "Rotalar"} ({tripsList.length})</span>
           </button>
 
           {/* Seyahatlerim Çekmece Butonu */}
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer min-h-[38px]"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-md sm:shadow-lg border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white text-[11px] sm:text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer min-h-[34px] sm:min-h-[38px]"
             title={locale === "en" ? "View and Manage All Visits" : "Tüm Seyahatlerimi Gör ve Yönet"}
           >
-            <Compass className="w-4 h-4 text-cyan-500" />
-            <span>{t("map.myTrips")} ({visits.length})</span>
+            <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-500" />
+            <span>{locale === "en" ? "Trips" : "Geziler"} ({visits.length})</span>
           </button>
 
           <MapThemeSwitcher currentTheme={currentTheme} onThemeChange={handleThemeChange} />
@@ -1207,13 +1220,13 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
       </div>
 
       {/* 4. Sağ Alt: + Bayrak Ekle & + Rota Oluştur (Floating Action Buttons) */}
-      <div className="absolute bottom-6 right-6 z-[990] flex items-center gap-3">
+      <div className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 z-[990] flex flex-wrap justify-end items-center gap-2 sm:gap-3 max-w-[calc(100%-1.5rem)]">
         <button
           type="button"
           onClick={() => setIsCreateTripModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs shadow-2xl shadow-indigo-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
+          className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-[11px] sm:text-xs shadow-2xl shadow-indigo-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
         >
-          <Navigation className="w-4 h-4" />
+          <Navigation className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>{locale === "en" ? "Create Route" : "Rota Oluştur"}</span>
         </button>
 
@@ -1227,10 +1240,10 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
             setEditingVisit(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-2xl shadow-cyan-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
+          className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-[11px] sm:text-xs shadow-2xl shadow-cyan-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
         >
-          <Plus className="w-4 h-4" />
-          <span>{locale === "en" ? "Add Pin / Visit" : "Bayrak Ekle"}</span>
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>{locale === "en" ? "Add Pin" : "Bayrak Ekle"}</span>
         </button>
       </div>
 

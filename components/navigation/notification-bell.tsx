@@ -142,25 +142,25 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`relative w-[38px] h-[38px] rounded-xl transition-all cursor-pointer flex items-center justify-center group border ${
+        className={`relative w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded-xl transition-all cursor-pointer flex items-center justify-center group border shrink-0 ${
           isOpen
             ? "bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-amber-500/20"
             : "bg-slate-900/60 border-slate-800/80 text-amber-400 hover:text-amber-300 hover:border-amber-500/40 hover:bg-amber-500/10"
         }`}
         aria-label={t("notifications.title")}
       >
-        <Bell className="w-5 h-5 group-hover:scale-110 transition-transform" />
+        <Bell className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />
 
         {/* Canlı Kırmızı Bildirim Rozeti (Kutunun Sağ Üst Köşesine Ankrajlı) */}
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[20px] h-[20px] px-1 text-[11px] font-black text-white bg-rose-500 rounded-full border-2 border-slate-900 shadow-lg shadow-rose-500/50 animate-pulse">
+          <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-[20px] px-1 text-[10px] sm:text-[11px] font-black text-white bg-rose-500 rounded-full border-2 border-slate-900 shadow-lg shadow-rose-500/50 animate-pulse">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
 
         {/* Tooltip (Menü açık değilken gösterilir) */}
         {!isOpen && (
-          <span className="absolute top-full mt-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900/95 text-slate-100 text-[11px] font-semibold rounded-lg shadow-2xl border border-slate-700/80 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-150 z-50">
+          <span className="hidden sm:block absolute top-full mt-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900/95 text-slate-100 text-[11px] font-semibold rounded-lg shadow-2xl border border-slate-700/80 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-150 z-50">
             {t("notifications.title")} {unreadCount > 0 ? `(${unreadCount} ${t("notifications.newBadge")})` : ""}
             <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-900 border-t border-l border-slate-700/80 rotate-45" />
           </span>
@@ -169,7 +169,7 @@ export function NotificationBell() {
 
       {/* Açılır Bildirim Menüsü (Dropdown) */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-[330px] sm:w-[380px] bg-slate-900/95 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-2xl z-[100] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed sm:absolute top-[calc(3.75rem+env(safe-area-inset-top))] sm:top-auto right-3 sm:right-0 sm:mt-2.5 w-[calc(100vw-1.5rem)] max-w-[360px] sm:w-[380px] bg-slate-900/95 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-2xl z-[1600] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* Başlık Alanı */}
           <div className="p-3.5 px-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-950/40">
             <div className="flex items-center gap-2">

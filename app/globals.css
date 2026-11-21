@@ -80,6 +80,12 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+@media (max-width: 767px) {
+  body:has(nav[data-mobile-bottom-bar="true"]) {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Glassmorphism utilities */
 .glass-panel {
   background: rgba(255, 255, 255, 0.75);

@@ -87,6 +87,7 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
     {
       href: "/dashboard",
       label: t("nav.dashboard") || (locale === "en" ? "World Map" : "Dünya Haritam"),
+      shortLabel: locale === "en" ? "Map" : "Harita",
       icon: Globe,
       active: pathname === "/dashboard",
       colorClass: "text-cyan-400 hover:text-cyan-300",
@@ -96,6 +97,7 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
     {
       href: "/feed",
       label: t("nav.feed") || (locale === "en" ? "Explore Feed" : "Gezgin Akışı"),
+      shortLabel: locale === "en" ? "Explore" : "Keşfet",
       icon: Compass,
       active: pathname.startsWith("/feed"),
       colorClass: "text-emerald-400 hover:text-emerald-300",
@@ -105,6 +107,7 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
     {
       href: "/match",
       label: t("nav.radar") || (locale === "en" ? "Route Radar" : "Rota Radarı"),
+      shortLabel: "Radar",
       icon: Radar,
       active: pathname.startsWith("/match"),
       colorClass: "text-purple-400 hover:text-purple-300",
@@ -114,6 +117,7 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
     {
       href: "/tatildeyim",
       label: t("nav.tatildeyim") || (locale === "en" ? "On Vacation" : "Tatildeyim"),
+      shortLabel: locale === "en" ? "Vacation" : "Tatilde",
       icon: Luggage,
       active: pathname.startsWith("/tatildeyim"),
       colorClass: "text-rose-400 hover:text-rose-300",
@@ -123,6 +127,7 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
     {
       href: "/passport",
       label: t("nav.passport") || (locale === "en" ? "Traveler Passport" : "Gezgin Pasaportu"),
+      shortLabel: locale === "en" ? "Passport" : "Pasaport",
       icon: Trophy,
       active: pathname.startsWith("/passport"),
       colorClass: "text-amber-400 hover:text-amber-300",
@@ -139,15 +144,15 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
       {/* Gezgin İlk Kurulum & Gizlilik Tercihleri Sihirbazı */}
       <OnboardingWizard />
 
-      <header className="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-[1500] pt-[env(safe-area-inset-top)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <header className="w-full max-w-full border-b border-slate-800/80 bg-slate-900/95 backdrop-blur-md sticky top-0 z-[1500] pt-[env(safe-area-inset-top)]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
           {/* Logo & Marka */}
-          <div className="flex items-center gap-4 sm:gap-6">
-            <Link href="/dashboard" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/25 group-hover:scale-105 transition-transform">
-                <Palmtree className="w-5 h-5" />
+          <div className="flex items-center gap-3 sm:gap-6 min-w-0 shrink-0">
+            <Link href="/dashboard" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/25 group-hover:scale-105 transition-transform">
+                <Palmtree className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <span className="font-extrabold text-lg text-white">
+              <span className="font-extrabold text-[15px] sm:text-lg text-white tracking-tight">
                 All<span className="text-cyan-400">TripX</span>
               </span>
             </Link>
@@ -184,8 +189,8 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
             </nav>
           </div>
 
-          {/* Sağ Alan: Birörnek Kokpit Aksiyon Kutuları (Dil, Davet, Zil, Mesaj, Admin, Profil, Çıkış) */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Sağ Alan: Kompakt Mobil & Masaüstü Kokpit Aksiyon Kutuları */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Mobilde Üst Barda Altın Paralar Puan Rozeti */}
             <div className="md:hidden">
               <HeaderPointsBadge />
@@ -195,15 +200,15 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
             <button
               type="button"
               onClick={() => setLanguage(locale === "tr" ? "en" : "tr")}
-              className="flex items-center justify-center gap-1.5 px-2.5 h-[38px] rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800/80 hover:border-slate-700 text-xs font-bold text-slate-200 transition-all cursor-pointer group relative"
+              className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 h-[34px] sm:h-[38px] rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800/80 hover:border-slate-700 text-xs font-bold text-slate-200 transition-all cursor-pointer group relative shrink-0"
               aria-label={t("nav.language")}
               title={locale === "tr" ? "Switch to English" : "Türkçe'ye Geç"}
             >
-              <span className="text-sm">{locale === "tr" ? "🇹🇷" : "🇬🇧"}</span>
-              <span className="text-[11px] font-extrabold text-cyan-400 uppercase tracking-wider">{locale.toUpperCase()}</span>
+              <span className="text-xs sm:text-sm">{locale === "tr" ? "🇹🇷" : "🇬🇧"}</span>
+              <span className="text-[10px] sm:text-[11px] font-extrabold text-cyan-400 uppercase tracking-wider">{locale.toUpperCase()}</span>
 
               {/* Tooltip */}
-              <span className="absolute top-full mt-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900/95 text-slate-100 text-[11px] font-semibold rounded-lg shadow-2xl border border-slate-700/80 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-150 z-50">
+              <span className="hidden sm:block absolute top-full mt-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900/95 text-slate-100 text-[11px] font-semibold rounded-lg shadow-2xl border border-slate-700/80 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-150 z-50">
                 {locale === "tr" ? "English (Switch)" : "Türkçe (Geçiş Yap)"}
                 <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-900 border-t border-l border-slate-700/80 rotate-45" />
               </span>
@@ -225,13 +230,11 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
               </span>
             </button>
 
-            {/* Bildirim Çanı & Rozeti (38x38px Kutu) */}
-            <NotificationBell />
+            {/* Gezgin Sohbeti & Rozeti (Mobil + Masaüstü) */}
+            <ChatBadge />
 
-            {/* Gezgin Sohbeti & Rozeti (Masaüstü, 38x38px Kutu) */}
-            <div className="hidden sm:block">
-              <ChatBadge />
-            </div>
+            {/* Bildirim Çanı & Rozeti */}
+            <NotificationBell />
 
             {/* Yönetici Merkezi (Admin Hub) İkonu (Masaüstü, 38x38px Kutu) */}
             {(user as any).role === "admin" && (
@@ -254,21 +257,25 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
               </Link>
             )}
 
-            {/* Kullanıcı Profili Bağlantısı (38x38px Kutu & Avatar) */}
+            {/* Kullanıcı Profili Bağlantısı (EA / Profil Fotoğrafı → Doğrudan /profile açar) */}
             <Link
               href="/profile"
-              className="relative w-[38px] h-[38px] rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-cyan-500/40 hover:bg-slate-800/80 transition-all cursor-pointer group flex items-center justify-center p-0.5 overflow-hidden"
+              className={`relative w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded-xl border transition-all cursor-pointer group flex items-center justify-center p-0.5 overflow-hidden shrink-0 ${
+                pathname.startsWith("/profile")
+                  ? "bg-cyan-500/20 border-cyan-400/70 ring-2 ring-cyan-500/30"
+                  : "bg-slate-900/60 border-slate-800/80 hover:border-cyan-500/40 hover:bg-slate-800/80"
+              }`}
               aria-label={t("nav.profile")}
             >
               <UserAvatar
                 avatarUrl={user.image}
                 name={user.name}
                 size="sm"
-                className="group-hover:scale-105 transition-transform"
+                className="w-full h-full group-hover:scale-105 transition-transform"
               />
 
               {/* Tooltip */}
-              <span className="absolute top-full mt-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900/95 text-slate-100 text-[11px] font-semibold rounded-lg shadow-2xl border border-slate-700/80 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-150 z-50">
+              <span className="hidden sm:block absolute top-full mt-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 bg-slate-900/95 text-slate-100 text-[11px] font-semibold rounded-lg shadow-2xl border border-slate-700/80 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-150 z-50">
                 {user.name || "Gezgin"} ({t("nav.profile")})
                 <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-900 border-t border-l border-slate-700/80 rotate-45" />
               </span>
@@ -292,54 +299,38 @@ export function AppHeader({ user, pendingContracts }: AppHeaderProps) {
             </form>
           </div>
         </div>
+      </header>
 
-        {/* Mobil Alt Sekmeler */}
-        <div className="md:hidden flex items-center justify-around border-t border-slate-800/80 px-2 py-1.5 bg-slate-900/95">
+      {/* Gerçek Native Mobil Alt Sekme Çubuğu (Fixed Bottom Tab Bar - 5 Eşit Sütun, Sıfır Taşma) */}
+      <nav
+        data-mobile-bottom-bar="true"
+        aria-label={locale === "en" ? "Primary Mobile Navigation" : "Ana Mobil Menü"}
+        className="md:hidden fixed bottom-0 inset-x-0 z-[1450] border-t border-slate-800/90 bg-slate-950/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(2,6,23,0.65)]"
+      >
+        <div className="grid grid-cols-5 h-[58px] px-1">
           {navLinks.map((link) => {
             const Icon = link.icon;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex flex-col items-center py-1 px-2.5 rounded-lg text-[10px] font-bold transition-all ${
+                onClick={() => void triggerHaptic("light")}
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-bold transition-all min-h-[48px] ${
                   link.active
-                    ? `${link.colorClass} bg-slate-800/90 shadow-sm`
-                    : `${link.colorClass} opacity-75 hover:opacity-100`
+                    ? `${link.colorClass} bg-slate-900/90`
+                    : `${link.colorClass} opacity-75 active:opacity-100`
                 }`}
               >
-                <Icon className="w-5 h-5 mb-0.5" />
-                <span>{link.label.split(" ")[0]}</span>
+                {link.active && (
+                  <span className="absolute top-0.5 w-6 h-0.5 rounded-full bg-current opacity-90" />
+                )}
+                <Icon className={`w-5 h-5 ${link.active ? "scale-105" : ""}`} />
+                <span className="truncate max-w-full px-0.5 leading-tight">{link.shortLabel}</span>
               </Link>
             );
           })}
-          <Link
-            href="/messages"
-            className={`flex flex-col items-center py-1 px-2.5 rounded-lg text-[10px] font-bold ${
-              pathname.startsWith("/messages") ? "text-cyan-400 bg-cyan-950/40" : "text-slate-400"
-            }`}
-          >
-            <MessageCircle className="w-5 h-5 mb-0.5" />
-            <span>{t("nav.messages")}</span>
-          </Link>
-          <Link
-            href="/profile"
-            className={`flex flex-col items-center py-1 px-2.5 rounded-lg text-[10px] font-bold ${
-              pathname === "/profile" ? "text-cyan-400 bg-cyan-950/40" : "text-slate-400"
-            }`}
-          >
-            <User className="w-5 h-5 mb-0.5" />
-            <span>{t("nav.profile")}</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setIsInviteModalOpen(true)}
-            className="flex flex-col items-center py-1 px-2.5 rounded-lg text-[10px] font-bold text-emerald-400"
-          >
-            <UserPlus className="w-5 h-5 mb-0.5" />
-            <span>{t("nav.invite")}</span>
-          </button>
         </div>
-      </header>
+      </nav>
 
       {/* Arkadaşını Davet Et Modalı */}
       {isInviteModalOpen && (

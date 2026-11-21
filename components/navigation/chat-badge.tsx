@@ -32,14 +32,14 @@ export function ChatBadge() {
   return (
     <Link
       href="/messages"
-      className={`relative w-[38px] h-[38px] rounded-xl transition-all cursor-pointer flex items-center justify-center group border ${
+      className={`relative w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded-xl transition-all cursor-pointer flex items-center justify-center group border shrink-0 ${
         isActive
           ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-sm shadow-cyan-500/20"
           : "bg-slate-900/60 border-slate-800/80 text-cyan-400 hover:text-cyan-300 hover:border-cyan-500/40 hover:bg-cyan-500/10"
       }`}
       aria-label={t("chat.badgeTitle")}
     >
-      <MessageSquare className="w-5 h-5 group-hover:scale-110 transition-transform" />
+      <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />
 
       {/* Canlı Mavi/Mor Okunmamış Mesaj Rozeti (Kutunun Sağ Üst Köşesine Ankrajlı) */}
       {unreadCount > 0 && (
