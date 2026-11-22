@@ -457,7 +457,12 @@ export async function getFeedPosts(filter: "all" | "friends" | "family" = "all")
         id: visit.id,
         type: "visit",
         title: `${visit.cityName}, ${visit.countryName}`,
-        subtitle: visit.districtName ? `📍 ${visit.districtName} bölgesi` : "Yeni Ziyaret Kaydı",
+        subtitle:
+          visit.visitType === "checkin"
+            ? "📍 Canlı GPS Şehir Check-in"
+            : visit.districtName
+              ? `📍 ${visit.districtName} bölgesi`
+              : "Yeni Ziyaret Kaydı",
         countryCode: visit.countryCode,
         cityName: visit.cityName,
         districtName: visit.districtName,

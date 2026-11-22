@@ -349,12 +349,12 @@ export function PointsModal({ isOpen, onClose, initialSummary }: PointsModalProp
                         <td className="py-2.5 px-3 font-semibold text-white">
                           <div className="flex items-center gap-1.5">
                             <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                            <span>Fiziki Mekan Check-In</span>
+                            <span>Canlı Şehir GPS Check-In</span>
                           </div>
-                          <span className="text-[10px] text-emerald-300 font-semibold">20x Sahada Ziyaret</span>
+                          <span className="text-[10px] text-emerald-300 font-semibold">Çarpan yok · Ana şehir hariç · Aynı şehir ±10 gün</span>
                         </td>
                         <td className="py-2.5 px-3 text-[11px] text-slate-400">Sonraki yıla taşınmaz</td>
-                        <td className="py-2.5 px-3 text-right font-black text-amber-400">+200 Puan</td>
+                        <td className="py-2.5 px-3 text-right font-black text-amber-400">+100 Puan</td>
                       </tr>
                       <tr>
                         <td className="py-2.5 px-3 font-semibold text-white">
@@ -514,7 +514,7 @@ export function PointsModal({ isOpen, onClose, initialSummary }: PointsModalProp
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold uppercase">
                               {entry.actionType === "checkin_pin"
-                                ? "Check-in (20x)"
+                                ? "Şehir Check-in"
                                 : entry.actionType === "referral_passive"
                                 ? "Arkadaş Seyahati (%20)"
                                 : entry.actionType === "create_pin"

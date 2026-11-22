@@ -5026,6 +5026,55 @@ iPhone 16 Pro (393px) simülatör testinde paylaşılan ekran görüntüsü üze
    - Mobilde üstteki 3 satırlık başlık tek kompakt satıra indirildi, harita `h-[calc(100svh-185px)] min-h-[460px]` yüksekliğine alındı.
    - Harita üstündeki `Ülke` + `Şehir` tek mini hapta (`🌍 0 · 📍 0`) birleştirildi; `Rotalar`, `Geziler` ve `Katman` butonları `min-h-[34px]` ince haplara, sağ alt butonlar (`Rota Oluştur`, `Bayrak Ekle`) mobilde taşmayan kompakt düzene alındı.
 4. **Kalite Kapısı & Canlı Yayın (2026-11-21):** `npx tsc --noEmit` (0 hata) ve `npm run build` (`18/18`, başarılı). Kullanıcının açık komutuyla Cloud Run `tatilde-bugun-00032-8kj` (`v2.8.1`, `https://alltripx.com` HTTP 200) yayına alındı ve GitHub `main` dalına gönderildi.
+
+---
+
+## 99. Canlı Lokasyon Check-in (+200 P / 20x GPS Doğrulama) ve Native Mobil Fotoğraf GPS Eşleştirme (`PhotoGps` Plugin) Analiz & Tasarımı
+
+Mağaza (Apple App Store & Google Play) v1.0.0 gönderimi öncesinde hem kullanıcı deneyimini güçlendirmek hem de `NSLocationWhenInUseUsageDescription` / `NSPhotoLibraryUsageDescription` izinlerini gerçek yerel (native) özelliklerle destekleyerek Apple 4.2 onayını garantiye almak üzere iki temel özellik tasarlanmıştır:
+
+### 99.1. Canlı Lokasyon Check-in (Live GPS Physical Check-in)
+- **Arayüz Yerleşimi (2 Doğal Nokta):**
+  1. **Dünya Haritası (`/dashboard`) — Sağ Alt Aksiyon Barı:** `Rota Oluştur` ve `Bayrak Ekle` butonlarının yanında zümrüt yeşili **`📍 Check-in`** butonu (tek dokunuşla canlı konum al → yakındaki 300 m mekanları veya mevcut şehir/ülkeyi göster → onayla).
+  2. **Tatildeyim (`/tatildeyim`) — Şehir Mekanları Üst Barı:** *"📸 Fotoğraflardan İşle"* butonunun hemen yanında **`📍 Konumla Check-in`** butonu (bulunulan şehirde 300 m içindeki mekanı doğrudan GPS ile doğrulayıp işaretleme).
+- **Sunucu Mimarisi & Anti-Cheat (`lib/actions/checkin.ts`):**
+  - Zod doğrulamalı `resolveLiveGpsLocationAction` & `performLiveGpsCheckinAction`.
+  - **Doğruluk Kalkanı:** `accuracy > 500m` veya geçersiz koordinat reddedilir.
+  - **Yakındaki Mekan & Offline Şehir Eşleşmesi:** `places_of_interest` tablosunda 300 m içindeki mekanlar (Haversine mesafesiyle) + 148k offline dünya şehir veritabanından en yakın şehir/ülke otomatik çözümlenir.
+  - **Puanlama & Anti-Farming:** Onaylanan fiziki GPS check-in **`checkin_pin` (+200 Puan, 20x Çarpan)** kazandırır ve kanonik günlük/mekan anahtarı (`gps_checkin_place:${placeId}:${YYYY-MM-DD}` veya `gps_checkin_city:${countryCode}:${city}:${YYYY-MM-DD}`) ile aynı gün aynı yerden mükerrer puan toplanmasını engeller. İlgili mekan `trip_place_visits` içine veya şehir `visits` tablosuna otomatik kaydedilir.
+
+### 99.2. Native Mobil Fotoğraf GPS Eşleştirme (`PhotoGps` Capacitor Eklentisi)
+- **Web Kısıtının Kök Nedeni:** Mobil tarayıcılar (`<input type="file">`) gizlilik gerekçesiyle seçilen fotoğraflardaki EXIF GPS koordinatlarını tarayıcıya vermeden önce silmektedir (Madde 43).
+- **Native Çözüm (Özel Yerel Capacitor Plugin — `PhotoGps`):**
+  - **iOS (`ios/App/App/PhotoGpsPlugin.swift`):** `PHPhotoLibrary` + `PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))` çoklu seçici (50 fotoğrafa kadar) üzerinden doğrudan `PHAsset.location?.coordinate` (`latitude`, `longitude`), `creationDate` ve 160px önizleme thumbnail okur. HEIC / Live Photo / RAW dosyalarında %100 kayıpsız GPS, <150 ms tarama süresi.
+  - **Android (`android/app/src/main/java/com/alltripx/app/PhotoGpsPlugin.java`):** Google Play 2025/2026 politikasına tam uyumlu sistem dosya/fotoğraf seçici (`ACTION_OPEN_DOCUMENT` + `EXTRA_ALLOW_MULTIPLE`, yasaklı `READ_MEDIA_IMAGES` izni olmadan) + `ACCESS_MEDIA_LOCATION` / `MediaStore.setRequireOriginal` + `androidx.exifinterface.media.ExifInterface` ile Samsung/Pixel HEIC ve Motion Photo dahil orijinal GPS ve tarih verisini okur.
+  - **UI & Eşleştirme Köprüsü (`lib/mobile/capacitor-bridge.ts`, `lib/photo-matcher.ts`, `components/places/photo-match-modal.tsx`):**
+    - `isNativeApp() === true` iken **"📸 Fotoğraflardan İşle"** doğrudan yerel `PhotoGps.pickPhotosWithLocation()` açar ve dönen GPS koordinatlarını mevcut 400 m Haversine mekan eşleştiricisinden (`matchNativePhotosWithPlaces`) geçirir.
+    - Web tarayıcılarda mevcut `<input type="file">` akışı yedek (fallback) olarak korunur.
+- **Konteyner Önceliği:** `PhotoGpsPlugin.swift`, `PhotoGpsPlugin.java` ve Android `ACCESS_MEDIA_LOCATION` izni yerel container parçası olduğu için v1.0.0 mağaza gönderimi öncesinde eklenmesi ileride ek mağaza sürümü ihtiyacını ortadan kaldırır.
+
+### 99.3. Kullanıcı Onayıyla Güncellenen İş Kuralları ve Tamamlanan Uygulama (2026-11-21)
+Kullanıcının onayında netleştirdiği kesin iş kuralları birebir uygulanmıştır:
+1. **Sadece Canlı Şehir GPS Check-in — Düz `+100 Puan` (Çarpan Yok!):**
+   - `lib/points/engine.ts`: `POINT_RULES.checkin_pin` `base: 100, multiplier: 1.0` olarak güncellendi (`20x` çarpanı tamamen kaldırıldı; check-in başka hiçbir puana çarpan olmaz).
+   - `lib/checkin/rules.ts` & `lib/actions/checkin.ts`:
+     - Offline 148k şehir veritabanından (`country-state-city`) <5 ms içinde en yakın şehir & ülke çözümlenir (`accuracy > 500 m` reddedilir).
+     - **Master Şehir & Ülke (`baseCountry` + `baseCity`) Kuralı:** Ana şehir/ülkede puan `0` olur, ancak check-in yine kaydedilir ve Keşfet'e düşer.
+     - **Aynı Şehirde ±10 Gün Kuralı:** Son/ileri 10 gün içinde aynı şehirde puanlı check-in varsa puan `0` olur (akışa düşmeye devam eder); farklı bir şehre (örn. Milano → Floransa) geçildiğinde anında **+100 Puan** verilir.
+     - **Keşfet (`/feed`) Otomatik Paylaşım:** Her check-in `visits` tablosuna `visitType: "checkin"`, `visibility: "public"` olarak kaydedilir ve [feed-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/social/feed-view.tsx) içinde zümrüt **`📍 Canlı Check-in / Live Check-in`** rozetiyle akışa düşer.
+   - **Arayüzler:** `components/checkin/city-checkin-modal.tsx`, `components/map/world-map.tsx` (sağ alt `📍 Check-in` butonu), `components/places/tatildeyim-view.tsx` (`📍 Şehir Check-in` butonu), `components/rewards/rewards-view.tsx`, `components/points/points-modal.tsx` ve `components/points/points-wallet-card.tsx` (tüm `20x/+200 P` metinleri yeni düz `+100 P` kuralıyla güncellendi).
+2. **Native Mobil Kayıpsız Fotoğraf GPS Eşleştirme (`PhotoGps` Plugin):**
+   - **iOS:** `ios/App/App/PhotoGpsPlugin.swift` (`PHPickerViewController` + `PHAsset.location` + limited-access `ImageIO` fallback), `ios/App/App/AllTripXViewController.swift`, `Main.storyboard` ve `project.pbxproj` eklendi; **Xcode 16.2 (`BUILD SUCCEEDED`)** ile iPhone 16 Pro Simülatörüne yüklendi.
+   - **Android:** `android/app/src/main/java/com/alltripx/app/PhotoGpsPlugin.java` (`ACTION_OPEN_DOCUMENT` + `ACCESS_MEDIA_LOCATION` + `ExifInterface`), `MainActivity.java`, `android/app/build.gradle` (`androidx.exifinterface:1.3.7`) ve `AndroidManifest.xml` eklendi; **Gradle JDK 21 / SDK 35 (`BUILD SUCCESSFUL`)** ile Android emülatörüne yüklendi.
+   - **Web/App Köprüsü:** `lib/mobile/capacitor-bridge.ts` (`pickNativePhotosWithGps`), `lib/photo-matcher.ts` (`matchNativePhotosWithPlaces`), `components/places/photo-match-modal.tsx` ve `components/places/city-places-accordion.tsx` entegre edildi.
+3. **Kalite Kapısı & Testler:**
+   - `npx tsc --noEmit`: 0 hata.
+   - `scripts/test_city_checkin_and_photo_gps.ts`: **19/19** başarılı.
+   - `scripts/test_mobile_store_compliance.ts`: **30/30** başarılı.
+   - `scripts/test_pin_trip_lifecycle.ts`: **56/56** başarılı.
+   - `scripts/test_language_system.ts`: **13/13** başarılı.
+   - `npm run build`: Başarılı (`18/18` sayfa).
+   - **Canlı Yayın & GitHub (2026-11-22):** Kullanıcının açık komutuyla Cloud Run `tatilde-bugun-00033-pp8` (`v2.9.0`, `https://alltripx.com` HTTP 200) yayına alındı ve GitHub `main` dalına gönderildi.
 - **Adım B — Mağaza Hesapları & Yükleme (Sıradaki Adım):**
   1. Web tarafındaki yeni mağaza sayfalarının (`/privacy`, `/terms`, `/support`, `/delete-account`, Hesap Silme, İçerik Bildir) `alltripx.com` canlıya deploy edilmesi + GitHub'a push edilmesi (kullanıcı komutu bekleniyor — Kural 2 & 3).
   2. Apple Developer Program ($99/yıl) ve Google Play Console ($25 tek seferlik) hesaplarının açılması.

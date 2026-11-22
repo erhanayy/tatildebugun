@@ -1,6 +1,6 @@
 "use client";
 
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { Share } from "@capacitor/share";
 import { StatusBar, Style } from "@capacitor/status-bar";
@@ -9,6 +9,46 @@ import { Geolocation } from "@capacitor/geolocation";
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { LocalNotifications } from "@capacitor/local-notifications";
+
+export interface NativePhotoGpsItem {
+  fileName: string;
+  latitude?: number;
+  longitude?: number;
+  dateTaken?: string;
+  thumbnailUrl?: string;
+  cameraModel?: string;
+  hasGps: boolean;
+  source?: string;
+}
+
+interface PhotoGpsPluginInterface {
+  pickPhotosWithLocation(options?: { limit?: number }): Promise<{
+    photos: NativePhotoGpsItem[];
+    cancelled?: boolean;
+  }>;
+}
+
+const PhotoGps = registerPlugin<PhotoGpsPluginInterface>("PhotoGps");
+
+/**
+ * Yerel iOS (PHPicker + PHAsset) ve Android (System Picker + ExifInterface) üzerinden
+ * EXIF GPS silinmeden çoklu fotoğraf koordinatı okur.
+ */
+export async function pickNativePhotosWithGps(
+  limit = 50
+): Promise<{ photos: NativePhotoGpsItem[]; cancelled: boolean } | null> {
+  if (!isNativeApp()) return null;
+  try {
+    const res = await PhotoGps.pickPhotosWithLocation({ limit });
+    return {
+      photos: Array.isArray(res?.photos) ? res.photos : [],
+      cancelled: Boolean(res?.cancelled),
+    };
+  } catch (err) {
+    console.error("PhotoGps native plugin error:", err);
+    return null;
+  }
+}
 
 export function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;

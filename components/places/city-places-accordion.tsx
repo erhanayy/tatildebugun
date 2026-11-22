@@ -37,6 +37,11 @@ import {
 import { toast } from "sonner";
 import { CityItinerariesView } from "@/components/places/city-itineraries-view";
 import { PhotoMatchModal } from "@/components/places/photo-match-modal";
+import {
+  isNativeApp,
+  pickNativePhotosWithGps,
+  type NativePhotoGpsItem,
+} from "@/lib/mobile/capacitor-bridge";
 
 interface CityPlacesAccordionProps {
   cityName: string;
@@ -82,7 +87,23 @@ export function CityPlacesAccordion({
   // Fotoğraftan doğrudan seçim & tespit edilen mekanlar state'i (MAVİ)
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [initialPhotoFiles, setInitialPhotoFiles] = useState<File[] | null>(null);
+  const [initialNativePhotos, setInitialNativePhotos] = useState<NativePhotoGpsItem[] | null>(null);
   const [photoDetectedPlaceIds, setPhotoDetectedPlaceIds] = useState<Set<string>>(new Set());
+
+  async function handlePhotoButtonClick() {
+    if (isNativeApp()) {
+      const res = await pickNativePhotosWithGps(50);
+      if (res) {
+        if (!res.cancelled && res.photos.length > 0) {
+          setInitialPhotoFiles(null);
+          setInitialNativePhotos(res.photos);
+          setIsPhotoModalOpen(true);
+        }
+        return;
+      }
+    }
+    photoInputRef.current?.click();
+  }
 
   useEffect(() => {
     setMounted(true);
@@ -431,7 +452,7 @@ export function CityPlacesAccordion({
         />
         <button
           type="button"
-          onClick={() => photoInputRef.current?.click()}
+          onClick={() => void handlePhotoButtonClick()}
           className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-xs shadow-lg shadow-sky-500/25 transition-all cursor-pointer shrink-0 min-h-[44px]"
           title="Çektiğiniz tatil fotoğraflarının GPS konumlarından mekanları otomatik tespit edin (Mavi)"
         >
@@ -1059,10 +1080,12 @@ export function CityPlacesAccordion({
         onClose={() => {
           setIsPhotoModalOpen(false);
           setInitialPhotoFiles(null);
+          setInitialNativePhotos(null);
         }}
         cityName={cityName}
         places={places}
         initialFiles={initialPhotoFiles}
+        initialNativePhotos={initialNativePhotos}
         onMatchesDiscovered={(matchedIds) => {
           setPhotoDetectedPlaceIds((prev) => {
             const next = new Set(prev);

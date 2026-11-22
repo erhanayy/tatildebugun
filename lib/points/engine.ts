@@ -69,11 +69,11 @@ export const POINT_RULES: Record<
     titleEn: "Travel / Place Pin Creation",
   },
   checkin_pin: {
-    base: 10,
-    multiplier: 20.0, // 20x Fiziki Check-in Çarpanı (Madde 81.1) = 200 Puan
+    base: 100,
+    multiplier: 1.0, // Çarpan yok — düz +100 Puan (Şehir GPS Check-in, Madde 99)
     includedInSeasonStart: false,
-    titleTr: "Fiziki Mekan Check-in & GPS Doğrulaması (20x Çarpan!)",
-    titleEn: "Physical Place Check-in & GPS Verification (20x Boost!)",
+    titleTr: "Canlı Şehir GPS Check-in",
+    titleEn: "Live City GPS Check-in",
   },
   b2b_purchase: {
     base: 100,

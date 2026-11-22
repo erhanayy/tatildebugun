@@ -117,7 +117,7 @@ export function RewardsView({ initialSummary, initialLedger, user }: RewardsView
   function formatActionBadge(actionType: string) {
     switch (actionType) {
       case "checkin_pin":
-        return { label: locale === "en" ? "Check-in (20x)" : "Check-in (20x)", color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
+        return { label: locale === "en" ? "City Check-in" : "Şehir Check-in", color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
       case "referral_passive":
         return { label: locale === "en" ? "Passive (%20)" : "Pasif (%20)", color: "bg-purple-500/15 text-purple-400 border-purple-500/30" };
       case "create_pin":
@@ -404,8 +404,8 @@ export function RewardsView({ initialSummary, initialLedger, user }: RewardsView
               </h2>
               <p className="text-xs text-slate-400 mt-1">
                 {locale === "en"
-                  ? "Physical exploration is rewarded with a 20x multiplier to encourage authentic discovery."
-                  : "Masabaşı sanal işlemler yerine sahada gezen ve gerçek deneyim paylaşan gezginler 20x çarpanla ödüllendirilir."}
+                  ? "Authentic on-the-road city check-ins, completed routes, and genuine exploration earn transparent fixed points without multipliers."
+                  : "Sahada yapılan canlı şehir check-in'leri, tamamlanan rotalar ve gerçek keşifler çarpansız, şeffaf ve sabit puanlarla ödüllendirilir."}
               </p>
             </div>
 
@@ -415,20 +415,20 @@ export function RewardsView({ initialSummary, initialLedger, user }: RewardsView
                   <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 shrink-0" />
                     {locale === "en"
-                      ? "Physical Place Check-In (GPS Verified)"
-                      : "Fiziki Mekan Check-In (GPS Doğrulamalı)"}
+                      ? "Live City GPS Check-In"
+                      : "Canlı Şehir GPS Check-In"}
                   </span>
                   <p className="text-xs text-slate-400">
                     {locale === "en"
-                      ? "Proof-of-Presence at the visited location"
-                      : "Gezilen mekanda varlık kanıtı (Proof-of-Presence)"}
+                      ? "Flat +100 pts per city check-in (no multiplier). Home city/country excluded; same city cooldown ±10 days; auto-shared to Explore Feed."
+                      : "Düz +100 puan (çarpan yok). Ana şehir/ülkede ve aynı şehirde ±10 gün içinde puan verilmez; akışa (Keşfet) otomatik düşer."}
                   </p>
                   <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-800/80 border border-slate-700/70 text-[10px] font-semibold text-slate-400">
                     {locale === "en" ? "⏳ Does not carry over to next year" : "⏳ Sonraki yıla taşınmaz"}
                   </span>
                 </div>
                 <span className="text-lg font-black text-emerald-300 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 shrink-0">
-                  +200 P
+                  +100 P
                 </span>
               </div>
 

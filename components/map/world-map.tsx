@@ -9,6 +9,7 @@ import { AddVisitModal } from "./add-visit-modal";
 import { TripsDrawer } from "./trips-drawer";
 import { CreateTripModal } from "./create-trip-modal";
 import { TripRoutesDrawer } from "./trip-routes-drawer";
+import { CityCheckinModal } from "@/components/checkin/city-checkin-modal";
 import { deleteTrip, updateTripStatus, type TripWithStops } from "@/lib/actions/trips";
 import { useTranslation } from "@/lib/i18n";
 import { triggerFloatingPoints } from "@/components/points/floating-points-effect";
@@ -28,6 +29,7 @@ import {
   Navigation,
   Route,
   AlertCircle,
+  LocateFixed,
 } from "lucide-react";
 import { deleteVisit } from "@/lib/actions/visits";
 import { toast } from "sonner";
@@ -81,6 +83,7 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
 
   // Seyahat Listesi Çekmecesi (Drawer)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isCheckinModalOpen, setIsCheckinModalOpen] = useState(false);
 
   // Silme Onay Modal State'leri (Güvenilir UI - window.confirm yerine)
   const [visitToDelete, setVisitToDelete] = useState<Visit | null>(null);
@@ -1219,12 +1222,21 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
         </span>
       </div>
 
-      {/* 4. Sağ Alt: + Bayrak Ekle & + Rota Oluştur (Floating Action Buttons) */}
-      <div className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 z-[990] flex flex-wrap justify-end items-center gap-2 sm:gap-3 max-w-[calc(100%-1.5rem)]">
+      {/* 4. Sağ Alt: 📍 Check-in, + Rota Oluştur & + Bayrak Ekle (Floating Action Buttons) */}
+      <div className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 z-[990] flex flex-wrap justify-end items-center gap-1.5 sm:gap-3 max-w-[calc(100%-1.5rem)]">
+        <button
+          type="button"
+          onClick={() => setIsCheckinModalOpen(true)}
+          className="flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-[11px] sm:text-xs shadow-2xl shadow-emerald-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
+        >
+          <LocateFixed className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Check-in</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setIsCreateTripModalOpen(true)}
-          className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-[11px] sm:text-xs shadow-2xl shadow-indigo-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
+          className="flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-[11px] sm:text-xs shadow-2xl shadow-indigo-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
         >
           <Navigation className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>{locale === "en" ? "Create Route" : "Rota Oluştur"}</span>
@@ -1240,12 +1252,18 @@ export function WorldMap({ initialVisits, initialTrips = [] }: WorldMapProps) {
             setEditingVisit(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-[11px] sm:text-xs shadow-2xl shadow-cyan-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
+          className="flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-[11px] sm:text-xs shadow-2xl shadow-cyan-500/30 transform hover:scale-105 active:scale-95 transition-all cursor-pointer min-h-[44px]"
         >
           <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>{locale === "en" ? "Add Pin" : "Bayrak Ekle"}</span>
         </button>
       </div>
+
+      {/* Canlı Şehir GPS Check-in Modalı */}
+      <CityCheckinModal
+        isOpen={isCheckinModalOpen}
+        onClose={() => setIsCheckinModalOpen(false)}
+      />
 
       {/* 5. Ziyaret Ekleme & Düzenleme Modalı */}
       <AddVisitModal

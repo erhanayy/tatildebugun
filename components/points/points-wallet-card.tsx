@@ -200,11 +200,11 @@ export function PointsWalletCard() {
           </span>
         </div>
 
-        {/* Fiziki Check-in (20x Çarpan) */}
+        {/* Canlı Şehir GPS Check-in (+100 Puan) */}
         <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/20 flex flex-col justify-between">
           <span className="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-            {isEn ? "Verified Check-ins (20x)" : "Fiziki Check-in (20x!)"}
+            {isEn ? "City GPS Check-ins" : "Şehir GPS Check-in"}
           </span>
           <div className="my-2">
             <span className="text-xl sm:text-2xl font-bold text-white">
@@ -213,7 +213,7 @@ export function PointsWalletCard() {
             <span className="text-xs text-emerald-400/80 font-semibold ml-1.5">PTS</span>
           </div>
           <span className="text-[11px] text-emerald-400/70">
-            {isEn ? "GPS verified visits get 20x boost" : "Mekanda bizzat check-in kazancı"}
+            {isEn ? "+100 pts per city (home city excluded, ±10d cooldown)" : "Şehir başı düz +100 P (ana şehir hariç, ±10 gün)"}
           </span>
         </div>
 

@@ -431,6 +431,146 @@ export async function matchPhotosWithPlaces(
 }
 
 /**
+ * Yerel mobil eklentiden (PhotoGps: iOS PHAsset / Android ExifInterface) gelen
+ * kayıpsız GPS koordinatlı fotoğrafları şehir mekanlarıyla eşleştirir.
+ */
+export function matchNativePhotosWithPlaces(
+  nativePhotos: Array<{
+    fileName: string;
+    latitude?: number;
+    longitude?: number;
+    dateTaken?: string;
+    thumbnailUrl?: string;
+    cameraModel?: string;
+    hasGps: boolean;
+    source?: string;
+  }>,
+  places: CityPlaceItem[],
+  maxDistanceMeters = 400
+): PhotoMatchResult[] {
+  const validPlaces = places.filter(
+    (p) =>
+      typeof p.latitude === "number" &&
+      typeof p.longitude === "number" &&
+      Number.isFinite(p.latitude) &&
+      Number.isFinite(p.longitude)
+  );
+
+  return nativePhotos.map((photo) => {
+    const lat = typeof photo.latitude === "number" && Number.isFinite(photo.latitude) ? photo.latitude : undefined;
+    const lng = typeof photo.longitude === "number" && Number.isFinite(photo.longitude) ? photo.longitude : undefined;
+
+    let parsedDate: Date | null = null;
+    if (photo.dateTaken) {
+      // EXIF formatı "YYYY:MM:DD HH:mm:ss" ise ISO'ya çevir
+      const normalized = /^\d{4}:\d{2}:\d{2}/.test(photo.dateTaken)
+        ? photo.dateTaken.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3").replace(" ", "T")
+        : photo.dateTaken;
+      const d = new Date(normalized);
+      if (!Number.isNaN(d.getTime())) parsedDate = d;
+    }
+
+    if (lat === undefined || lng === undefined || !photo.hasGps) {
+      return {
+        fileName: photo.fileName,
+        fileSizeFormatted: "Native",
+        fileType: photo.source || "native_photo",
+        previewUrl: photo.thumbnailUrl || "",
+        timestamp: parsedDate,
+        cameraModel: photo.cameraModel || null,
+        hasGps: false,
+        rawTagsCount: 0,
+        errorNote: "Bu fotoğrafta GPS konum etiketi kayıtlı değil.",
+        debugInfo: {
+          status: "no_gps",
+          coordsFormatted: "Yok",
+          thresholdMeters: maxDistanceMeters,
+          details: "Cihaz kamerasında fotoğraf çekilirken konum etiketi kaydedilmemiş.",
+        },
+      };
+    }
+
+    let closest: CityPlaceItem | null = null;
+    let minDistance = Number.POSITIVE_INFINITY;
+
+    for (const p of validPlaces) {
+      const dist = calculateDistanceMeters(lat, lng, p.latitude!, p.longitude!);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closest = p;
+      }
+    }
+
+    const coordsStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+    if (closest && minDistance <= maxDistanceMeters) {
+      return {
+        fileName: photo.fileName,
+        fileSizeFormatted: "Native",
+        fileType: photo.source || "native_photo",
+        previewUrl: photo.thumbnailUrl || "",
+        latitude: lat,
+        longitude: lng,
+        timestamp: parsedDate,
+        cameraModel: photo.cameraModel || null,
+        hasGps: true,
+        rawTagsCount: 1,
+        closestPlace: {
+          id: closest.id,
+          name: closest.name,
+          distanceMeters: minDistance,
+        },
+        matchedPlace: {
+          id: closest.id,
+          name: closest.name,
+          category: closest.category,
+          imageUrl: closest.imageUrl,
+          latitude: closest.latitude!,
+          longitude: closest.longitude!,
+          distanceMeters: minDistance,
+        },
+        debugInfo: {
+          status: "matched",
+          coordsFormatted: coordsStr,
+          closestPlaceName: closest.name,
+          distanceMeters: minDistance,
+          thresholdMeters: maxDistanceMeters,
+          details: `Yerel mobil GPS kayıpsız okundu (${coordsStr}) ve ${closest.name} (${minDistance} m) ile eşleşti.`,
+        },
+      };
+    }
+
+    return {
+      fileName: photo.fileName,
+      fileSizeFormatted: "Native",
+      fileType: photo.source || "native_photo",
+      previewUrl: photo.thumbnailUrl || "",
+      latitude: lat,
+      longitude: lng,
+      timestamp: parsedDate,
+      cameraModel: photo.cameraModel || null,
+      hasGps: true,
+      rawTagsCount: 1,
+      closestPlace: closest
+        ? { id: closest.id, name: closest.name, distanceMeters: minDistance }
+        : null,
+      matchedPlace: null,
+      errorNote: closest
+        ? `En yakın mekan: ${closest.name} (${minDistance} m — eşik ${maxDistanceMeters} m)`
+        : "Bu şehirde koordinatlı mekan bulunamadı.",
+      debugInfo: {
+        status: "distance_exceeded",
+        coordsFormatted: coordsStr,
+        closestPlaceName: closest?.name,
+        distanceMeters: Number.isFinite(minDistance) ? minDistance : undefined,
+        thresholdMeters: maxDistanceMeters,
+        details: `Yerel mobil GPS okundu (${coordsStr}) ancak en yakın mekan ${minDistance} m mesafede.`,
+      },
+    };
+  });
+}
+
+/**
  * Roma Kolezyum koordinatına sahip gerçek örnek test görselini yükler
  */
 export async function loadSampleColosseumPhoto(): Promise<File> {

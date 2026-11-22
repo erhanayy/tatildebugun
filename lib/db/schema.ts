@@ -70,7 +70,7 @@ export const visits = pgTable(
 
     // Kalış Süresi ve Amaç (Zamansız kayıtlarda 0 gün)
     stayDurationDays: integer("stay_duration_days").default(0).notNull(),
-    visitType: text("visit_type", { enum: ["touristic", "business"] })
+    visitType: text("visit_type", { enum: ["touristic", "business", "checkin"] })
       .default("touristic")
       .notNull(),
 

@@ -4,9 +4,15 @@ import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   matchPhotosWithPlaces,
+  matchNativePhotosWithPlaces,
   loadSampleColosseumPhoto,
   type PhotoMatchResult,
 } from "@/lib/photo-matcher";
+import {
+  isNativeApp,
+  pickNativePhotosWithGps,
+  type NativePhotoGpsItem,
+} from "@/lib/mobile/capacitor-bridge";
 import { type CityPlaceItem } from "@/lib/actions/places";
 import {
   Camera,
@@ -34,6 +40,7 @@ interface PhotoMatchModalProps {
   cityName: string;
   places: CityPlaceItem[];
   initialFiles?: File[] | null;
+  initialNativePhotos?: NativePhotoGpsItem[] | null;
   onMatchesDiscovered?: (matchedPlaceIds: string[]) => void;
   onConfirmMatches: (
     matches: Array<{ placeId: string; visitedAt?: Date | null }>
@@ -46,6 +53,7 @@ export function PhotoMatchModal({
   cityName,
   places,
   initialFiles,
+  initialNativePhotos,
   onMatchesDiscovered,
   onConfirmMatches,
 }: PhotoMatchModalProps) {
@@ -61,6 +69,7 @@ export function PhotoMatchModal({
   const [showHelpTips, setShowHelpTips] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastProcessedRef = useRef<File[] | null>(null);
+  const lastProcessedNativeRef = useRef<NativePhotoGpsItem[] | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -73,6 +82,76 @@ export function PhotoMatchModal({
       processFiles(initialFiles);
     }
   }, [isOpen, initialFiles]);
+
+  // Eğer dışarıdan yerel mobil fotoğraflar geldiyse hemen kayıpsız GPS eşleştirmesini başlat
+  useEffect(() => {
+    if (
+      isOpen &&
+      initialNativePhotos &&
+      initialNativePhotos.length > 0 &&
+      lastProcessedNativeRef.current !== initialNativePhotos
+    ) {
+      lastProcessedNativeRef.current = initialNativePhotos;
+      processNativePhotos(initialNativePhotos);
+    }
+  }, [isOpen, initialNativePhotos]);
+
+  function applyMatchResults(matchResults: PhotoMatchResult[]) {
+    setResults(matchResults);
+
+    const initialSelected: Record<string, boolean> = {};
+    matchResults.forEach((r) => {
+      if (r.matchedPlace) {
+        initialSelected[r.matchedPlace.id] = true;
+      }
+    });
+    setSelectedPlaceIds(initialSelected);
+
+    const matchedIds = matchResults
+      .filter((r) => r.matchedPlace)
+      .map((r) => r.matchedPlace!.id);
+
+    if (matchedIds.length > 0) {
+      onMatchesDiscovered?.(matchedIds);
+    }
+
+    const matchedCount = matchResults.filter((r) => r.matchedPlace).length;
+    if (matchedCount > 0) {
+      toast.success(`🎉 ${matchedCount} fotoğraf ${cityName} mekanlarıyla eşleşti!`);
+      setShowUnmatched(false);
+    } else {
+      setShowUnmatched(true);
+      setDebugMode(true);
+      toast.info("Fotoğraflarda yakındaki mekanlarla eşleşen bir konum bulunamadı. Teşhis detayları açıldı.");
+    }
+  }
+
+  function processNativePhotos(nativePhotos: NativePhotoGpsItem[]) {
+    setAnalyzing(true);
+    setResults(null);
+    try {
+      const matchResults = matchNativePhotosWithPlaces(nativePhotos, places, 400);
+      applyMatchResults(matchResults);
+    } catch (err) {
+      console.error(err);
+      toast.error("Fotoğraflar taranırken bir hata oluştu.");
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
+  async function handleSelectPhotosClick() {
+    if (isNativeApp()) {
+      const res = await pickNativePhotosWithGps(50);
+      if (res) {
+        if (!res.cancelled && res.photos.length > 0) {
+          processNativePhotos(res.photos);
+        }
+        return;
+      }
+    }
+    fileInputRef.current?.click();
+  }
 
   async function processFiles(files: File[]) {
     setAnalyzing(true);
@@ -246,7 +325,7 @@ export function PhotoMatchModal({
           {!analyzing && (
             <div className="space-y-2.5">
               <div
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => void handleSelectPhotosClick()}
                 className="p-5 sm:p-6 rounded-2xl border-2 border-dashed border-sky-500/40 hover:border-sky-400 bg-sky-950/20 hover:bg-sky-950/40 transition-all cursor-pointer text-center space-y-2 group"
               >
                 <div className="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-400 group-hover:bg-sky-500/30 flex items-center justify-center mx-auto transition-colors">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { type Trip, type TripStop } from "@/lib/db/schema";
 import { CityPlacesAccordion } from "@/components/places/city-places-accordion";
+import { CityCheckinModal } from "@/components/checkin/city-checkin-modal";
 import { CountryFlag } from "@/components/ui/country-flag";
 import {
   Luggage,
@@ -23,6 +24,7 @@ import {
   Share2,
   Plus,
   ArrowRight,
+  LocateFixed,
 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/context";
 
@@ -65,6 +67,7 @@ export function TatildeyimView({
 
   // Zaman tüneli görünümünü aç/kapat
   const [showTimeline, setShowTimeline] = useState(false);
+  const [isCheckinModalOpen, setIsCheckinModalOpen] = useState(false);
 
   function toggleStopAccordion(stopId: string) {
     setExpandedStops((prev) => ({
@@ -172,6 +175,15 @@ export function TatildeyimView({
 
           <button
             type="button"
+            onClick={() => setIsCheckinModalOpen(true)}
+            className="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer min-h-[44px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/25"
+          >
+            <LocateFixed className="w-3.5 h-3.5" />
+            <span>{locale === "en" ? "City Check-in" : "Şehir Check-in"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowTimeline((prev) => !prev)}
             className={`w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer min-h-[44px] ${
               showTimeline
@@ -184,6 +196,11 @@ export function TatildeyimView({
           </button>
         </div>
       </div>
+
+      <CityCheckinModal
+        isOpen={isCheckinModalOpen}
+        onClose={() => setIsCheckinModalOpen(false)}
+      />
 
       {/* 2. Rota Şehir Akışı Şeridi (Visual Breadcrumbs - Mobil-First: flex-wrap, sıfır yatay kaydırma) */}
       <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800/80 flex flex-wrap items-center gap-2 text-xs">

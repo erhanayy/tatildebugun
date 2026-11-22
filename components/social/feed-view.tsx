@@ -512,6 +512,11 @@ export function FeedView({ initialFeed, currentUserId }: FeedViewProps) {
                         <Navigation className="w-3.5 h-3.5" />
                         <span>{t("feed.badgeTrip")}</span>
                       </span>
+                    ) : item.visitType === "checkin" ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-700/60">
+                        <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>{locale === "en" ? "Live Check-in" : "Canlı Check-in"}</span>
+                      </span>
                     ) : (
                       <span className="hidden xs:inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-cyan-950/60 text-cyan-300 border border-cyan-800/60">
                         <MapPin className="w-3.5 h-3.5" />
