@@ -28,7 +28,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
@@ -54,9 +54,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>AllTripX saves travel memories and shared map cards to your photo library when you choose to download them.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>AllTripX uses the camera when you choose to take a profile photo or capture travel photos and videos.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>AllTripX uses the microphone only when you record travel videos with audio using the camera.</string>
+	<string>AllTripX uses the camera when you choose to take a profile photo or capture travel photos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>AllTripX uses your live location while the app is open to center your world travel map, check in to landmarks, and show nearby places.</string>
 </dict>

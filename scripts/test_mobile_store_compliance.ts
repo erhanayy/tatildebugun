@@ -52,15 +52,34 @@ async function main() {
   assert(capCfg.includes("https://alltripx.com"), "Capacitor HTTPS canlı sunucu adresi tanımlı");
   assert(fs.existsSync(path.join(root, "mobile-shell/index.html")), "Çevrimdışı yedek kabuk (mobile-shell/index.html) mevcut");
 
-  // 3. iOS Native Proje & Info.plist
+  // 3. iOS Native Proje, Info.plist, PrivacyInfo.xcprivacy & Xcode Cloud
   const plist = fs.readFileSync(path.join(root, "ios/App/App/Info.plist"), "utf8");
+  const pbxproj = fs.readFileSync(path.join(root, "ios/App/App.xcodeproj/project.pbxproj"), "utf8");
   assert(plist.includes("ITSAppUsesNonExemptEncryption"), "iOS Info.plist ITSAppUsesNonExemptEncryption tanımlı");
   assert(plist.includes("NSPhotoLibraryUsageDescription"), "iOS Info.plist fotoğraf kütüphanesi izni tanımlı");
   assert(plist.includes("NSPhotoLibraryAddUsageDescription"), "iOS Info.plist galeriye kaydetme izni tanımlı");
   assert(plist.includes("NSCameraUsageDescription"), "iOS Info.plist kamera izni tanımlı");
-  assert(plist.includes("NSMicrophoneUsageDescription"), "iOS Info.plist video/mikrofon izni tanımlı");
+  assert(!plist.includes("NSMicrophoneUsageDescription"), "iOS Info.plist kullanılmayan mikrofon iznini içermiyor (Apple Reviewer uyumu)");
+  assert(plist.includes("<string>arm64</string>") && !plist.includes("<string>armv7</string>"), "iOS Info.plist modern arm64 gereksinimi tanımlı");
   assert(plist.includes("NSLocationWhenInUseUsageDescription"), "iOS Info.plist canlı konum (WhenInUse) izni tanımlı");
   assert(!plist.includes("NSLocationAlwaysAndWhenInUseUsageDescription"), "iOS Info.plist gereksiz arka plan konum izni içermiyor (Apple reddi önlemi)");
+  assert(
+    fs.existsSync(path.join(root, "ios/App/App/PrivacyInfo.xcprivacy")) &&
+      pbxproj.includes("PrivacyInfo.xcprivacy in Resources"),
+    "iOS Apple PrivacyInfo.xcprivacy manifesti mevcut ve Xcode projesine bağlı"
+  );
+  assert(
+    pbxproj.includes("TARGETED_DEVICE_FAMILY = 1;") && !pbxproj.includes('TARGETED_DEVICE_FAMILY = "1,2"'),
+    "iOS v1.0.0 yalnızca iPhone hedefli (TARGETED_DEVICE_FAMILY = 1)"
+  );
+  assert(
+    fs.existsSync(path.join(root, "ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme")),
+    "iOS paylaşımlı Xcode scheme (App.xcscheme) Xcode Cloud için hazır"
+  );
+  assert(
+    fs.existsSync(path.join(root, "ios/App/ci_scripts/ci_post_clone.sh")),
+    "iOS Apple Xcode Cloud post-clone scripti (ci_post_clone.sh) hazır"
+  );
   assert(
     fs.existsSync(path.join(root, "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")),
     "iOS 1024x1024 AppIcon varlığı üretildi"
@@ -72,8 +91,8 @@ async function main() {
   const manifest = fs.readFileSync(path.join(root, "android/app/src/main/AndroidManifest.xml"), "utf8");
   assert(gradle.includes('applicationId "com.alltripx.app"'), "Android applicationId com.alltripx.app tanımlı");
   assert(gradle.includes('versionName "1.0.0"'), "Android versionName 1.0.0 tanımlı");
-  assert(gradle.includes("versionCode 1"), "Android versionCode 1 tanımlı");
-  assert(varsGradle.includes("targetSdkVersion = 35"), "Android targetSdkVersion 35 (Google Play güncel)");
+  assert(gradle.includes("versionCode 2"), "Android versionCode 2 tanımlı");
+  assert(varsGradle.includes("targetSdkVersion = 36"), "Android targetSdkVersion 36 (Google Play 2026 güncel)");
   assert(manifest.includes('android:allowBackup="false"'), "Android allowBackup güvenlik ayarı kapalı");
   assert(manifest.includes("ACCESS_FINE_LOCATION") && manifest.includes("POST_NOTIFICATIONS") && manifest.includes("android.permission.CAMERA"), "Android Manifest canlı konum, bildirim ve kamera/video izinleri container içinde hazır");
   assert(!manifest.includes("READ_MEDIA_IMAGES") && !manifest.includes("READ_MEDIA_VIDEO"), "Android 13+ Google Play Photo Picker politikasına tam uyumlu (gereksiz READ_MEDIA izni yok)");

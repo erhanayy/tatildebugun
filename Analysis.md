@@ -5075,7 +5075,60 @@ Kullanıcının onayında netleştirdiği kesin iş kuralları birebir uygulanm�
    - `scripts/test_language_system.ts`: **13/13** başarılı.
    - `npm run build`: Başarılı (`18/18` sayfa).
    - **Canlı Yayın & GitHub (2026-11-22):** Kullanıcının açık komutuyla Cloud Run `tatilde-bugun-00033-pp8` (`v2.9.0`, `https://alltripx.com` HTTP 200) yayına alındı ve GitHub `main` dalına gönderildi.
+
+---
+
+## 100. Google Play Console v1.0.0 Dağıtım Paketi (İmzalı `.aab`, Mağaza Varlıkları ve İnceleme Hesabı)
+
+Kullanıcının onayıyla **AllTripX (`com.alltripx.app`) v1.0.0 (versionCode 1, IAP-Free)** sürümü için Google Play Console yükleme paketi eksiksiz hazırlandı:
+
+1. **Güvenli Android Release İmzalama Altyapısı (Kural 7 & 9):**
+   - `android/keystore/alltripx-upload.keystore` (2048-bit RSA, 10.000 gün geçerli) ve `android/keystore.properties` (`chmod 600`) yalnızca yerel diskte oluşturuldu; `.gitignore` ve `.gcloudignore` ile repodan ve Cloud Run'dan tamamen izole edildi.
+   - `android/keystore.properties.example` şablonu eklendi; `android/app/build.gradle` `signingConfigs.release` dinamik özellik okuyacak şekilde yapılandırıldı (kodda plaintext parola yok).
+2. **İmzalı Release App Bundle (`.aab`):**
+   - `bundleRelease` (Gradle + Android Studio JBR JDK 21 + SDK 35) başarıyla tamamlandı (`BUILD SUCCESSFUL`).
+   - Çıktı: `store/google-play/alltripx-v1.0.0-release.aab` (`6.8 MB`, `jarsigner -verify` doğrulandı).
+3. **Google Play Mağaza Görselleri & Rehberi (`store/google-play/`):**
+   - `scripts/generate_google_play_assets.ts` ile `store/google-play/app-icon-512x512.png` (`512×512`) ve `store/google-play/feature-graphic-1024x500.png` (`1024×500`) üretildi.
+   - `store/google-play/LISTING_GUIDE.md` içerisine TR/EN mağaza metinleri, canlı URL'ler, Data Safety, IARC, App Access ve Personal/Organization 12-tester kontrol rehberi yazıldı.
+4. **Mağaza İnceleme Demo Hesabı:**
+   - Google Play & Apple inceleme ekibi için aktif, onboarding ve tüm sözleşmeleri onaylı, Roma & Paris örnek pin ve rotalı `review@alltripx.com` hesabı oluşturuldu (giriş bilgileri yalnızca `.gitignore` kapsamındaki yerel `sifreler.md` dosyasına kaydedildi).
+5. **Kural Disiplini:** Kural 2 gereği GitHub push otomatik yapılmadı; hiçbir `.keystore`, `.aab` veya parola dosyası Git'e eklenmedi.
+
+### 100.1. GitHub Dışı Kritik Yedekleme Kasası & Kural 14 (2026-11-22)
+- Kullanıcının açık talimatı ve kalıcı izniyle `/Users/erhanayyildiz/Desktop/Work/AllTripX` yedekleme kasası oluşturuldu:
+  - `android-signing/`: `alltripx-upload.keystore`, `keystore.properties` (`chmod 700/600`)
+  - `env-and-secrets/`: `.env`, `sifreler.md`, `Access.md` (`chmod 700/600`)
+  - `releases/v1.0.0/`: `alltripx-v1.0.0-release.aab`, `app-icon-512x512.png`, `feature-graphic-1024x500.png`, `LISTING_GUIDE.md`
+- `AGENTS.md` içine **Kural 14** eklenerek ileride üretilecek tüm GitHub dışı kritik anahtar/sürüm belgelerinin otomatik olarak bu kasaya yedeklenmesi kalıcı kurala bağlandı.
+- **Google Play `minSdkVersion` Düzeltmesi (2026-11-23):** Google Play otomatik koruma gereksinimi nedeniyle `android/variables.gradle` içinde `minSdkVersion` `23 → 24` yükseltildi; imzalı `alltripx-v1.0.0-release.aab` yeniden derlenip hem `store/google-play/` hem `/Users/erhanayyildiz/Desktop/Work/AllTripX/releases/v1.0.0/` içine güncellendi.
+- **Google Play 2026 API 36 Hedef SDK Güncellemesi (2026-11-23):** Google Play 2026 zorunlu hedef sürüm hatası üzerine `android/variables.gradle` `compileSdkVersion = 36`, `targetSdkVersion = 36` ve `android/app/build.gradle` `versionCode = 2` (`1.0.0`) yapılarak yeni imzalı `alltripx-v1.0.0-b2-release.aab` üretildi ve hem `store/google-play/` hem `/Users/erhanayyildiz/Desktop/Work/AllTripX/releases/v1.0.0/` kasasına yedeklendi.
 - **Adım B — Mağaza Hesapları & Yükleme (Sıradaki Adım):**
   1. Web tarafındaki yeni mağaza sayfalarının (`/privacy`, `/terms`, `/support`, `/delete-account`, Hesap Silme, İçerik Bildir) `alltripx.com` canlıya deploy edilmesi + GitHub'a push edilmesi (kullanıcı komutu bekleniyor — Kural 2 & 3).
   2. Apple Developer Program ($99/yıl) ve Google Play Console ($25 tek seferlik) hesaplarının açılması.
   3. Xcode'da Signing Team seçilerek Archive → TestFlight / App Store gönderimi; Android Studio'da imzalı `.aab` (App Bundle) üretilerek Google Play Console'a yüklenmesi.
+
+---
+
+## 101. Google Play Kapalı Test Gönderimi, Kurumsal E-posta Yönlendirmesi & Apple App Store v1.0.0 Hazırlık Paketi (2026-11-23)
+
+1. **Google Play Kapalı Test (Closed Testing) Gönderimi Tamamlandı:**
+   - Android emülatöründen `review@alltripx.com` demo hesabıyla sıfır kişisel verili `1080×2400` telefon ekran görüntüleri (`store/google-play/screenshots/en/` & `tr/`) üretildi ve Kural 14 yedek kasasına kopyalandı.
+   - 10/10 Uygulama İçeriği beyanı, Ana Mağaza Girişi (EN + TR), Kategori (`Seyahat ve yerel`) ve `2 (1.0.0)` sürümü eksiksiz tamamlanarak 16 değişiklikle **Google Play Kapalı Test incelemesine gönderildi**.
+2. **Ücretsiz Kurumsal E-posta Yönlendirmesi (ImprovMX + GoDaddy DNS):**
+   - `alltripx.com` GoDaddy DNS üzerine `mx1.improvmx.com` (10), `mx2.improvmx.com` (20) ve `v=spf1 include:spf.improvmx.com ~all` SPF kaydı eklendi.
+   - `info@alltripx.com` ve `hello@alltripx.com` yönlendirmeleri canlı DNS (`dig`) ve gerçek test maili ile uçtan uca doğrulandı (\$0/ay).
+3. **Apple App Store v1.0.0 Teknik Uyumluluk & Xcode Cloud Hazırlığı (Kullanıcı Onaylı):**
+   - **Kritik 2026 SDK Bulgu & Çözümü:** Apple 28 Nisan 2026 itibarıyla yalnızca **Xcode 26 + iOS 26 SDK** ile derlenen ikili dosyaları kabul etmektedir. Yerel Mac `macOS 14.8.4` / `Xcode 16.2` üzerinde olduğundan, Apple Developer Program'a dahil **ayda 25 saat ücretsiz Apple Xcode Cloud** üzerinden Xcode 26 ile sıfır riskli derleme akışı hazırlandı.
+   - **Xcode Cloud Altyapısı:**
+     - `ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme` paylaşımlı şeması oluşturuldu.
+     - `ios/App/ci_scripts/ci_post_clone.sh` (`chmod +x`) eklendi (Node/CocoaPods kontrolü + `npm ci` + `npx cap sync ios`).
+   - **Apple Privacy Manifest (`ios/App/App/PrivacyInfo.xcprivacy`):** `NSPrivacyTracking: false`, `NSPrivacyCollectedDataTypes` ve `NSPrivacyAccessedAPITypes` (`UserDefaults CA92.1`, `FileTimestamp C617.1`) tanımlandı ve `project.pbxproj` Resources fazına bağlandı (`App.app/PrivacyInfo.xcprivacy` derleme içi doğrulandı).
+   - **`Info.plist` & Hedef Cihaz Temizliği:** Kullanılmayan `NSMicrophoneUsageDescription` kaldırıldı, `UIRequiredDeviceCapabilities` `armv7 → arm64` güncellendi, `project.pbxproj` üzerinde `TARGETED_DEVICE_FAMILY = 1` (v1.0.0 iPhone-only — iPad ekran görüntüsü ve düzen reddi riskini ortadan kaldırır) ayarlandı.
+   - **App Store 6.9" Vitrin Ekran Görüntüleri (`scripts/generate_apple_store_screenshots.ts`):** `1320×2868` (iPhone 16 Pro Max 6.9", 3 kanal RGB, `hasAlpha: false`, iOS `9:41` Dynamic Island çerçeveli) 4 EN + 5 TR ekran görüntüsü üretildi (`store/apple-app-store/screenshots/`) ve `/Users/erhanayyildiz/Desktop/Work/AllTripX/releases/v1.0.0/apple-app-store/` yedek kasasına kopyalandı.
+   - **App Store Connect Rehberi:** `store/apple-app-store/LISTING_GUIDE.md` oluşturuldu (Xcode Cloud adımları, EN/TR başlık, 30 krk alt başlık, 100 krk anahtar kelimeler, Nutrition Labels, Review Notları).
+4. **Doğrulama:**
+   - `plutil -lint ios/App/App/Info.plist ios/App/App/PrivacyInfo.xcprivacy`: **OK**.
+   - `xcodebuild` (`iPhone 16 Pro Max` Simulator): **BUILD SUCCEEDED** (`App.app/PrivacyInfo.xcprivacy` bundle içinde doğrulandı).
+   - `npx tsx scripts/test_mobile_store_compliance.ts`: **35/35 PASS** (0 hata).
+   - **Kural 2 Notu:** Xcode Cloud'un bu yeni iOS ayarlarını (`App.xcscheme`, `ci_post_clone.sh`, `PrivacyInfo.xcprivacy`) görebilmesi için Apple hesabını açtığınızda kullanıcının açık komutuyla GitHub `main` dalına push yapılması gerekmektedir.

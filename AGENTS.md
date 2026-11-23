@@ -56,3 +56,8 @@ Bu dosya, TatildeBugun projesinde çalışan yapay zeka asistanının ve gelişt
 - Tüm butonlar, filtreler ve arama alanları ekrana sığacak şekilde satır satır alta inecek (`flex-wrap`, `grid`), akış her zaman aşağı doğru dikey (vertical) olacaktır.
 - Tıklanabilir buton ve simgeler dokunmatik ekran standartlarına uygun (min 44px dokunma hedefi) tasarlanacaktır.
 
+## 14. GitHub Dışı Kritik Yedekleme Kasası (`/Users/erhanayyildiz/Desktop/Work/AllTripX`)
+- GitHub'a gönderilmemesi gereken tüm gizli ve kritik proje dosyaları (Android `.keystore` & `keystore.properties`, Apple `.p12`/`.mobileprovision`/`.p8`, `.env`, `sifreler.md`, imzalı `.aab`/`.ipa` sürümleri ve mağaza varlıkları) oluşturulduğunda veya güncellendiğinde **`/Users/erhanayyildiz/Desktop/Work/AllTripX`** kasasına düzenli alt klasörlerle (`android-signing/`, `ios-signing/`, `env-and-secrets/`, `releases/<version>/`) yedeklenecektir.
+- Bu kural kapsamında yalnızca `/Users/erhanayyildiz/Desktop/Work/AllTripX` yedekleme kasasına yapılan yazma/güncelleme işlemleri kullanıcının kalıcı izni altındadır; bunun dışındaki tüm üst/harici dizin işlemleri için **Kural 5** kesin olarak geçerlidir.
+
+
