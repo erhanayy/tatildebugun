@@ -617,6 +617,45 @@ export const contentReports = pgTable(
 export type ContentReport = typeof contentReports.$inferSelect;
 export type NewContentReport = typeof contentReports.$inferInsert;
 
+// --- 23. Seyahat Satış Ortaklığı Ayarları (Partner Settings - Faz 1 Monetization) ---
+export const partnerSettings = pgTable("partner_settings", {
+  partnerKey: varchar("partner_key", { length: 40 }).primaryKey(), // 'airalo' | 'getyourguide' | 'booking' | 'insurance'
+  displayName: varchar("display_name", { length: 80 }).notNull(),
+  commissionHint: varchar("commission_hint", { length: 60 }).default("").notNull(),
+  isEnabled: boolean("is_enabled").default(true).notNull(),
+  affiliateId: varchar("affiliate_id", { length: 160 }).default("").notNull(),
+  customBaseUrl: text("custom_base_url").default("").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PartnerSetting = typeof partnerSettings.$inferSelect;
+export type NewPartnerSetting = typeof partnerSettings.$inferInsert;
+
+// --- 24. Seyahat Satış Ortaklığı Tıklama Analitiği (Affiliate Clicks - Sıfır PII) ---
+export const affiliateClicks = pgTable(
+  "affiliate_clicks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    partnerKey: varchar("partner_key", { length: 40 }).notNull(),
+    placement: varchar("placement", { length: 60 }).notNull(), // 'tatildeyim_banner' | 'place_card' | 'route_drawer'
+    countryCode: varchar("country_code", { length: 12 }),
+    cityName: varchar("city_name", { length: 120 }),
+    placeName: varchar("place_name", { length: 180 }),
+    locale: varchar("locale", { length: 10 }).default("tr").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    partnerIdx: index("affiliate_clicks_partner_idx").on(table.partnerKey),
+    placementIdx: index("affiliate_clicks_placement_idx").on(table.placement),
+    createdAtIdx: index("affiliate_clicks_created_at_idx").on(table.createdAt),
+    cityIdx: index("affiliate_clicks_city_idx").on(table.cityName),
+  })
+);
+
+export type AffiliateClick = typeof affiliateClicks.$inferSelect;
+export type NewAffiliateClick = typeof affiliateClicks.$inferInsert;
+
 
 
 

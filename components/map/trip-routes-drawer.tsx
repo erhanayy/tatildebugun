@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { TripWithStops } from "@/lib/actions/trips";
 import { deleteTrip, updateTripStatus } from "@/lib/actions/trips";
 import { CountryFlag } from "@/components/ui/country-flag";
+import { TravelDealsBar } from "@/components/partners/travel-deals-bar";
 import {
   X,
   Navigation,
@@ -252,6 +253,28 @@ export function TripRoutesDrawer({
                         ))}
                     </div>
                   </div>
+
+                  {/* Planlanan Rotalar İçin Yolculuk Hazırlığı (Faz 1 Affiliate) */}
+                  {isPlanned && (() => {
+                    const sortedStops = [...(trip.stops || [])].sort(
+                      (a, b) => a.stopOrder - b.stopOrder
+                    );
+                    const primaryStop =
+                      sortedStops.find(
+                        (s) => s.stopType !== "origin" && s.stopType !== "return"
+                      ) || sortedStops[sortedStops.length - 1];
+                    if (!primaryStop) return null;
+                    return (
+                      <TravelDealsBar
+                        cityName={primaryStop.cityName}
+                        countryCode={primaryStop.countryCode}
+                        checkin={trip.startDate}
+                        checkout={trip.endDate}
+                        placement="route_drawer"
+                        variant="compact"
+                      />
+                    );
+                  })()}
 
                   {/* Silme Onay Kutusu */}
                   {isConfirming && (

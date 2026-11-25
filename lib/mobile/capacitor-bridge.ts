@@ -19,6 +19,11 @@ export interface NativePhotoGpsItem {
   cameraModel?: string;
   hasGps: boolean;
   source?: string;
+  uriAuthority?: string;
+  mimeType?: string;
+  exifReadPath?: string;
+  redactedProviderLikely?: boolean;
+  rawBase64?: string;
 }
 
 interface PhotoGpsPluginInterface {

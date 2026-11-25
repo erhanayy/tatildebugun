@@ -5132,3 +5132,71 @@ Kullanıcının onayıyla **AllTripX (`com.alltripx.app`) v1.0.0 (versionCode 1,
    - `xcodebuild` (`iPhone 16 Pro Max` Simulator): **BUILD SUCCEEDED** (`App.app/PrivacyInfo.xcprivacy` bundle içinde doğrulandı).
    - `npx tsx scripts/test_mobile_store_compliance.ts`: **35/35 PASS** (0 hata).
    - **Kural 2 Notu:** Xcode Cloud'un bu yeni iOS ayarlarını (`App.xcscheme`, `ci_post_clone.sh`, `PrivacyInfo.xcprivacy`) görebilmesi için Apple hesabını açtığınızda kullanıcının açık komutuyla GitHub `main` dalına push yapılması gerekmektedir.
+
+---
+
+## 102. Android Native Fotoğraf EXIF GPS 3 Katmanlı Kayıpsız Okuyucu Düzeltmesi (2026-11-23)
+
+1. **Kök Neden (Gerçek Android Cihaz Testi):**
+   - `PhotoGpsPlugin.java` içinde `ACTION_OPEN_DOCUMENT` varsayılan olarak GPS'i sansürleyen `com.android.providers.media.documents` / Google Fotoğraflar sağlayıcısını açıyordu; kod ise yalnızca `"media"` authority'sini kontrol ettiği için `MediaStore.getMediaUri` + `setRequireOriginal` hiç devreye girmiyordu.
+   - `ExifInterface(InputStream)` ileri-geri sarılamadığı için Samsung HEIC / Hareketli Fotoğraf kaplarında GPS okuyamadan `null` dönüyordu.
+2. **Uygulanan 3 Katmanlı Çözüm (Google Play `READ_MEDIA_IMAGES` Politikasına %100 Uyumlu):**
+   - **`android/app/src/main/java/com/alltripx/app/PhotoGpsPlugin.java`:**
+     - `DocumentsContract.EXTRA_INITIAL_URI` = `content://com.android.externalstorage.documents/document/primary%3ADCIM%2FCamera` ile seçici doğrudan sansürsüz ham kamera klasöründe açılır.
+     - `com.android.providers.media.documents` için `MediaStore.getMediaUri` + `MediaStore.setRequireOriginal` köprüsü eklendi.
+     - **Katman 1:** Sarılabilir `ParcelFileDescriptor` → `ExifInterface(FileDescriptor)` (JPEG, HEIC, HEIF, DNG, WebP).
+     - **Katman 2:** Geçici cache dosyası (`alltripx_exif_*.tmp`, `finally` içinde silinir) → `ExifInterface(File)`.
+     - **Katman 3:** Native `ExifInterface` yine GPS bulamazsa (Samsung Motion Photo HEIC gibi özel kaplar), dosya ham baytları (`rawBase64`, maks 12 MB / 10 fotoğraf) JS katmanındaki kanıtlanmış `ExifReader` motoruna aktarılır.
+     - Zengin teşhis alanları (`uriAuthority`, `mimeType`, `exifReadPath`, `redactedProviderLikely`) eklendi.
+   - **`lib/mobile/capacitor-bridge.ts` & `lib/photo-matcher.ts`:**
+     - `NativePhotoGpsItem` genişletildi; `matchNativePhotosWithPlaces` içine senkron `rawBase64 → ExifReader` Katman 3 yedeği ve GPS sansürleyen sağlayıcılar için açık `DCIM → Camera` yönlendirme teşhisi eklendi.
+3. **Canlı Doğrulama (Android 16 / API 36 Emülatör & Birim Testleri):**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_city_checkin_and_photo_gps.ts`: **21/21 PASS** (gerçek `rome_colosseum_sample.jpg` ile Katman 3 `rawBase64 → ExifReader` doğrulaması dahil).
+   - `scripts/test_mobile_store_compliance.ts`: **35/35 PASS**.
+   - `Gradle assembleDebug` (JDK 21 / SDK 36): **BUILD SUCCESSFUL**.
+   - **Canlı Android 16 Emülatör Testi:** `Fotoğraflardan Bul` seçicisi doğrudan `DCIM > Camera` klasöründe açıldı; gerçek GPS'li Roma fotoğrafı tek dokunuşla **`Kolezyum · 8m yakında · 16:28`** olarak eşleşti!
+
+---
+
+## 103. Gelir Modeli Faz 1: Self-Serve Travel Affiliate Motoru & `/admin/partners` Kontrol Merkezi (2026-11-25)
+
+Kullanıcının onayıyla [Analysis.md §96](#96-gelir-getirici-modeller-monetization-sıralı-uygulama-yol-haritası--faz-1-travel-affiliate-mimari-tasarımı) kapsamındaki **Faz 1 (Airalo eSIM, GetYourGuide, Booking.com + opsiyonel Seyahat Sigortası)** uçtan uca geliştirilerek doğrulandı:
+
+1. **Veritabanı & Geri Alınabilir Migrasyon (Kural 8 & 9):**
+   - `scripts/create_affiliate_monetization.sql` (Cloud SQL'de uygulandı) ve geri alma scripti `scripts/rollback_affiliate_monetization.sql`.
+   - `partner_settings` (4 partner ön tanımlı: `airalo`, `getyourguide`, `booking` aktif; `insurance` opsiyonel/kapalı) ve `affiliate_clicks` (Sıfır PII: `partner_key`, `placement`, `country_code`, `city_name`, `place_name`, `locale`, opsiyonel `user_id` + `ON DELETE SET NULL`).
+   - `lib/db/schema.ts` ve `.env.example` (`AFFILIATE_AIRALO_ID`, `AFFILIATE_GETYOURGUIDE_ID`, `AFFILIATE_BOOKING_AID`, `AFFILIATE_INSURANCE_ID`) güncellendi.
+2. **Güvenli Deep-Link & Yönlendirme Motoru (`lib/partners/affiliate.ts`, `app/api/partners/go/route.ts`, `app/api/partners/public/route.ts`):**
+   - Zod doğrulamalı (`affiliateQuerySchema`) ve katı HTTPS alan adı beyaz listeli (`ALLOWED_PARTNER_HOSTS`) yönlendirme motoru (Open Redirect ve XSS korumalı).
+   - **Airalo:** 213 ülke/özerk bölge (`GB-SCT → united-kingdom-esim`, `IT → italy-esim` vb.) otomatik ülke eSIM linki + `ref` veya Impact özel takip URL desteği.
+   - **GetYourGuide:** Mekan + şehir + TR/EN lokalizasyon + `partner_id`.
+   - **Booking.com:** Şehir + ülke + rota giriş/çıkış tarihleriyle (`checkin` & `checkout`) tarihli otel arama + `aid`.
+   - **SafetyWing (opsiyonel):** `referenceID` destekli seyahat sağlık sigortası.
+3. **Mobil-First Arayüz Yerleşimleri (TR/EN, Kural 13):**
+   - `components/partners/travel-deals-bar.tsx`: Sıfır yatay kaydırma (`flex-wrap`), min 44px dokunma hedefi, `/api/partners/public` istemci önbellekli `TravelDealsBar` (`banner` ve `compact`) & `PlaceTicketButton`.
+   - `components/places/tatildeyim-view.tsx`: Genişleyen her şehir durağının üstüne tarihli **Seyahat Fırsatları / Travel Essentials** şeridi eklendi.
+   - `components/places/city-places-accordion.tsx`: Müze, tarihi eser, anıt ve doğa mekanı kartlarına `🎟️ Bilet / Tickets` kısayolu eklendi.
+   - `components/map/trip-routes-drawer.tsx`: Planlanan (`planned`) rotaların içine tarihli kompakt **Yolculuk Hazırlığı / Trip Essentials** barı eklendi.
+4. **Admin Gelir & Partner Merkezi (`/admin/partners` + `/admin` Hub Kartı):**
+   - `lib/actions/partners.ts`, `components/admin/admin-partners-view.tsx`, `app/admin/partners/page.tsx` ve `app/admin/page.tsx`.
+   - Toplam / 7 Gün / 30 Gün tıklama KPI'ları, partner bazlı anlık Aç/Kapat, `Affiliate ID` & özel takip URL girişi, tek tık başvuru & canlı test linkleri, en çok tıklanan şehir/mekan listeleri.
+5. **Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_affiliate_partners.ts`: **21/21 PASS**.
+   - `scripts/test_city_checkin_and_photo_gps.ts`: **21/21 PASS**.
+   - `npm run build`: Üretim derlemesi doğrulandı.
+   - **Kural 2 & 3 Notu:** Canlı yayın ve GitHub push kullanıcı komutunu beklemektedir.
+
+---
+
+## 104. Tatildeyim, Akıllı Yürüyüş Rotaları, Fotoğraf GPS Modalı ve Keşfet Tam TR/EN Lokalizasyon Cilası (2026-11-25)
+
+Kullanıcının onayıyla Apple & Google mağaza inceleme ekibinin İngilizce (`EN`) modda karşılaşacağı kalan sabit Türkçe metinler tamamen iki dilli hale getirildi:
+
+1. **`components/places/tatildeyim-view.tsx`:** Durak türleri (`Origin / Return / Stop`) ve `Landmarks & Places` başlığı TR/EN bağlandı.
+2. **`components/places/city-places-accordion.tsx`:** `useTranslation` entegre edildi; `Places to Visit`, `Smart Walking Routes`, `Match From Photos`, arama kutusu, `All / To Do / Photo / Visited` segmentleri, 5 kategori filtresi, `Add Custom Spot / Café`, yıldız puanlama etiketi, saat güncelleme modalı, özel mekan ekleme modalı ve lightbox TR/EN yapıldı.
+3. **`components/places/city-itineraries-view.tsx`:** `useTranslation` entegre edildi; gün sekmeleri (`Day 1`), adım/mesafe/süre metrikleri, durak ilerleme rozetleri ve `Check Off / Visited` butonları TR/EN yapıldı.
+4. **`components/places/photo-match-modal.tsx`:** `useTranslation` entegre edildi; başlık, galeri seçici, yerel gizlilik rozeti, `Try Rome Sample Photo`, `Diagnostics`, `Mobile Tip` (iOS & Android `DCIM → Camera`), eşleşen/eşleşmeyen sonuçlar ve onay butonları TR/EN yapıldı.
+5. **`components/social/feed-view.tsx`:** Rota alt başlığı (`X-Stop Route (...)`), yıldızlı gezgin ipucu (`X-Star Traveler`) ve konaklama süresi (`X days stay`) EN modda tam İngilizceye çevrildi.
+6. **Doğrulama:** `npx tsc --noEmit` (0 hata), `scripts/test_language_system.ts` (13/13 PASS), `npm run build` başarılı.

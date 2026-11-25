@@ -430,8 +430,21 @@ export async function matchPhotosWithPlaces(
   return results;
 }
 
+function decodeBase64ToArrayBuffer(base64: string): ArrayBuffer {
+  if (typeof Buffer !== "undefined") {
+    const buf = Buffer.from(base64, "base64");
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  }
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
 /**
- * Yerel mobil eklentiden (PhotoGps: iOS PHAsset / Android ExifInterface) gelen
+ * Yerel mobil eklentiden (PhotoGps: iOS PHAsset / Android ExifInterface + ham bayt ExifReader yedeği) gelen
  * kayıpsız GPS koordinatlı fotoğrafları şehir mekanlarıyla eşleştirir.
  */
 export function matchNativePhotosWithPlaces(
@@ -444,6 +457,11 @@ export function matchNativePhotosWithPlaces(
     cameraModel?: string;
     hasGps: boolean;
     source?: string;
+    uriAuthority?: string;
+    mimeType?: string;
+    exifReadPath?: string;
+    redactedProviderLikely?: boolean;
+    rawBase64?: string;
   }>,
   places: CityPlaceItem[],
   maxDistanceMeters = 400
@@ -457,35 +475,103 @@ export function matchNativePhotosWithPlaces(
   );
 
   return nativePhotos.map((photo) => {
-    const lat = typeof photo.latitude === "number" && Number.isFinite(photo.latitude) ? photo.latitude : undefined;
-    const lng = typeof photo.longitude === "number" && Number.isFinite(photo.longitude) ? photo.longitude : undefined;
+    let lat = typeof photo.latitude === "number" && Number.isFinite(photo.latitude) ? photo.latitude : undefined;
+    let lng = typeof photo.longitude === "number" && Number.isFinite(photo.longitude) ? photo.longitude : undefined;
+    let hasGps = Boolean(photo.hasGps && lat !== undefined && lng !== undefined);
+    let dateTakenRaw = photo.dateTaken;
+    let cameraModel: string | null = photo.cameraModel || null;
+    let rawTagsCount = hasGps ? 1 : 0;
+    let readPath = photo.exifReadPath || photo.source || "native";
+
+    // Katman 3 (Samsung S24 Ultra Motion Photo HEIC / özel kap yedeği):
+    // Native ExifInterface GPS bulamadıysa ve ham bayt geldiyse ExifReader ile derin tarama yap
+    if (!hasGps && photo.rawBase64) {
+      try {
+        const arrayBuffer = decodeBase64ToArrayBuffer(photo.rawBase64);
+        const tags = ExifReader.load(arrayBuffer, { expanded: true });
+        if (tags) {
+          if (tags.exif) {
+            rawTagsCount = Object.keys(tags.exif).length;
+          }
+          const parsedLat =
+            extractCoordinate(tags.gps?.Latitude) ??
+            extractCoordinate(tags.exif?.GPSLatitude, tags.exif?.GPSLatitudeRef) ??
+            extractCoordinate((tags as Record<string, unknown>).GPSLatitude, (tags as Record<string, unknown>).GPSLatitudeRef);
+          const parsedLon =
+            extractCoordinate(tags.gps?.Longitude) ??
+            extractCoordinate(tags.exif?.GPSLongitude, tags.exif?.GPSLongitudeRef) ??
+            extractCoordinate((tags as Record<string, unknown>).GPSLongitude, (tags as Record<string, unknown>).GPSLongitudeRef);
+
+          if (
+            parsedLat !== undefined &&
+            parsedLon !== undefined &&
+            Number.isFinite(parsedLat) &&
+            Number.isFinite(parsedLon) &&
+            !(parsedLat === 0 && parsedLon === 0)
+          ) {
+            lat = parsedLat;
+            lng = parsedLon;
+            hasGps = true;
+            readPath = "native_raw_exifreader";
+          }
+
+          if (!cameraModel && tags.exif?.Model?.description) {
+            const make = tags.exif.Make?.description || "";
+            const model = tags.exif.Model.description;
+            cameraModel = `${make} ${model}`.trim();
+          }
+
+          if (!dateTakenRaw) {
+            const dt = tags.exif?.DateTimeOriginal?.description || tags.exif?.DateTime?.description;
+            if (dt) dateTakenRaw = String(dt);
+          }
+        }
+      } catch (err) {
+        console.warn(`[Native ExifReader Fallback] okuma uyarısı (${photo.fileName}):`, err);
+      }
+    }
 
     let parsedDate: Date | null = null;
-    if (photo.dateTaken) {
+    if (dateTakenRaw) {
       // EXIF formatı "YYYY:MM:DD HH:mm:ss" ise ISO'ya çevir
-      const normalized = /^\d{4}:\d{2}:\d{2}/.test(photo.dateTaken)
-        ? photo.dateTaken.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3").replace(" ", "T")
-        : photo.dateTaken;
+      const normalized = /^\d{4}:\d{2}:\d{2}/.test(dateTakenRaw)
+        ? dateTakenRaw.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3").replace(" ", "T")
+        : dateTakenRaw;
       const d = new Date(normalized);
       if (!Number.isNaN(d.getTime())) parsedDate = d;
     }
 
-    if (lat === undefined || lng === undefined || !photo.hasGps) {
+    const diagParts = [
+      photo.uriAuthority ? `Sağlayıcı: ${photo.uriAuthority}` : null,
+      photo.mimeType ? `Tür: ${photo.mimeType}` : null,
+      readPath ? `Yol: ${readPath}` : null,
+      rawTagsCount > 0 ? `EXIF etiketi: ${rawTagsCount}` : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    if (lat === undefined || lng === undefined || !hasGps) {
+      const redactedMsg = photo.redactedProviderLikely
+        ? "Android / Google Fotoğraflar bu görünümde (Son Kullanılanlar / Bulut Galeri) GPS bilgisini gizledi. Lütfen seçicide sol üst menüden Cihaz → DCIM → Camera klasörüne girip orijinal fotoğrafı seçin."
+        : "Bu fotoğrafta GPS konum etiketi okunamadı. Fotoğraf bulut/WhatsApp kopyasıysa veya kamera konum kaydı kapalıysa GPS bulunmaz.";
+
       return {
         fileName: photo.fileName,
         fileSizeFormatted: "Native",
-        fileType: photo.source || "native_photo",
+        fileType: photo.mimeType || photo.source || "native_photo",
         previewUrl: photo.thumbnailUrl || "",
         timestamp: parsedDate,
-        cameraModel: photo.cameraModel || null,
+        cameraModel,
         hasGps: false,
-        rawTagsCount: 0,
-        errorNote: "Bu fotoğrafta GPS konum etiketi kayıtlı değil.",
+        rawTagsCount,
+        errorNote: redactedMsg,
         debugInfo: {
           status: "no_gps",
           coordsFormatted: "Yok",
           thresholdMeters: maxDistanceMeters,
-          details: "Cihaz kamerasında fotoğraf çekilirken konum etiketi kaydedilmemiş.",
+          details: diagParts
+            ? `${redactedMsg} (${diagParts})`
+            : "Cihaz kamerasında fotoğraf çekilirken konum etiketi kaydedilmemiş.",
         },
       };
     }
@@ -507,14 +593,14 @@ export function matchNativePhotosWithPlaces(
       return {
         fileName: photo.fileName,
         fileSizeFormatted: "Native",
-        fileType: photo.source || "native_photo",
+        fileType: photo.mimeType || photo.source || "native_photo",
         previewUrl: photo.thumbnailUrl || "",
         latitude: lat,
         longitude: lng,
         timestamp: parsedDate,
-        cameraModel: photo.cameraModel || null,
+        cameraModel,
         hasGps: true,
-        rawTagsCount: 1,
+        rawTagsCount: Math.max(1, rawTagsCount),
         closestPlace: {
           id: closest.id,
           name: closest.name,
@@ -535,7 +621,7 @@ export function matchNativePhotosWithPlaces(
           closestPlaceName: closest.name,
           distanceMeters: minDistance,
           thresholdMeters: maxDistanceMeters,
-          details: `Yerel mobil GPS kayıpsız okundu (${coordsStr}) ve ${closest.name} (${minDistance} m) ile eşleşti.`,
+          details: `Yerel mobil GPS kayıpsız okundu (${coordsStr}) ve ${closest.name} (${minDistance} m) ile eşleşti.${diagParts ? ` [${diagParts}]` : ""}`,
         },
       };
     }
@@ -543,14 +629,14 @@ export function matchNativePhotosWithPlaces(
     return {
       fileName: photo.fileName,
       fileSizeFormatted: "Native",
-      fileType: photo.source || "native_photo",
+      fileType: photo.mimeType || photo.source || "native_photo",
       previewUrl: photo.thumbnailUrl || "",
       latitude: lat,
       longitude: lng,
       timestamp: parsedDate,
-      cameraModel: photo.cameraModel || null,
+      cameraModel,
       hasGps: true,
-      rawTagsCount: 1,
+      rawTagsCount: Math.max(1, rawTagsCount),
       closestPlace: closest
         ? { id: closest.id, name: closest.name, distanceMeters: minDistance }
         : null,
@@ -564,7 +650,7 @@ export function matchNativePhotosWithPlaces(
         closestPlaceName: closest?.name,
         distanceMeters: Number.isFinite(minDistance) ? minDistance : undefined,
         thresholdMeters: maxDistanceMeters,
-        details: `Yerel mobil GPS okundu (${coordsStr}) ancak en yakın mekan ${minDistance} m mesafede.`,
+        details: `Yerel mobil GPS okundu (${coordsStr}) ancak en yakın mekan ${minDistance} m mesafede.${diagParts ? ` [${diagParts}]` : ""}`,
       },
     };
   });

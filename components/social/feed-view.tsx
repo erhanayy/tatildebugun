@@ -444,7 +444,11 @@ export function FeedView({ initialFeed, currentUserId }: FeedViewProps) {
                           {item.author.starDisplay ? (
                             <span
                               className="text-amber-400 text-xs shrink-0 font-medium tracking-tight"
-                              title={`${item.author.starCount || 0} Yıldızlı Gezgin`}
+                              title={
+                                locale === "en"
+                                  ? `${item.author.starCount || 0}-Star Traveler`
+                                  : `${item.author.starCount || 0} Yıldızlı Gezgin`
+                              }
                             >
                               {item.author.starDisplay}
                             </span>
@@ -608,7 +612,11 @@ export function FeedView({ initialFeed, currentUserId }: FeedViewProps) {
                       <h3 className="font-extrabold text-base sm:text-lg text-white">
                         {item.title}
                       </h3>
-                      <p className="text-xs text-slate-400 mt-0.5">{item.subtitle}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {locale === "en" && isTrip && item.stops && item.stops.length > 0
+                          ? `${item.stops.length}-Stop Route (${item.stops.map((s) => s.cityName).join(" ➔ ")})`
+                          : item.subtitle}
+                      </p>
                     </div>
                   </div>
 
@@ -622,7 +630,11 @@ export function FeedView({ initialFeed, currentUserId }: FeedViewProps) {
                     {item.stayDurationDays && (
                       <div className="flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-amber-400" />
-                        <span>{item.stayDurationDays} gün kalındı</span>
+                        <span>
+                          {locale === "en"
+                            ? `${item.stayDurationDays} day${item.stayDurationDays === 1 ? "" : "s"} stay`
+                            : `${item.stayDurationDays} gün kalındı`}
+                        </span>
                       </div>
                     )}
 

@@ -176,8 +176,46 @@ async function main() {
   assert(matched[1].debugInfo.status === "no_gps", "GPS olmayan fotoğraf no_gps olarak sınıflandırıldı");
   assert(matched[2].debugInfo.status === "distance_exceeded", "Uzak GPS fotoğrafı distance_exceeded olarak sınıflandırıldı");
 
+  // 8b. Katman 3 (rawBase64 -> ExifReader yedeği) & Redacted Provider Teşhis Testi
+  const sampleBase64 = fs.readFileSync(path.join(process.cwd(), "public/samples/rome_colosseum_sample.jpg")).toString("base64");
+  const fallbackMatched = matchNativePhotosWithPlaces(
+    [
+      {
+        fileName: "SAMSUNG_MOTION_SAMPLE.JPG",
+        hasGps: false,
+        source: "android_exif",
+        uriAuthority: "com.android.externalstorage.documents",
+        mimeType: "image/jpeg",
+        exifReadPath: "raw_bytes_js_fallback",
+        rawBase64: sampleBase64,
+      },
+      {
+        fileName: "GOOGLE_PHOTOS_REDACTED.JPG",
+        hasGps: false,
+        source: "android_exif",
+        uriAuthority: "com.google.android.apps.photos.contentprovider",
+        mimeType: "image/jpeg",
+        redactedProviderLikely: true,
+      },
+    ],
+    mockPlaces,
+    400
+  );
+  assert(
+    fallbackMatched[0].hasGps && fallbackMatched[0].matchedPlace?.id === "place-colosseum",
+    "Katman 3 rawBase64 -> ExifReader yedeği native GPS boş dönse bile gerçek Colosseum GPS'ini çözdü"
+  );
+  assert(
+    fallbackMatched[1].debugInfo.status === "no_gps" && (fallbackMatched[1].errorNote || "").includes("DCIM"),
+    "GPS sansürleyen sağlayıcıda (Google Fotoğraflar / MediaDocuments) DCIM/Camera yönlendirmesi üretildi"
+  );
+
   // 9. Native iOS & Android PhotoGps Eklenti Dosyaları Kontrolü
   const root = process.cwd();
+  const androidPluginSrc = fs.readFileSync(
+    path.join(root, "android/app/src/main/java/com/alltripx/app/PhotoGpsPlugin.java"),
+    "utf8"
+  );
   assert(fs.existsSync(path.join(root, "ios/App/App/PhotoGpsPlugin.swift")), "iOS PhotoGpsPlugin.swift mevcut");
   assert(fs.existsSync(path.join(root, "ios/App/App/AllTripXViewController.swift")), "iOS AllTripXViewController.swift mevcut");
   assert(
@@ -185,8 +223,11 @@ async function main() {
     "iOS Main.storyboard AllTripXViewController'a bağlı"
   );
   assert(
-    fs.existsSync(path.join(root, "android/app/src/main/java/com/alltripx/app/PhotoGpsPlugin.java")),
-    "Android PhotoGpsPlugin.java mevcut"
+    androidPluginSrc.includes("EXTRA_INITIAL_URI") &&
+      androidPluginSrc.includes("openFileDescriptor") &&
+      androidPluginSrc.includes("MediaStore.getMediaUri") &&
+      androidPluginSrc.includes("rawBase64"),
+    "Android PhotoGpsPlugin 3 katmanlı kayıpsız EXIF (DCIM/Camera + ParcelFileDescriptor + TempFile + rawBase64) mimarisine sahip"
   );
   assert(
     fs.readFileSync(path.join(root, "android/app/src/main/java/com/alltripx/app/MainActivity.java"), "utf8").includes("PhotoGpsPlugin.class"),

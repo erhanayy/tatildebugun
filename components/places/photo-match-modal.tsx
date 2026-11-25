@@ -33,6 +33,7 @@ import {
   Compass,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "@/lib/i18n";
 
 interface PhotoMatchModalProps {
   isOpen: boolean;
@@ -57,6 +58,8 @@ export function PhotoMatchModal({
   onMatchesDiscovered,
   onConfirmMatches,
 }: PhotoMatchModalProps) {
+  const { locale } = useTranslation();
+  const isEn = locale === "en";
   const [mounted, setMounted] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [results, setResults] = useState<PhotoMatchResult[] | null>(null);
@@ -288,13 +291,15 @@ export function PhotoMatchModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2 flex-wrap">
-                <span>Fotoğraflardan Mekan Bul</span>
+                <span>{isEn ? "Match Landmarks From Photos" : "Fotoğraflardan Mekan Bul"}</span>
                 <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-extrabold uppercase">
-                  MAVİ TESBİT (EXIF GPS)
+                  {isEn ? "EXIF GPS SCAN" : "MAVİ TESBİT (EXIF GPS)"}
                 </span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                {cityName} tatilinizde çektiğiniz fotoğrafların konumlarından gittiğiniz yerleri otomatik tespit edelim.
+                {isEn
+                  ? `Automatically detect places you visited in ${cityName} from your photo GPS coordinates.`
+                  : `${cityName} tatilinizde çektiğiniz fotoğrafların konumlarından gittiğiniz yerleri otomatik tespit edelim.`}
               </p>
             </div>
           </div>
@@ -303,7 +308,7 @@ export function PhotoMatchModal({
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-            aria-label="Kapat"
+            aria-label={isEn ? "Close" : "Kapat"}
           >
             <X className="w-5 h-5" />
           </button>
@@ -333,15 +338,21 @@ export function PhotoMatchModal({
                 </div>
                 <div>
                   <span className="text-xs sm:text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
-                    {results ? "Farklı Fotoğraflar Seç (Galeri / Dosyalar)" : "Galeriden Fotoğrafları Seç"}
+                    {results
+                      ? isEn ? "Select Different Photos (Gallery / Files)" : "Farklı Fotoğraflar Seç (Galeri / Dosyalar)"
+                      : isEn ? "Select Photos From Gallery" : "Galeriden Fotoğrafları Seç"}
                   </span>
                   <p className="text-[11px] text-slate-400 mt-1">
-                    Birden fazla tatil fotoğrafı seçebilirsiniz.
+                    {isEn ? "You can select multiple vacation photos at once." : "Birden fazla tatil fotoğrafı seçebilirsiniz."}
                   </p>
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[10px] text-slate-400">
                   <Info className="w-3 h-3 text-sky-400 shrink-0" />
-                  <span>Fotoğraflarınız sunucuya yüklenmez, telefonun içinde yerel taranır (0 MB Kota).</span>
+                  <span>
+                    {isEn
+                      ? "Your photos are scanned 100% locally on-device and never uploaded."
+                      : "Fotoğraflarınız sunucuya yüklenmez, telefonun içinde yerel taranır (0 MB Kota)."}
+                  </span>
                 </div>
               </div>
 
@@ -352,14 +363,14 @@ export function PhotoMatchModal({
                   disabled={loadingSample}
                   onClick={handleTestSamplePhoto}
                   className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
-                  title="Doğrulanmış Roma Kolezyum koordinatına sahip örnek fotoğrafı test et"
+                  title={isEn ? "Try with a verified Rome Colosseum GPS sample photo" : "Doğrulanmış Roma Kolezyum koordinatına sahip örnek fotoğrafı test et"}
                 >
                   {loadingSample ? (
                     <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
                   ) : (
                     <span className="text-base leading-none">🧪</span>
                   )}
-                  <span>Roma Örnek Fotoğrafı ile Dene</span>
+                  <span>{isEn ? "Try Rome Sample Photo" : "Roma Örnek Fotoğrafı ile Dene"}</span>
                 </button>
 
                 <button
@@ -370,20 +381,24 @@ export function PhotoMatchModal({
                       ? "bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-sm"
                       : "bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200"
                   }`}
-                  title="Detaylı GPS ve EXIF koordinat teşhisini göster/gizle"
+                  title={isEn ? "Toggle detailed GPS & EXIF diagnostics" : "Detaylı GPS ve EXIF koordinat teşhisini göster/gizle"}
                 >
                   <Bug className={`w-3.5 h-3.5 ${debugMode ? "text-amber-400" : "text-slate-400"}`} />
-                  <span>Teşhis {debugMode ? "(Açık)" : "(Kapalı)"}</span>
+                  <span>
+                    {isEn
+                      ? `Diagnostics ${debugMode ? "(On)" : "(Off)"}`
+                      : `Teşhis ${debugMode ? "(Açık)" : "(Kapalı)"}`}
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowHelpTips((prev) => !prev)}
                   className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 text-xs font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                  title="Mobil GPS ayarları rehberi"
+                  title={isEn ? "Mobile GPS tips" : "Mobil GPS ayarları rehberi"}
                 >
                   <HelpCircle className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Mobil İpucu</span>
+                  <span>{isEn ? "Mobile Tip" : "Mobil İpucu"}</span>
                 </button>
               </div>
 
@@ -393,7 +408,9 @@ export function PhotoMatchModal({
                   <div className="flex items-center justify-between text-sky-300 font-bold">
                     <span className="flex items-center gap-1.5">
                       <Compass className="w-4 h-4 text-sky-400" />
-                      <span>Fotoğraflarda Konum Çıkmıyorsa Ne Yapmalı?</span>
+                      <span>
+                        {isEn ? "No GPS Location Found in Your Photos?" : "Fotoğraflarda Konum Çıkmıyorsa Ne Yapmalı?"}
+                      </span>
                     </span>
                     <button
                       type="button"
@@ -407,18 +424,28 @@ export function PhotoMatchModal({
                   <div className="space-y-1.5 text-slate-300 text-[11px] leading-relaxed">
                     <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                       <strong className="text-white flex items-center gap-1">🍎 iPhone / Safari / Chrome:</strong>
-                      <p className="text-slate-400 mt-1">
-                        1. Fotoğraf seçerken açılan albümün sol altındaki <span className="text-sky-300 font-bold">&ldquo;Seçenekler&rdquo; (Options)</span> linkine tıklayın.
-                      </p>
-                      <p className="text-slate-400">
-                        2. <span className="text-sky-300 font-bold">&ldquo;Tüm Fotoğraf Verileri&rdquo; (All Photos Data / Konum)</span> anahtarını açık yapın. iOS varsayılan olarak GPS verisini tarayıcıdan gizler!
-                      </p>
+                      {isEn ? (
+                        <p className="text-slate-400 mt-1">
+                          In the iOS photo picker, tap <span className="text-sky-300 font-bold">&ldquo;Options&rdquo;</span> at the bottom-left and enable <span className="text-sky-300 font-bold">&ldquo;All Photos Data / Location&rdquo;</span>.
+                        </p>
+                      ) : (
+                        <>
+                          <p className="text-slate-400 mt-1">
+                            1. Fotoğraf seçerken açılan albümün sol altındaki <span className="text-sky-300 font-bold">&ldquo;Seçenekler&rdquo; (Options)</span> linkine tıklayın.
+                          </p>
+                          <p className="text-slate-400">
+                            2. <span className="text-sky-300 font-bold">&ldquo;Tüm Fotoğraf Verileri&rdquo; (All Photos Data / Konum)</span> anahtarını açık yapın. iOS varsayılan olarak GPS verisini tarayıcıdan gizler!
+                          </p>
+                        </>
+                      )}
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                       <strong className="text-white flex items-center gap-1">🤖 Android / Samsung Galaxy:</strong>
                       <p className="text-slate-400 mt-1">
-                        Kamera uygulamasında <span className="text-sky-300 font-bold">&ldquo;Konum Etiketleri&rdquo;</span> açık olmalıdır. Galaxy S24 Ultra vb. cihazlarda dosya seçerken &ldquo;Gözat&rdquo; (Browse) veya &ldquo;Dosyalarım&rdquo; (My Files) üzerinden DCIM/Camera klasöründen doğrudan orijinal .heic seçildiğinde hareketli fotoğraf GPS verisi eksiksiz korunur.
+                        {isEn
+                          ? 'Ensure Camera "Location Tags" are enabled and pick original photos directly from Device → DCIM → Camera so Android does not redact EXIF GPS.'
+                          : 'Kamera uygulamasında "Konum Etiketleri" açık olmalıdır. Cihaz → DCIM → Camera klasöründen doğrudan orijinal fotoğraf seçildiğinde GPS verisi eksiksiz korunur.'}
                       </p>
                     </div>
                   </div>
@@ -432,9 +459,13 @@ export function PhotoMatchModal({
             <div className="py-12 text-center space-y-3">
               <Loader2 className="w-8 h-8 text-sky-400 animate-spin mx-auto" />
               <div className="space-y-1">
-                <h4 className="text-sm font-bold text-white">Fotoğrafların Konumları Taranıyor...</h4>
+                <h4 className="text-sm font-bold text-white">
+                  {isEn ? "Scanning Photo GPS Metadata..." : "Fotoğrafların Konumları Taranıyor..."}
+                </h4>
                 <p className="text-xs text-slate-400">
-                  EXIF GPS etiketleri {cityName} mekan koordinatlarıyla eşleştiriliyor.
+                  {isEn
+                    ? `Matching EXIF GPS coordinates with ${cityName} landmarks.`
+                    : `EXIF GPS etiketleri ${cityName} mekan koordinatlarıyla eşleştiriliyor.`}
                 </p>
               </div>
             </div>
@@ -448,11 +479,15 @@ export function PhotoMatchModal({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-sky-300 flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-sky-400" />
-                    <span>Tespit Edilen Mekanlar ({matchedResults.length})</span>
+                    <span>
+                      {isEn
+                        ? `Detected Landmarks (${matchedResults.length})`
+                        : `Tespit Edilen Mekanlar (${matchedResults.length})`}
+                    </span>
                   </span>
                   {matchedResults.length > 0 && (
                     <span className="text-[10px] text-sky-400 bg-sky-950/60 border border-sky-800/60 px-2 py-0.5 rounded-md font-mono">
-                      Mavi: Onay Bekliyor
+                      {isEn ? "Pending Confirmation" : "Mavi: Onay Bekliyor"}
                     </span>
                   )}
                 </div>
@@ -460,10 +495,14 @@ export function PhotoMatchModal({
                 {matchedResults.length === 0 ? (
                   <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 text-center space-y-2">
                     <div className="text-xs text-slate-300 font-medium">
-                      Seçtiğiniz fotoğraflarda {cityName} mekanlarına (400 metre yakınına) düşen bir konum bulunamadı.
+                      {isEn
+                        ? `No photo coordinates matched within 400m of ${cityName} landmarks.`
+                        : `Seçtiğiniz fotoğraflarda ${cityName} mekanlarına (400 metre yakınına) düşen bir konum bulunamadı.`}
                     </div>
                     <div className="text-[11px] text-slate-400">
-                      Cihazınızın fotoğraf seçerken GPS bilgisini silip silmediğini anlamak için yukarıdaki <span className="text-amber-300 font-bold">&ldquo;Teşhis (Debug)&rdquo;</span> modunu açabilir veya aşağıdaki eşleşmeyen fotoğrafların detaylarını inceleyebilirsiniz.
+                      {isEn
+                        ? 'Enable "Diagnostics" above or expand unmatched photos below for details.'
+                        : 'Cihazınızın fotoğraf seçerken GPS bilgisini silip silmediğini anlamak için yukarıdaki "Teşhis" modunu açabilir veya aşağıdaki detayları inceleyebilirsiniz.'}
                     </div>
                   </div>
                 ) : (
@@ -510,21 +549,21 @@ export function PhotoMatchModal({
                                     {place.name}
                                   </h4>
                                   <span className="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 text-[9px] font-extrabold border border-sky-500/30">
-                                    Fotoğraftan Bulundu
+                                    {isEn ? "Matched From Photo" : "Fotoğraftan Bulundu"}
                                   </span>
                                 </div>
 
                                 <div className="flex items-center gap-2 flex-wrap mt-1 text-[11px]">
                                   <span className="inline-flex items-center gap-1 text-sky-300 font-mono">
                                     <MapPin className="w-3 h-3 text-sky-400" />
-                                    <span>{place.distanceMeters}m yakında</span>
+                                    <span>{isEn ? `${place.distanceMeters}m away` : `${place.distanceMeters}m yakında`}</span>
                                   </span>
 
                                   {r.timestamp && (
                                     <span className="inline-flex items-center gap-1 font-mono text-slate-400">
                                       <Clock className="w-3 h-3" />
                                       <span>
-                                        {r.timestamp.toLocaleTimeString("tr-TR", {
+                                        {r.timestamp.toLocaleTimeString(isEn ? "en-US" : "tr-TR", {
                                           hour: "2-digit",
                                           minute: "2-digit",
                                         })}
@@ -581,7 +620,11 @@ export function PhotoMatchModal({
                   >
                     <span className="flex items-center gap-1.5">
                       <AlertCircle className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Eşleşmeyen veya Konumsuz Fotoğraflar ({unmatchedResults.length})</span>
+                      <span>
+                        {isEn
+                          ? `Unmatched or No-GPS Photos (${unmatchedResults.length})`
+                          : `Eşleşmeyen veya Konumsuz Fotoğraflar (${unmatchedResults.length})`}
+                      </span>
                     </span>
                     {showUnmatched ? (
                       <ChevronUp className="w-4 h-4" />
@@ -656,7 +699,7 @@ export function PhotoMatchModal({
             onClick={onClose}
             className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer text-center"
           >
-            Vazgeç
+            {isEn ? "Cancel" : "Vazgeç"}
           </button>
 
           {matchedResults.length > 0 && (
@@ -669,13 +712,15 @@ export function PhotoMatchModal({
               {saving ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Ziyaretlere Ekleniyor...</span>
+                  <span>{isEn ? "Saving Visits..." : "Ziyaretlere Ekleniyor..."}</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
-                    Onayla ve Ziyaret Listeme Ekle ({Object.values(selectedPlaceIds).filter(Boolean).length})
+                    {isEn
+                      ? `Confirm & Add to Visited (${Object.values(selectedPlaceIds).filter(Boolean).length})`
+                      : `Onayla ve Ziyaret Listeme Ekle (${Object.values(selectedPlaceIds).filter(Boolean).length})`}
                   </span>
                 </>
               )}

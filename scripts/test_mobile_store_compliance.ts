@@ -91,7 +91,7 @@ async function main() {
   const manifest = fs.readFileSync(path.join(root, "android/app/src/main/AndroidManifest.xml"), "utf8");
   assert(gradle.includes('applicationId "com.alltripx.app"'), "Android applicationId com.alltripx.app tanımlı");
   assert(gradle.includes('versionName "1.0.0"'), "Android versionName 1.0.0 tanımlı");
-  assert(gradle.includes("versionCode 2"), "Android versionCode 2 tanımlı");
+  assert(/versionCode\s+[3-9]\d*/.test(gradle), "Android versionCode >= 3 tanımlı");
   assert(varsGradle.includes("targetSdkVersion = 36"), "Android targetSdkVersion 36 (Google Play 2026 güncel)");
   assert(manifest.includes('android:allowBackup="false"'), "Android allowBackup güvenlik ayarı kapalı");
   assert(manifest.includes("ACCESS_FINE_LOCATION") && manifest.includes("POST_NOTIFICATIONS") && manifest.includes("android.permission.CAMERA"), "Android Manifest canlı konum, bildirim ve kamera/video izinleri container içinde hazır");

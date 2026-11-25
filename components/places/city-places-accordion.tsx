@@ -35,8 +35,10 @@ import {
   Footprints,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "@/lib/i18n";
 import { CityItinerariesView } from "@/components/places/city-itineraries-view";
 import { PhotoMatchModal } from "@/components/places/photo-match-modal";
+import { PlaceTicketButton } from "@/components/partners/travel-deals-bar";
 import {
   isNativeApp,
   pickNativePhotosWithGps,
@@ -63,6 +65,8 @@ export function CityPlacesAccordion({
   onPlacesCountChange,
 }: CityPlacesAccordionProps) {
   const router = useRouter();
+  const { locale } = useTranslation();
+  const isEn = locale === "en";
   const [mounted, setMounted] = useState(false);
 
   function syncPointsFeedback(pointsDelta: number | undefined, label: string) {
@@ -70,7 +74,10 @@ export function CityPlacesAccordion({
     triggerFloatingPoints({
       points: pointsDelta,
       label,
-      multiplier: pointsDelta > 0 ? `+${pointsDelta} Puan` : `${pointsDelta} Puan`,
+      multiplier:
+        pointsDelta > 0
+          ? `+${pointsDelta} ${isEn ? "Pts" : "Puan"}`
+          : `${pointsDelta} ${isEn ? "Pts" : "Puan"}`,
     });
     window.dispatchEvent(new CustomEvent("refresh-points"));
     router.refresh();
@@ -421,7 +428,7 @@ export function CityPlacesAccordion({
             }`}
           >
             <Landmark className="w-4 h-4 text-cyan-400" />
-            <span>Gezilecek Yerler ({totalCount})</span>
+            <span>{isEn ? `Places to Visit (${totalCount})` : `Gezilecek Yerler (${totalCount})`}</span>
           </button>
 
           <button
@@ -434,9 +441,9 @@ export function CityPlacesAccordion({
             }`}
           >
             <Footprints className="w-4 h-4 text-cyan-400 animate-pulse" />
-            <span>Akıllı Yürüyüş Rotaları</span>
+            <span>{isEn ? "Smart Walking Routes" : "Akıllı Yürüyüş Rotaları"}</span>
             <span className="hidden sm:inline px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-extrabold uppercase">
-              YENİ
+              {isEn ? "NEW" : "YENİ"}
             </span>
           </button>
         </div>
@@ -454,12 +461,16 @@ export function CityPlacesAccordion({
           type="button"
           onClick={() => void handlePhotoButtonClick()}
           className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-xs shadow-lg shadow-sky-500/25 transition-all cursor-pointer shrink-0 min-h-[44px]"
-          title="Çektiğiniz tatil fotoğraflarının GPS konumlarından mekanları otomatik tespit edin (Mavi)"
+          title={
+            isEn
+              ? "Auto-detect visited landmarks from your vacation photo GPS metadata"
+              : "Çektiğiniz tatil fotoğraflarının GPS konumlarından mekanları otomatik tespit edin (Mavi)"
+          }
         >
           <Camera className="w-4 h-4" />
-          <span>Fotoğraflardan Bul</span>
+          <span>{isEn ? "Match From Photos" : "Fotoğraflardan Bul"}</span>
           <span className="px-1.5 py-0.5 rounded-md bg-white/20 text-white text-[9px] font-extrabold uppercase">
-            EXIF GPS (MAVİ)
+            {isEn ? "EXIF GPS" : "EXIF GPS (MAVİ)"}
           </span>
         </button>
       </div>
@@ -486,7 +497,11 @@ export function CityPlacesAccordion({
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Mekan veya turistik yer ara... (örn: Kol, Eyf, Müze)"
+            placeholder={
+              isEn
+                ? "Search landmarks or spots... (e.g. Colosseum, Museum)"
+                : "Mekan veya turistik yer ara... (örn: Kol, Eyf, Müze)"
+            }
             className="w-full bg-slate-950/70 border border-slate-800 rounded-xl pl-9 pr-8 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/80 transition-all"
           />
           {searchTerm && (
@@ -511,7 +526,7 @@ export function CityPlacesAccordion({
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            Tümü ({totalCount})
+            {isEn ? `All (${totalCount})` : `Tümü (${totalCount})`}
           </button>
 
           <button
@@ -522,10 +537,10 @@ export function CityPlacesAccordion({
                 ? "bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-sm"
                 : "text-amber-400/80 hover:text-amber-300"
             }`}
-            title="Henüz ziyaret edilmemiş yerler (Sarı)"
+            title={isEn ? "Not visited yet (To Visit)" : "Henüz ziyaret edilmemiş yerler (Sarı)"}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-            <span className="truncate">Sarı ({unvisitedCount})</span>
+            <span className="truncate">{isEn ? `To Do (${unvisitedCount})` : `Sarı (${unvisitedCount})`}</span>
           </button>
 
           {photoDetectedCount > 0 && (
@@ -537,10 +552,10 @@ export function CityPlacesAccordion({
                   ? "bg-sky-500/25 text-sky-300 border border-sky-400/50 shadow-sm"
                   : "text-sky-400 hover:text-sky-300"
               }`}
-              title="Fotoğraflardan tespit edilen mekanlar (Mavi)"
+              title={isEn ? "Detected from photos (Blue)" : "Fotoğraflardan tespit edilen mekanlar (Mavi)"}
             >
               <Camera className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-              <span className="truncate">Mavi ({photoDetectedCount})</span>
+              <span className="truncate">{isEn ? `Photo (${photoDetectedCount})` : `Mavi (${photoDetectedCount})`}</span>
             </button>
           )}
 
@@ -552,10 +567,10 @@ export function CityPlacesAccordion({
                 ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm"
                 : "text-emerald-400/80 hover:text-emerald-300"
             }`}
-            title="Gezilmiş ve işaretlenmiş yerler (Yeşil)"
+            title={isEn ? "Visited places (Green)" : "Gezilmiş ve işaretlenmiş yerler (Yeşil)"}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-            <span className="truncate">Yeşil ({visitedCount})</span>
+            <span className="truncate">{isEn ? `Visited (${visitedCount})` : `Yeşil (${visitedCount})`}</span>
           </button>
         </div>
       </div>
@@ -565,11 +580,11 @@ export function CityPlacesAccordion({
         {/* Kategori Hapları */}
         <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { id: "all", label: "Tümü" },
-            { id: "historic", label: "🏛️ Tarih & Müze" },
-            { id: "cafe", label: "☕ Kafe & Yeme-İçme" },
-            { id: "shop", label: "🛍️ Alışveriş & Butik" },
-            { id: "nature", label: "🌳 Doğa & Manzara" },
+            { id: "all", label: isEn ? "All" : "Tümü" },
+            { id: "historic", label: isEn ? "🏛️ History & Museums" : "🏛️ Tarih & Müze" },
+            { id: "cafe", label: isEn ? "☕ Cafés & Dining" : "☕ Kafe & Yeme-İçme" },
+            { id: "shop", label: isEn ? "🛍️ Shopping" : "🛍️ Alışveriş & Butik" },
+            { id: "nature", label: isEn ? "🌳 Nature & Views" : "🌳 Doğa & Manzara" },
           ].map((cat) => (
             <button
               key={cat.id}
@@ -593,7 +608,7 @@ export function CityPlacesAccordion({
           className="w-full sm:w-auto flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-cyan-600/20 transition-all cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>Özel Mekan / Kafe Ekle</span>
+          <span>{isEn ? "Add Custom Spot / Café" : "Özel Mekan / Kafe Ekle"}</span>
         </button>
       </div>
 
@@ -601,13 +616,21 @@ export function CityPlacesAccordion({
       {loading ? (
         <div className="p-8 text-center text-slate-500 text-xs flex items-center justify-center gap-2">
           <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
-          <span>{cityName} için turistik yerler yükleniyor...</span>
+          <span>
+            {isEn
+              ? `Loading landmarks for ${cityName}...`
+              : `${cityName} için turistik yerler yükleniyor...`}
+          </span>
         </div>
       ) : filteredPlaces.length === 0 ? (
         <div className="p-6 text-center rounded-2xl bg-slate-950/40 border border-slate-800/60 text-slate-400 text-xs">
-          <p className="font-semibold text-slate-300">Eşleşen mekan bulunamadı.</p>
+          <p className="font-semibold text-slate-300">
+            {isEn ? "No matching places found." : "Eşleşen mekan bulunamadı."}
+          </p>
           <p className="text-[11px] text-slate-500 mt-1">
-            Filtreleri temizleyebilir veya yukarıdaki &quot;Özel Mekan Ekle&quot; butonuyla kendi mekanınızı ekleyebilirsiniz.
+            {isEn
+              ? 'You can clear filters or add your own spot using "Add Custom Spot" above.'
+              : 'Filtreleri temizleyebilir veya yukarıdaki "Özel Mekan Ekle" butonuyla kendi mekanınızı ekleyebilirsiniz.'}
           </p>
         </div>
       ) : (
@@ -688,17 +711,17 @@ export function CityPlacesAccordion({
                         </span>
                         {place.isCustom && (
                           <span className="px-1.5 py-0.2 rounded-md bg-purple-500/20 text-purple-300 text-[9px] font-semibold">
-                            Özel
+                            {isEn ? "Custom" : "Özel"}
                           </span>
                         )}
                         {isBlue && (
                           <span className="px-1.5 py-0.2 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/40 text-[9px] font-extrabold flex items-center gap-1">
-                            📸 Fotoğraftan Bulundu (Mavi)
+                            {isEn ? "📸 Detected From Photo" : "📸 Fotoğraftan Bulundu (Mavi)"}
                           </span>
                         )}
                         {isGreen && isPhotoDetected && (
                           <span className="px-1.5 py-0.2 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[9px] font-bold flex items-center gap-1">
-                            📸 Fotoğrafla Doğrulandı
+                            {isEn ? "📸 Verified by Photo" : "📸 Fotoğrafla Doğrulandı"}
                           </span>
                         )}
                       </div>
@@ -711,8 +734,18 @@ export function CityPlacesAccordion({
                     </div>
                   </div>
 
-                  {/* Sağ: Kategori Rozeti ve Zaman Damgası */}
+                  {/* Sağ: Kategori Rozeti, Bilet Kısayolu ve Zaman Damgası */}
                   <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                    {!place.isCustom &&
+                      ["historic", "museum", "landmark", "nature"].includes(
+                        (place.category || "").toLowerCase()
+                      ) && (
+                        <PlaceTicketButton
+                          cityName={cityName}
+                          countryCode={countryCode}
+                          placeName={place.name}
+                        />
+                      )}
                     <div
                       className="p-1 rounded-lg bg-slate-900/80 border border-slate-800"
                       title={place.category}
@@ -745,7 +778,7 @@ export function CityPlacesAccordion({
                 {isGreen && (
                   <div className="mt-2.5 pt-2 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-[10px] text-emerald-400/90 font-medium">
-                      Puanınız:
+                      {isEn ? "Your Rating:" : "Puanınız:"}
                     </span>
                     <div
                       className="flex items-center gap-1 touch-manipulation"
@@ -790,7 +823,7 @@ export function CityPlacesAccordion({
                         </span>
                       ) : (
                         <span className="text-[10px] font-medium text-slate-400 ml-1.5 italic">
-                          (Puan Seç)
+                          {isEn ? "(Rate)" : "(Puan Seç)"}
                         </span>
                       )}
                     </div>
@@ -808,7 +841,7 @@ export function CityPlacesAccordion({
                     className="mt-2.5 w-full py-2 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-[11px] shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-h-[38px]"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Fotoğraftan Onayla (Yeşile Döndür)</span>
+                    <span>{isEn ? "Confirm From Photo (Mark Visited)" : "Fotoğraftan Onayla (Yeşile Döndür)"}</span>
                   </button>
                 )}
               </div>
@@ -833,7 +866,7 @@ export function CityPlacesAccordion({
               <div>
                 <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-cyan-400" />
-                  Ziyaret Zamanını Güncelle
+                  {isEn ? "Update Visit Time" : "Ziyaret Zamanını Güncelle"}
                 </h4>
                 <p className="text-xs text-slate-400 mt-0.5">
                   {editingVisit.place.name}
@@ -851,7 +884,7 @@ export function CityPlacesAccordion({
             <div className="space-y-3">
               <div>
                 <label className="text-[11px] font-medium text-slate-300 block mb-1">
-                  Ziyaret Tarihi:
+                  {isEn ? "Visit Date:" : "Ziyaret Tarihi:"}
                 </label>
                 <input
                   type="date"
@@ -865,7 +898,7 @@ export function CityPlacesAccordion({
 
               <div>
                 <label className="text-[11px] font-medium text-slate-300 block mb-1">
-                  Ziyaret Saati:
+                  {isEn ? "Visit Time:" : "Ziyaret Saati:"}
                 </label>
                 <input
                   type="time"
@@ -884,14 +917,14 @@ export function CityPlacesAccordion({
                 onClick={() => setEditingVisit(null)}
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white cursor-pointer"
               >
-                Vazgeç
+                {isEn ? "Cancel" : "Vazgeç"}
               </button>
               <button
                 type="button"
                 onClick={handleSaveDateTime}
                 className="px-4 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                Kaydet
+                {isEn ? "Save" : "Kaydet"}
               </button>
             </div>
           </div>
@@ -913,10 +946,12 @@ export function CityPlacesAccordion({
               <div>
                 <h4 className="font-bold text-base text-white flex items-center gap-2">
                   <Plus className="w-4 h-4 text-cyan-400" />
-                  {cityName} İçin Özel Mekan Ekle
+                  {isEn ? `Add Custom Spot in ${cityName}` : `${cityName} İçin Özel Mekan Ekle`}
                 </h4>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Gittiğiniz bir kafe, restoran, butik veya gizli bir keşfi kaydedin.
+                  {isEn
+                    ? "Save a café, restaurant, boutique, or hidden gem you visited."
+                    : "Gittiğiniz bir kafe, restoran, butik veya gizli bir keşfi kaydedin."}
                 </p>
               </div>
               <button
@@ -931,28 +966,28 @@ export function CityPlacesAccordion({
             <div className="space-y-3.5">
               <div>
                 <label className="text-xs font-semibold text-slate-200 block mb-1">
-                  Mekan Adı *
+                  {isEn ? "Place Name *" : "Mekan Adı *"}
                 </label>
                 <input
                   type="text"
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
-                  placeholder="Örn: Café de Flore, Shakespeare & Co..."
+                  placeholder={isEn ? "e.g. Café de Flore, Shakespeare & Co..." : "Örn: Café de Flore, Shakespeare & Co..."}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-slate-200 block mb-1">
-                  Kategori
+                  {isEn ? "Category" : "Kategori"}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: "cafe", label: "☕ Kafe", icon: Coffee },
-                    { id: "restaurant", label: "🍽️ Restoran", icon: Utensils },
-                    { id: "shop", label: "🛍️ Butik / Shop", icon: ShoppingBag },
-                    { id: "historic", label: "🏛️ Tarihi", icon: Landmark },
-                    { id: "other", label: "✨ Diğer", icon: Sparkles },
+                    { id: "cafe", label: isEn ? "☕ Café" : "☕ Kafe", icon: Coffee },
+                    { id: "restaurant", label: isEn ? "🍽️ Dining" : "🍽️ Restoran", icon: Utensils },
+                    { id: "shop", label: isEn ? "🛍️ Shop" : "🛍️ Butik / Shop", icon: ShoppingBag },
+                    { id: "historic", label: isEn ? "🏛️ Historic" : "🏛️ Tarihi", icon: Landmark },
+                    { id: "other", label: isEn ? "✨ Other" : "✨ Diğer", icon: Sparkles },
                   ].map((cat) => (
                     <button
                       key={cat.id}
@@ -972,7 +1007,7 @@ export function CityPlacesAccordion({
 
               <div>
                 <label className="text-xs font-semibold text-slate-200 block mb-1">
-                  Puanınız
+                  {isEn ? "Your Rating" : "Puanınız"}
                 </label>
                 <div
                   className="flex items-center gap-1.5 p-2 bg-slate-950/60 rounded-xl border border-slate-800"
@@ -987,7 +1022,7 @@ export function CityPlacesAccordion({
                         onMouseEnter={() => setCustomRatingHover(star)}
                         onClick={() => setCustomRating(star)}
                         className="p-1 hover:scale-125 transition-transform cursor-pointer"
-                        title={`${star} Yıldız`}
+                        title={isEn ? `${star} Stars` : `${star} Yıldız`}
                       >
                         <Star
                           className={`w-5 h-5 transition-colors ${
@@ -1000,19 +1035,19 @@ export function CityPlacesAccordion({
                     );
                   })}
                   <span className="text-xs font-bold text-amber-300 ml-2">
-                    {customRating} Yıldız
+                    {customRating} {isEn ? "Stars" : "Yıldız"}
                   </span>
                 </div>
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-slate-200 block mb-1">
-                  Kişisel Not (İsteğe bağlı)
+                  {isEn ? "Personal Note (Optional)" : "Kişisel Not (İsteğe bağlı)"}
                 </label>
                 <textarea
                   value={customNotes}
                   onChange={(e) => setCustomNotes(e.target.value)}
-                  placeholder="Kruvasanı çok lezzetliydi, balkonda oturduk..."
+                  placeholder={isEn ? "Amazing croissant on the terrace..." : "Kruvasanı çok lezzetliydi, balkonda oturduk..."}
                   rows={2}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 resize-none"
                 />
@@ -1025,7 +1060,7 @@ export function CityPlacesAccordion({
                 onClick={() => setIsAddModalOpen(false)}
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white cursor-pointer"
               >
-                Vazgeç
+                {isEn ? "Cancel" : "Vazgeç"}
               </button>
               <button
                 type="button"
@@ -1033,7 +1068,9 @@ export function CityPlacesAccordion({
                 disabled={isPending || !customName.trim()}
                 className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/25 transition-all cursor-pointer disabled:opacity-50"
               >
-                {isPending ? "Ekleniyor..." : "Kaydet & Görüldü İşaretle"}
+                {isPending
+                  ? isEn ? "Adding..." : "Ekleniyor..."
+                  : isEn ? "Save & Mark Visited" : "Kaydet & Görüldü İşaretle"}
               </button>
             </div>
           </div>
@@ -1067,7 +1104,7 @@ export function CityPlacesAccordion({
             </div>
             <h4 className="text-sm font-bold text-slate-100 text-center">{previewImage.title}</h4>
             <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-              <span>📷 Kaynak: Wikimedia Commons</span>
+              <span>{isEn ? "📷 Source: Wikimedia Commons" : "📷 Kaynak: Wikimedia Commons"}</span>
             </p>
           </div>
         </div>,

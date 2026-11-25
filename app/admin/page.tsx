@@ -18,6 +18,7 @@ import {
   Calendar,
   Clock,
   UserCheck,
+  Coins,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -124,6 +125,19 @@ export default async function AdminHubPage() {
       badgeColor: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
       btnText: "Sözleşmeleri Yönet",
       btnColor: "bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white",
+    },
+    {
+      id: "partners",
+      title: "Gelir & Partner Merkezi (Affiliate)",
+      description:
+        "Airalo eSIM, GetYourGuide, Booking.com ve Seyahat Sigortası ortaklık ID'lerini tanımlayın, anlık açıp kapatın ve şehir/mekan bazlı tıklama istatistiklerini izleyin.",
+      href: "/admin/partners",
+      icon: Coins,
+      active: true,
+      badge: "Aktif Modül • Faz 1",
+      badgeColor: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+      btnText: "Partnerleri Yönet",
+      btnColor: "bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white",
     },
     {
       id: "places",

@@ -23,6 +23,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "@/lib/i18n";
 
 interface CityItinerariesViewProps {
   cityName: string;
@@ -39,6 +40,9 @@ export function CityItinerariesView({
   visitedPlaceIds = new Set(),
   onToggleVisit,
 }: CityItinerariesViewProps) {
+  const { locale } = useTranslation();
+  const isEn = locale === "en";
+  const numLocale = isEn ? "en-US" : "tr-TR";
   const [loading, setLoading] = useState(true);
   const [itineraries, setItineraries] = useState<CityItineraryItem[]>([]);
   const [selectedDayNumber, setSelectedDayNumber] = useState<number>(1);
@@ -55,7 +59,7 @@ export function CityItinerariesView({
         }
       } catch (err) {
         console.error(err);
-        toast.error("Rotalar yüklenirken hata oluştu.");
+        toast.error(isEn ? "Failed to load itineraries." : "Rotalar yüklenirken hata oluştu.");
       } finally {
         setLoading(false);
       }
@@ -93,7 +97,9 @@ export function CityItinerariesView({
       <div className="flex flex-col items-center justify-center p-8 bg-slate-900/60 rounded-2xl border border-slate-800">
         <Loader2 className="w-7 h-7 text-cyan-400 animate-spin mb-2" />
         <p className="text-xs text-slate-400">
-          {cityName} için optimize yürüyüş rotaları hazırlanıyor...
+          {isEn
+            ? `Preparing optimized walking routes for ${cityName}...`
+            : `${cityName} için optimize yürüyüş rotaları hazırlanıyor...`}
         </p>
       </div>
     );
@@ -102,7 +108,9 @@ export function CityItinerariesView({
   if (itineraries.length === 0) {
     return (
       <div className="p-6 text-center bg-slate-900/60 rounded-2xl border border-slate-800 text-xs text-slate-400">
-        Bu şehir için henüz hazırlanmış bir rota bulunmuyor.
+        {isEn
+          ? "No curated walking itinerary is available for this city yet."
+          : "Bu şehir için henüz hazırlanmış bir rota bulunmuyor."}
       </div>
     );
   }
@@ -124,13 +132,13 @@ export function CityItinerariesView({
                   : "bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800"
               }`}
             >
-              <div className="truncate">{it.dayNumber}. Gün</div>
+              <div className="truncate">{isEn ? `Day ${it.dayNumber}` : `${it.dayNumber}. Gün`}</div>
               <div
                 className={`text-[10px] font-normal truncate mt-0.5 ${
                   isActive ? "text-cyan-100" : "text-slate-500"
                 }`}
               >
-                ~{it.estimatedSteps.toLocaleString("tr-TR")} adım
+                ~{it.estimatedSteps.toLocaleString(numLocale)} {isEn ? "steps" : "adım"}
               </div>
             </button>
           );
@@ -145,23 +153,23 @@ export function CityItinerariesView({
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 text-[10px] font-semibold mb-1">
                 <Sparkles className="w-3 h-3 text-cyan-400" />
-                <span>{activeItinerary.theme || `${cityName} Yürüyüşü`}</span>
+                <span>{activeItinerary.theme || (isEn ? `${cityName} Walk` : `${cityName} Yürüyüşü`)}</span>
               </div>
               <h3 className="text-base sm:text-lg font-extrabold text-white">
-                {activeItinerary.dayNumber}. Gün: {activeItinerary.title}
+                {isEn ? `Day ${activeItinerary.dayNumber}` : `${activeItinerary.dayNumber}. Gün`}: {activeItinerary.title}
               </h3>
             </div>
 
             {/* İlerleme Rozeti */}
             <div className="flex items-center gap-2 self-start sm:self-auto bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-xl shrink-0">
               <div className="text-right">
-                <div className="text-[10px] text-slate-400">Tamamlanan</div>
+                <div className="text-[10px] text-slate-400">{isEn ? "Completed" : "Tamamlanan"}</div>
                 <div className="text-xs font-bold text-emerald-400">
-                  {completedStops} / {totalStops} Durak
+                  {completedStops} / {totalStops} {isEn ? "Stops" : "Durak"}
                 </div>
               </div>
               <div className="w-8 h-8 rounded-full border-2 border-slate-700 flex items-center justify-center text-[10px] font-extrabold text-cyan-300">
-                %{progressPercent}
+                {isEn ? `${progressPercent}%` : `%${progressPercent}`}
               </div>
             </div>
           </div>
@@ -177,16 +185,16 @@ export function CityItinerariesView({
           <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/60 text-center">
             <div className="flex flex-col items-center">
               <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                <Footprints className="w-3 h-3 text-cyan-400" /> Adım
+                <Footprints className="w-3 h-3 text-cyan-400" /> {isEn ? "Steps" : "Adım"}
               </span>
               <span className="text-xs sm:text-sm font-black text-cyan-200 mt-0.5">
-                ~{activeItinerary.estimatedSteps.toLocaleString("tr-TR")}
+                ~{activeItinerary.estimatedSteps.toLocaleString(numLocale)}
               </span>
             </div>
 
             <div className="flex flex-col items-center border-x border-slate-800/80">
               <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                <Compass className="w-3 h-3 text-blue-400" /> Mesafe
+                <Compass className="w-3 h-3 text-blue-400" /> {isEn ? "Distance" : "Mesafe"}
               </span>
               <span className="text-xs sm:text-sm font-black text-blue-200 mt-0.5">
                 {(activeItinerary.totalDistanceMeters / 1000).toFixed(1)} km
@@ -195,10 +203,10 @@ export function CityItinerariesView({
 
             <div className="flex flex-col items-center">
               <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                <Clock className="w-3 h-3 text-amber-400" /> Süre
+                <Clock className="w-3 h-3 text-amber-400" /> {isEn ? "Duration" : "Süre"}
               </span>
               <span className="text-xs sm:text-sm font-black text-amber-200 mt-0.5">
-                ~{(activeItinerary.estimatedDurationMinutes / 60).toFixed(1).replace(/\.0$/, "")} Saat
+                ~{(activeItinerary.estimatedDurationMinutes / 60).toFixed(1).replace(/\.0$/, "")} {isEn ? "hrs" : "Saat"}
               </span>
             </div>
           </div>
@@ -206,7 +214,7 @@ export function CityItinerariesView({
           {/* 3. Sıralı Duraklar Akışı (Vertical Flow / Dikey Bağlantılı Hat) */}
           <div className="flex flex-col gap-3 mt-1">
             <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <span>🚶‍♂️ Sıralı Yürüyüş Durakları:</span>
+              <span>{isEn ? "🚶‍♂️ Ordered Walking Stops:" : "🚶‍♂️ Sıralı Yürüyüş Durakları:"}</span>
             </div>
 
             <div className="relative pl-6 sm:pl-8 flex flex-col gap-4 before:content-[''] before:absolute before:left-3 sm:before:left-4 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-cyan-500 before:via-blue-500 before:to-emerald-500">
@@ -281,7 +289,7 @@ export function CityItinerariesView({
                           </h4>
                           {isVisited && (
                             <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-semibold">
-                              Ziyaret Edildi
+                              {isEn ? "Visited" : "Ziyaret Edildi"}
                             </span>
                           )}
                         </div>
@@ -300,7 +308,7 @@ export function CityItinerariesView({
                       {stop.estimatedMinutes && (
                         <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 border border-slate-800/80 text-[10px] text-slate-400 font-mono">
                           <Clock className="w-3 h-3 text-slate-500" />
-                          <span>~{stop.estimatedMinutes} dk</span>
+                          <span>~{stop.estimatedMinutes} {isEn ? "min" : "dk"}</span>
                         </div>
                       )}
 
@@ -319,7 +327,7 @@ export function CityItinerariesView({
                               isVisited ? "text-emerald-400" : "text-slate-500"
                             }`}
                           />
-                          <span>{isVisited ? "Görüldü" : "Tik At"}</span>
+                          <span>{isVisited ? (isEn ? "Visited" : "Görüldü") : (isEn ? "Check Off" : "Tik At")}</span>
                         </button>
                       )}
                     </div>
@@ -357,7 +365,7 @@ export function CityItinerariesView({
             </div>
             <h4 className="text-sm font-bold text-slate-100 text-center">{previewImage.title}</h4>
             <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-              <span>📷 Kaynak: Wikimedia Commons</span>
+              <span>{isEn ? "📷 Source: Wikimedia Commons" : "📷 Kaynak: Wikimedia Commons"}</span>
             </p>
           </div>
         </div>

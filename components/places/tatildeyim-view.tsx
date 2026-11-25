@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type Trip, type TripStop } from "@/lib/db/schema";
 import { CityPlacesAccordion } from "@/components/places/city-places-accordion";
 import { CityCheckinModal } from "@/components/checkin/city-checkin-modal";
+import { TravelDealsBar } from "@/components/partners/travel-deals-bar";
 import { CountryFlag } from "@/components/ui/country-flag";
 import {
   Luggage,
@@ -323,7 +324,13 @@ export function TatildeyimView({
                         {stop.cityName}
                       </h3>
                       <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
-                        <span className="capitalize">{stop.stopType === "origin" ? "Başlangıç" : stop.stopType === "return" ? "Dönüş" : "Ara Durak"}</span>
+                        <span className="capitalize">
+                          {stop.stopType === "origin"
+                            ? locale === "en" ? "Origin" : "Başlangıç"
+                            : stop.stopType === "return"
+                            ? locale === "en" ? "Return" : "Dönüş"
+                            : locale === "en" ? "Stop" : "Ara Durak"}
+                        </span>
                         {stop.notes && <span>• {stop.notes}</span>}
                       </div>
                     </div>
@@ -333,7 +340,7 @@ export function TatildeyimView({
                   <div className="flex items-center gap-2.5 shrink-0">
                     <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-cyan-400">
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Turistik Yerler & Mekanlar</span>
+                      <span>{locale === "en" ? "Landmarks & Places" : "Turistik Yerler & Mekanlar"}</span>
                     </div>
 
                     <button
@@ -353,6 +360,14 @@ export function TatildeyimView({
                 {/* Genişleyen Akordeon Alanı */}
                 {isExpanded && (
                   <div className="px-4 sm:px-5 pb-5">
+                    <TravelDealsBar
+                      cityName={stop.cityName}
+                      countryCode={stop.countryCode}
+                      checkin={currentTrip?.startDate}
+                      checkout={currentTrip?.endDate}
+                      placement="tatildeyim_banner"
+                      variant="banner"
+                    />
                     <CityPlacesAccordion
                       cityName={stop.cityName}
                       countryCode={stop.countryCode}
