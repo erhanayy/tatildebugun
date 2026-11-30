@@ -20,6 +20,8 @@ export interface PublicDestinationCard {
   photoCount: number;
   heroImageUrl: string | null;
   topPlaces: string[];
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface PublicPlaceItem {
@@ -121,6 +123,8 @@ export async function getPublicDestinationsIndex(): Promise<PublicDestinationCar
       summaryEn: placesOfInterest.summaryEn,
       description: placesOfInterest.description,
       category: placesOfInterest.category,
+      latitude: placesOfInterest.latitude,
+      longitude: placesOfInterest.longitude,
     })
     .from(placesOfInterest)
     .where(eq(placesOfInterest.isCustom, false));
@@ -132,6 +136,8 @@ export async function getPublicDestinationsIndex(): Promise<PublicDestinationCar
       cityName: string;
       countryCode: string;
       seenPlaceSlugs: Set<string>;
+      latitude: number | null;
+      longitude: number | null;
       places: Array<{ name: string; imageUrl: string | null; score: number }>;
     }
   >();
@@ -149,9 +155,16 @@ export async function getPublicDestinationsIndex(): Promise<PublicDestinationCar
         cityName: r.cityName.trim(),
         countryCode: r.countryCode.trim().toUpperCase(),
         seenPlaceSlugs: new Set(),
+        latitude: typeof r.latitude === "number" ? r.latitude : null,
+        longitude: typeof r.longitude === "number" ? r.longitude : null,
         places: [],
       };
       cityMap.set(slug, entry);
+    }
+
+    if (entry.latitude === null && typeof r.latitude === "number" && typeof r.longitude === "number") {
+      entry.latitude = r.latitude;
+      entry.longitude = r.longitude;
     }
 
     if (entry.seenPlaceSlugs.has(pSlug)) continue;
@@ -182,6 +195,8 @@ export async function getPublicDestinationsIndex(): Promise<PublicDestinationCar
       photoCount,
       heroImageUrl: hero,
       topPlaces: entry.places.slice(0, 3).map((p) => p.name),
+      latitude: entry.latitude,
+      longitude: entry.longitude,
     });
   }
 

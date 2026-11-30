@@ -5282,3 +5282,24 @@ Kullanıcının onayıyla hem organik Google trafiğini (AdSense + Booking.com o
    - `scripts/test_seo_destinations.ts`: **46 / 46 PASS** · `test_affiliate_partners.ts`: **44 / 44 PASS** · `test_city_checkin_and_photo_gps.ts`: **21 / 21 PASS**.
    - Yerel canlı doğrulama (`localhost:3006`): `/destinations`, `/destinations/paris-fr`, `/destinations/rome-it`, `/destinations/istanbul-tr`, `/u/@alltripx_reviewer`, `/sitemap.xml`, `/robots.txt` HTTP `200`.
    - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı incelemesi beklenmektedir.
+
+---
+
+## 109. Ürün-Odaklı Yeni Ana Sayfa (`/`): Doğrudan Şehir Rehberleri, İnteraktif Demo Harita ve Puan/Yarış Oyun Vitrini (2026-11-30)
+
+Kullanıcının ekran görüntüsü geri bildirimi ve onayıyla ana sayfa (`/`) statik metin açılışından çıkarılarak **doğrudan içerik + interaktif deneyim + oyunlaştırma (Product-Led Home)** mimarisine geçirildi:
+
+1. **Veri & Koordinat Desteği (`app/page.tsx`, `lib/seo/destinations.ts`):**
+   - `PublicDestinationCard` modeline gerçek şehir koordinatları (`latitude`, `longitude`) eklendi.
+   - `app/page.tsx` (`force-dynamic`) oturumu kapalı ziyaretçiler için Cloud SQL'den kaliteli şehir rehberlerini çekip doğrudan `LandingView`'a aktarır (oturumu açık kullanıcılar mevcut şekilde `/dashboard`'a yönlenir).
+2. **Yeni Ana Sayfa Bölümleri (`components/landing/landing-view.tsx`, `components/landing/landing-demo-map.tsx`):**
+   - **Kompakt Hero + Puan Şeridi + Canlı Arama:** Başlık ve açıklama üstte kompaktlaştırıldı; `Şehir Check-in +100 P · Rota +50 P · Yol Arkadaşı +20 P · Pin +10 P · Mekan +2 P` oyunlaştırma şeridi ve canlı şehir/mekan arama kutusu eklendi.
+   - **Doğrudan Ana Sayfada Fotoğraflı Popüler Şehir Rehberleri:** Ülke filtreli 9–12 fotoğraflı şehir kartı ilk ekrandan itibaren üyeliksiz gezilebilir.
+   - **İnteraktif Demo Dünya Haritası (`LandingDemoMap`, `ssr: false`):** Gerçek şehir pinlerine tıklanınca üyeliksiz şehir rehberine gider; haritada boş bir yere tıklanınca geçici amber pin bırakarak bağlamsal **"Ücretsiz Kayıt Ol / Giriş Yap"** modalını açar.
+   - **2×2 Canlı Ürün & Oyun Vitrini:** Dijital Pasaport & Yıldız Rütbesi (`Her 5 ülkeye ⭐ 1 Yıldız`), Akıllı Rota & Fotoğraf GPS, Rota Radarı (anonim örnek eşleşme) ve **🏆 Gezgin Ligi & Liderlik Yarışı** (anonim baş harfli liderlik tablosu + 2026 Sezon Havuzu) — tüm kişisel aksiyon butonları bağlamsal Kayıt/Giriş modalını tetikler.
+   - **Mağaza & Mobil-First Uyum (Kural 13):** Sıfır yatay kaydırma (`flex-wrap`, `grid`), min 44px dokunma hedefleri ve Apple/Google zorunlu footer linkleri (`/privacy`, `/terms`, `/support`, `/delete-account`) eksiksiz korundu.
+3. **Kalite Kapısı & Yerel Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_seo_destinations.ts`: **50 / 50 PASS** · `scripts/test_mobile_store_compliance.ts`: **35 / 35 PASS**.
+   - `http://localhost:3006/` canlı yanıt: **HTTP 200**.
+   - **Kural 2 & 3:** Otomatik GitHub push veya Cloud Run deploy yapılmadı; kullanıcının yerel incelemesi beklenmektedir.

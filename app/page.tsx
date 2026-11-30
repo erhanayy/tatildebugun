@@ -1,11 +1,14 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { LandingView } from "@/components/landing/landing-view";
+import { getPublicDestinationsIndex, type PublicDestinationCard } from "@/lib/seo/destinations";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "AllTripX | Global Travel Map & Explorer Network",
+  title: "AllTripX | Dünya Gezi Haritası, Şehir Rehberleri & Gezgin Ligi",
   description:
-    "Build your personal world travel map, track visited countries and cities, chart journeys, and connect with fellow explorers worldwide on AllTripX.",
+    "Üyeliksiz şehir ve müze rehberlerini keşfet, interaktif dünya haritanda pinle, canlı check-in ile +100 puan kazan ve Gezgin Ligi'nde arkadaşlarınla yarış.",
 };
 
 export default async function HomePage() {
@@ -15,5 +18,12 @@ export default async function HomePage() {
     redirect("/dashboard");
   }
 
-  return <LandingView />;
+  let cities: PublicDestinationCard[] = [];
+  try {
+    cities = await getPublicDestinationsIndex();
+  } catch {
+    cities = [];
+  }
+
+  return <LandingView cities={cities} />;
 }

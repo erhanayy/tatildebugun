@@ -116,10 +116,24 @@ async function main() {
     "app/u/[username]/page.tsx",
     "app/sitemap.ts",
     "app/robots.ts",
+    "components/landing/landing-demo-map.tsx",
   ];
   for (const rel of requiredFiles) {
     assert(fs.existsSync(path.join(root, rel)), `Dosya mevcut: ${rel}`);
   }
+
+  const landingSrc = fs.readFileSync(path.join(root, "components/landing/landing-view.tsx"), "utf8");
+  assert(
+    landingSrc.includes("/privacy") &&
+      landingSrc.includes("/terms") &&
+      landingSrc.includes("/support") &&
+      landingSrc.includes("/delete-account"),
+    "Yeni ana sayfa footer'ı mağaza zorunlu yasal linklerini koruyor"
+  );
+  assert(
+    landingSrc.includes("LandingDemoMap") && landingSrc.includes("setTryModal"),
+    "Ana sayfada interaktif demo harita ve üyeliksiz deneme -> kayıt/giriş modalı mevcut"
+  );
 
   const authCfg = fs.readFileSync(path.join(root, "auth.config.ts"), "utf8");
   assert(
@@ -130,6 +144,10 @@ async function main() {
   // 6. Canlı DB SEO Rehber & Sitemap Doğrulaması
   const indexCities = await getPublicDestinationsIndex();
   assert(indexCities.length >= 10, `Canlı DB'de en az 10 kaliteli şehir rehberi hazır (${indexCities.length} şehir)`);
+  assert(
+    indexCities.filter((c) => typeof c.latitude === "number" && typeof c.longitude === "number").length >= 10,
+    "Demo dünya haritası için en az 10 şehrin gerçek koordinatı mevcut"
+  );
   assert(
     !indexCities.some((c) => c.cityName.toLowerCase().startsWith("test")),
     "Test şehirleri herkese açık /destinations dizinine sızmıyor"
