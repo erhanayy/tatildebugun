@@ -323,9 +323,13 @@ export const placesOfInterest = pgTable(
     apiSource: varchar("api_source", { length: 50 }).default("wikidata"), // 'wikidata' | 'opentripmap' | 'custom'
     countryCode: varchar("country_code", { length: 10 }).notNull(),
     cityName: varchar("city_name", { length: 100 }).notNull(),
+    citySlug: varchar("city_slug", { length: 120 }),
     name: varchar("name", { length: 200 }).notNull(),
+    placeSlug: varchar("place_slug", { length: 220 }),
     category: varchar("category", { length: 50 }).default("monument").notNull(), // 'monument' | 'museum' | 'historic' | 'cafe' | 'restaurant' | 'shop' | 'nature' | 'view' | 'other'
     description: text("description"),
+    summaryTr: text("summary_tr"),
+    summaryEn: text("summary_en"),
     imageUrl: text("image_url"),
     latitude: doublePrecision("latitude"),
     longitude: doublePrecision("longitude"),
@@ -335,6 +339,8 @@ export const placesOfInterest = pgTable(
   },
   (table) => ({
     poiCityIdx: index("places_of_interest_city_idx").on(table.cityName, table.countryCode),
+    poiCitySlugIdx: index("places_of_interest_city_slug_idx").on(table.citySlug),
+    poiCityPlaceSlugIdx: index("places_of_interest_city_place_slug_idx").on(table.citySlug, table.placeSlug),
     poiExternalIdx: index("places_of_interest_external_idx").on(table.externalApiId),
     poiCategoryIdx: index("places_of_interest_category_idx").on(table.category),
   })

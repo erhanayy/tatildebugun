@@ -34,6 +34,8 @@ import {
   FileText,
   LifeBuoy,
   LogOut,
+  Share2,
+  ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -428,6 +430,83 @@ export function ProfileView({ initialData }: ProfileViewProps) {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* 1.5. Herkese Açık Paylaşılabilir Gezgin Haritası Kartı (/u/@username) */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-cyan-950/60 via-slate-900/90 to-teal-950/50 border border-cyan-500/30 shadow-lg flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <Globe2 className="w-4 h-4 text-cyan-400 shrink-0" />
+              <span>
+                {locale === "en"
+                  ? "Shareable Public Travel Map"
+                  : "Paylaşılabilir Gezgin Haritam"}
+              </span>
+            </span>
+            {initialUsername ? (
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                  mapPrivacy === "public"
+                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                    : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                }`}
+              >
+                {mapPrivacy === "public"
+                  ? locale === "en"
+                    ? "Public & Live"
+                    : "Yayında"
+                  : locale === "en"
+                    ? "Hidden (Set Map Privacy to Public)"
+                    : "Gizli (Harita Gizliliğini Herkese Açık Yapın)"}
+              </span>
+            ) : null}
+          </div>
+          {initialUsername ? (
+            <div className="text-xs font-mono text-cyan-300 break-all">
+              https://alltripx.com/u/@{initialUsername}
+            </div>
+          ) : (
+            <p className="text-xs text-slate-400">
+              {locale === "en"
+                ? "Set a @username below to activate your shareable public world map link."
+                : "Paylaşılabilir dünya haritası linkinizi açmak için aşağıdan bir @kullanıcıadı kaydedin."}
+            </p>
+          )}
+        </div>
+
+        {initialUsername && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={async () => {
+                const url = `${window.location.origin}/u/@${initialUsername}`;
+                try {
+                  await navigator.clipboard.writeText(url);
+                  toast.success(
+                    locale === "en"
+                      ? "Public map link copied!"
+                      : "Gezgin harita linki kopyalandı!"
+                  );
+                } catch {
+                  toast.info(url);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-bold cursor-pointer transition-colors"
+            >
+              <Share2 className="w-4 h-4 shrink-0" />
+              <span>{locale === "en" ? "Copy Link" : "Linki Kopyala"}</span>
+            </button>
+            <Link
+              href={`/u/@${initialUsername}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-300 hover:brightness-110 text-slate-950 text-xs font-extrabold transition-all"
+            >
+              <span>{locale === "en" ? "Open My Public Map" : "Haritamı Önizle"}</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* 2. Sekmeler */}

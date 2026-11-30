@@ -5253,3 +5253,32 @@ Kullanıcının onayıyla Apple & Google mağaza inceleme ekibinin İngilizce (`
    - `scripts/test_affiliate_partners.ts`: **44 / 44 PASS**.
    - `localhost:3006` canlı doğrulama: `x-geo-country: TR` + `partner=airalo` → `302 yesim.tech`; `x-geo-country: DE` + `partner=yesim` → `302 https://airalo.tpo.lu/lXVvrDvD`.
    - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı komutu beklenmektedir.
+
+---
+
+## 108. Köprü (SEO) Paketi: Herkese Açık Şehir & Mekan Rehberleri (`/destinations`), Toplu Ön-İndirme Motoru ve Paylaşılabilir Gezgin Haritası (`/u/@username`, 2026-11-30)
+
+Kullanıcının onayıyla hem organik Google trafiğini (AdSense + Booking.com onayı + Affiliate dönüşümü) açmak hem de Web & Capacitor Mobil üzerinde üyeliksiz keşif sunmak amacıyla iki paket birlikte geliştirildi:
+
+1. **Veritabanı & Geri Alınabilir Migrasyon (Kural 8):**
+   - `scripts/add_seo_places_columns.sql` (Cloud SQL'de uygulandı) ve `scripts/rollback_seo_places_columns.sql`: `places_of_interest` tablosuna `city_slug`, `place_slug`, `summary_tr`, `summary_en` kolonları ve indeksler eklendi (`lib/db/schema.ts` güncellendi).
+   - `lib/actions/places.ts`: Dinamik olarak yeni şehir indirildiğinde de otomatik kanonik `city_slug` & `place_slug` yazılacak şekilde güncellendi (Dalga 2 otomatik SEO büyümesi).
+2. **SEO Motoru, Kalite Filtresi & Dalga 1 Ön-İndirme (`lib/seo/slugs.ts`, `lib/seo/wave1-cities.ts`, `lib/seo/destinations.ts`, `scripts/seed_seo_destinations.ts`):**
+   - Türkçe karakter transliterasyonu (`Louvre Müzesi → louvre-muzesi`) ve kanonik şehir eşleme (`Roma` & `Rome → rome-it`).
+   - Gürültü filtresi: test kayıtları, olumsuz olaylar, hastaneler, okullar, metro/tren istasyonları ve idari semtler (`arrondissement`) otomatik elenir.
+   - **Dalga 1 Kataloğu:** 168 şehir (Türkiye'nin 81 ili + tatil beldeleri + Dünyanın en popüler ~70 turistik şehri).
+   - İlk 25 amiral şehir toplu olarak Cloud SQL'e indirildi: **28 kaliteli şehir · 1.082 mekan · 811 fotoğraflı kayıt** (eski 10 test kaydı temizlendi). Kalan ~140 şehir `npx tsx scripts/seed_seo_destinations.ts --all` ile tek komutta kesintisiz devam ettirilebilir.
+3. **Herkese Açık SEO Sayfaları & Teknik SEO (Web + Mobil Üyeliksiz, Mobil-First Kural 13):**
+   - `/destinations` (`app/destinations/page.tsx`, `components/public/destinations-directory-client.tsx`): Ülke/şehir/mekan aramalı dizin.
+   - `/destinations/[citySlug]` (`app/destinations/[citySlug]/page.tsx`, `components/public/city-guide-view.tsx`): SSR (`force-dynamic` — Cloud Build zamanında DB gerektirmeden derlenir), `TravelDealsBar` (TR→Yesim / Yurtdışı→Airalo + GYG + Booking), 1–5 günlük akıllı yürüyüş rotaları, kategorili mekan grid'i, `TouristDestination` + `ItemList` JSON-LD.
+   - `/destinations/[citySlug]/[placeSlug]` (`app/destinations/[citySlug]/[placeSlug]/page.tsx`, `components/public/place-guide-view.tsx`): Tekil mekan/müze rehberi (ör. Eyfel Kulesi, Louvre Müzesi, Kolezyum), Wikipedia özeti, harita yol tarifi, `GetYourGuide` bilet CTA'sı, Haversine en yakın 6 mekan iç link ağı ve `TouristAttraction` JSON-LD.
+   - `app/sitemap.ts` (`/sitemap.xml`) ve `app/robots.ts` (`/robots.txt`).
+   - `components/landing/landing-view.tsx`: Hero'ya **"Şehir Rehberlerini Keşfet"** butonu ve alt bölüme **"Popüler Şehir Rehberleri"** link bloğu eklendi.
+4. **Paylaşılabilir Gezgin Haritası (`/u/@username` — Sıfır PII):**
+   - `lib/seo/public-profile.ts`, `app/u/[username]/page.tsx`, `components/public/public-traveler-map.tsx`, `components/public/public-traveler-profile-view.tsx`: Yalnızca `isActive=true` ve `mapPrivacy='public'` kullanıcıların `visibility='public'` ziyaretlerini interaktif Leaflet dünya haritasında gösterir; email/telefon asla sorgulanmaz.
+   - `components/profile/profile-view.tsx`: Profil ekranına tek tıkla kopyalanabilir & önizlenebilir **"Paylaşılabilir Gezgin Haritam"** kartı eklendi.
+5. **Kalite Kapısı & Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_seo_destinations.ts`: **46 / 46 PASS** · `test_affiliate_partners.ts`: **44 / 44 PASS** · `test_city_checkin_and_photo_gps.ts`: **21 / 21 PASS**.
+   - Yerel canlı doğrulama (`localhost:3006`): `/destinations`, `/destinations/paris-fr`, `/destinations/rome-it`, `/destinations/istanbul-tr`, `/u/@alltripx_reviewer`, `/sitemap.xml`, `/robots.txt` HTTP `200`.
+   - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı incelemesi beklenmektedir.

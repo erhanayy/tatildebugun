@@ -13,6 +13,7 @@ import {
   type TripPlaceVisit,
 } from "@/lib/db/schema";
 import { CURATED_PLACES } from "@/lib/poi-data";
+import { buildCitySlug, buildPlaceSlug } from "@/lib/seo/slugs";
 import { eq, and, sql, desc, asc, ilike, isNotNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -147,7 +148,9 @@ export async function ensureCityPlacesSeeded(
         apiSource: "wikidata",
         countryCode: m.countryCode,
         cityName: m.cityName,
+        citySlug: buildCitySlug(m.cityName, m.countryCode),
         name: m.name,
+        placeSlug: buildPlaceSlug(m.name),
         category: m.category,
         description: m.description,
         latitude: m.latitude,
@@ -266,7 +269,9 @@ export async function ensureCityPlacesSeeded(
               apiSource: "wikipedia",
               countryCode: normalizedCountry,
               cityName: normalizedCity,
+              citySlug: buildCitySlug(normalizedCity, normalizedCountry),
               name: v.title,
+              placeSlug: buildPlaceSlug(v.title),
               category: cat,
               description: `${normalizedCity} bölgesinde tarihi veya turistik ilgi noktası`,
               latitude: v.lat,

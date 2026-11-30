@@ -139,20 +139,21 @@ export function LandingView() {
         </p>
 
         {/* Çağrı Butonları (Call to Action) */}
-        <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 w-full max-w-md">
+        <div className="mt-10 sm:mt-12 flex flex-wrap items-stretch sm:items-center justify-center gap-3 w-full max-w-2xl">
           <Link
             href="/register"
-            className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl text-base font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-400 hover:brightness-110 shadow-xl shadow-cyan-500/25 transition-all transform hover:-translate-y-0.5 min-h-[52px]"
+            className="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl text-base font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-400 hover:brightness-110 shadow-xl shadow-cyan-500/25 transition-all transform hover:-translate-y-0.5 min-h-[52px]"
           >
             <span>{isEn ? "Create Your Free Map" : "Ücretsiz Haritanı Oluştur"}</span>
             <ArrowRight className="w-5 h-5" />
           </Link>
 
           <Link
-            href="/login"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl text-base font-bold text-white bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 shadow-lg transition-all min-h-[52px]"
+            href="/destinations"
+            className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl text-base font-bold text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/35 shadow-lg transition-all min-h-[52px]"
           >
-            <span>{isEn ? "Explore Demo" : "Giriş Yap & Keşfet"}</span>
+            <Compass className="w-5 h-5 shrink-0" />
+            <span>{isEn ? "Explore City Guides" : "Şehir Rehberlerini Keşfet"}</span>
           </Link>
         </div>
 
@@ -273,6 +274,61 @@ export function LandingView() {
               <span>{isEn ? "Strict KVKK & GDPR" : "Tam KVKK & GDPR"}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Popüler Şehir Rehberleri (SEO & Üyeliksiz Keşif Vitrini) */}
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-8 w-full">
+        <div className="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-400">
+                <MapPin className="w-3.5 h-3.5" />
+                <span>{isEn ? "Free City Travel Guides" : "Üyeliksiz Şehir Rehberleri"}</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                {isEn
+                  ? "Popular Destinations & Walking Routes"
+                  : "Popüler Destinasyonlar & Gezilecek Yerler"}
+              </h2>
+            </div>
+
+            <Link
+              href="/destinations"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold min-h-[44px] transition-colors"
+            >
+              <span>{isEn ? "View All City Guides" : "Tüm Şehir Rehberleri"}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              { slug: "istanbul-tr", labelTr: "İstanbul", labelEn: "Istanbul" },
+              { slug: "paris-fr", labelTr: "Paris", labelEn: "Paris" },
+              { slug: "rome-it", labelTr: "Roma", labelEn: "Rome" },
+              { slug: "london-gb", labelTr: "Londra", labelEn: "London" },
+              { slug: "barcelona-es", labelTr: "Barselona", labelEn: "Barcelona" },
+              { slug: "amsterdam-nl", labelTr: "Amsterdam", labelEn: "Amsterdam" },
+              { slug: "antalya-tr", labelTr: "Antalya", labelEn: "Antalya" },
+              { slug: "cappadocia-tr", labelTr: "Kapadokya", labelEn: "Cappadocia" },
+              { slug: "izmir-tr", labelTr: "İzmir", labelEn: "Izmir" },
+              { slug: "prague-cz", labelTr: "Prag", labelEn: "Prague" },
+              { slug: "vienna-at", labelTr: "Viyana", labelEn: "Vienna" },
+              { slug: "tokyo-jp", labelTr: "Tokyo", labelEn: "Tokyo" },
+              { slug: "dubai-ae", labelTr: "Dubai", labelEn: "Dubai" },
+              { slug: "new-york-us", labelTr: "New York", labelEn: "New York" },
+            ].map((item) => (
+              <Link
+                key={item.slug}
+                href={`/destinations/${item.slug}`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-xs font-bold text-slate-200 hover:text-cyan-300 transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <span>{isEn ? item.labelEn : item.labelTr}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
