@@ -27,7 +27,7 @@ export interface NativePhotoGpsItem {
 }
 
 interface PhotoGpsPluginInterface {
-  pickPhotosWithLocation(options?: { limit?: number }): Promise<{
+  pickPhotosWithLocation(options?: { limit?: number; mode?: "gallery" | "files" }): Promise<{
     photos: NativePhotoGpsItem[];
     cancelled?: boolean;
   }>;
@@ -36,15 +36,16 @@ interface PhotoGpsPluginInterface {
 const PhotoGps = registerPlugin<PhotoGpsPluginInterface>("PhotoGps");
 
 /**
- * Yerel iOS (PHPicker + PHAsset) ve Android (System Picker + ExifInterface) üzerinden
- * EXIF GPS silinmeden çoklu fotoğraf koordinatı okur.
+ * Yerel iOS (PHPicker + PHAsset) ve Android (Galeri ACTION_GET_CONTENT / Dosyalar ACTION_OPEN_DOCUMENT + ExifInterface)
+ * üzerinden EXIF GPS silinmeden çoklu fotoğraf koordinatı okur.
  */
 export async function pickNativePhotosWithGps(
-  limit = 50
+  limit = 50,
+  mode: "gallery" | "files" = "gallery"
 ): Promise<{ photos: NativePhotoGpsItem[]; cancelled: boolean } | null> {
   if (!isNativeApp()) return null;
   try {
-    const res = await PhotoGps.pickPhotosWithLocation({ limit });
+    const res = await PhotoGps.pickPhotosWithLocation({ limit, mode });
     return {
       photos: Array.isArray(res?.photos) ? res.photos : [],
       cancelled: Boolean(res?.cancelled),

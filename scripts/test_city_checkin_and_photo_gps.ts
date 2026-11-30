@@ -223,11 +223,12 @@ async function main() {
     "iOS Main.storyboard AllTripXViewController'a bağlı"
   );
   assert(
-    androidPluginSrc.includes("EXTRA_INITIAL_URI") &&
+    androidPluginSrc.includes("ACTION_GET_CONTENT") &&
+      androidPluginSrc.includes("ACTION_OPEN_DOCUMENT") &&
       androidPluginSrc.includes("openFileDescriptor") &&
       androidPluginSrc.includes("MediaStore.getMediaUri") &&
       androidPluginSrc.includes("rawBase64"),
-    "Android PhotoGpsPlugin 3 katmanlı kayıpsız EXIF (DCIM/Camera + ParcelFileDescriptor + TempFile + rawBase64) mimarisine sahip"
+    "Android PhotoGpsPlugin Galeri + Dosyalar çift mod ve 3 katmanlı kayıpsız EXIF (ParcelFileDescriptor + TempFile + rawBase64) mimarisine sahip"
   );
   assert(
     fs.readFileSync(path.join(root, "android/app/src/main/java/com/alltripx/app/MainActivity.java"), "utf8").includes("PhotoGpsPlugin.class"),

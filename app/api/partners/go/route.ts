@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { affiliateClicks, partnerSettings } from "@/lib/db/schema";
 import {
   affiliateQuerySchema,
   buildPartnerTargetUrl,
+  extractViewerCountryCode,
   isAllowedPartnerUrl,
   PARTNER_CATALOG,
+  resolveSmartEsimPartner,
+  type PartnerKey,
 } from "@/lib/partners/affiliate";
 
 export const dynamic = "force-dynamic";
@@ -33,23 +36,60 @@ export async function GET(request: NextRequest) {
   }
 
   const query = parsed.data;
+  const viewerCountry = extractViewerCountryCode(request.headers);
+  let effectivePartner: PartnerKey = query.partner;
 
-  // 1. Partner ayarını DB'den oku (tablo yoksa veya satır yoksa katalog varsayılanına düş)
-  let isEnabled = PARTNER_CATALOG[query.partner].defaultEnabled;
+  // 1. Partner ayarını DB'den oku (eSIM için TR -> Yesim, yurtdışı -> Airalo akıllı yönlendirmesi)
+  let isEnabled = PARTNER_CATALOG[effectivePartner].defaultEnabled;
   let affiliateId = "";
   let customBaseUrl = "";
 
   try {
-    const [row] = await db
-      .select()
-      .from(partnerSettings)
-      .where(eq(partnerSettings.partnerKey, query.partner))
-      .limit(1);
+    const isEsimSmartRoute =
+      (query.partner === "airalo" || query.partner === "yesim") &&
+      query.placement !== "admin_test";
 
-    if (row) {
-      isEnabled = row.isEnabled;
-      affiliateId = row.affiliateId;
-      customBaseUrl = row.customBaseUrl;
+    if (isEsimSmartRoute) {
+      const esimRows = await db
+        .select()
+        .from(partnerSettings)
+        .where(inArray(partnerSettings.partnerKey, ["yesim", "airalo"]));
+
+      const rowMap = new Map(esimRows.map((r) => [r.partnerKey, r]));
+      const enabledEsimKeys: PartnerKey[] = [];
+      for (const key of ["yesim", "airalo"] as const) {
+        const row = rowMap.get(key);
+        const active = row ? row.isEnabled : PARTNER_CATALOG[key].defaultEnabled;
+        if (active) enabledEsimKeys.push(key);
+      }
+
+      const resolved = resolveSmartEsimPartner({
+        enabledPartners: enabledEsimKeys,
+        viewerCountry,
+        locale: query.locale,
+      });
+
+      if (!resolved) {
+        isEnabled = false;
+      } else {
+        effectivePartner = resolved;
+        const chosen = rowMap.get(effectivePartner);
+        isEnabled = chosen ? chosen.isEnabled : PARTNER_CATALOG[effectivePartner].defaultEnabled;
+        affiliateId = chosen?.affiliateId || "";
+        customBaseUrl = chosen?.customBaseUrl || "";
+      }
+    } else {
+      const [row] = await db
+        .select()
+        .from(partnerSettings)
+        .where(eq(partnerSettings.partnerKey, effectivePartner))
+        .limit(1);
+
+      if (row) {
+        isEnabled = row.isEnabled;
+        affiliateId = row.affiliateId;
+        customBaseUrl = row.customBaseUrl;
+      }
     }
   } catch (err) {
     console.warn("[partners/go] partner_settings okuma uyarısı:", err instanceof Error ? err.message : "unknown");
@@ -59,7 +99,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", request.url), { status: 302 });
   }
 
-  const targetUrl = buildPartnerTargetUrl(query, { affiliateId, customBaseUrl });
+  const targetUrl = buildPartnerTargetUrl(
+    { ...query, partner: effectivePartner },
+    { affiliateId, customBaseUrl }
+  );
 
   if (!isAllowedPartnerUrl(targetUrl)) {
     return NextResponse.json(
@@ -68,14 +111,14 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // 2. Tıklama kaydı (Sıfır PII: yalnızca opsiyonel userId + partner + şehir/mekan)
+  // 2. Tıklama kaydı (Sıfır PII: yalnızca opsiyonel userId + gerçek yönlendirilen partner + şehir/mekan)
   try {
     const session = await auth();
     const userId = session?.user?.id || null;
 
     await db.insert(affiliateClicks).values({
       userId,
-      partnerKey: query.partner,
+      partnerKey: effectivePartner,
       placement: query.placement,
       countryCode: query.country || null,
       cityName: query.city || null,

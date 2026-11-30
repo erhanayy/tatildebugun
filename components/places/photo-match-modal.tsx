@@ -10,6 +10,7 @@ import {
 } from "@/lib/photo-matcher";
 import {
   isNativeApp,
+  getNativePlatform,
   pickNativePhotosWithGps,
   type NativePhotoGpsItem,
 } from "@/lib/mobile/capacitor-bridge";
@@ -143,9 +144,9 @@ export function PhotoMatchModal({
     }
   }
 
-  async function handleSelectPhotosClick() {
+  async function handleSelectPhotosClick(mode: "gallery" | "files" = "gallery") {
     if (isNativeApp()) {
-      const res = await pickNativePhotosWithGps(50);
+      const res = await pickNativePhotosWithGps(50, mode);
       if (res) {
         if (!res.cancelled && res.photos.length > 0) {
           processNativePhotos(res.photos);
@@ -358,6 +359,21 @@ export function PhotoMatchModal({
 
               {/* Hızlı Test & Yardım & Debug Araç Çubuğu (Rule 13 Mobile-First) */}
               <div className="flex flex-wrap items-center gap-2">
+                {getNativePlatform() === "android" && (
+                  <button
+                    type="button"
+                    onClick={() => void handleSelectPhotosClick("files")}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>📁</span>
+                    <span>
+                      {isEn
+                        ? "Pick From Files (Raw EXIF Backup)"
+                        : "Dosyalardan Seç (Ham EXIF Yedeği)"}
+                    </span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   disabled={loadingSample}

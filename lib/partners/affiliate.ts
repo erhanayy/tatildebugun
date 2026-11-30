@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { findCountryByNameOrCode, getLocalizedCountryName } from "@/lib/world-cities";
 
-export const PARTNER_KEYS = ["airalo", "getyourguide", "booking", "insurance"] as const;
+export const PARTNER_KEYS = ["yesim", "airalo", "getyourguide", "booking", "insurance"] as const;
 export type PartnerKey = (typeof PARTNER_KEYS)[number];
+export type EsimPartnerKey = "yesim" | "airalo";
 
 export const PLACEMENT_KEYS = [
   "tatildeyim_banner",
@@ -48,15 +49,26 @@ export interface PartnerMeta {
 }
 
 export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
+  yesim: {
+    key: "yesim",
+    displayName: "Yesim eSIM (Türkiye Uyumlu)",
+    commissionHint: "%18 Komisyon · 90 Gün Cookie",
+    signupUrl: "https://app.travelpayouts.com/programs/224/about",
+    idLabel: "Yesim / Travelpayouts Marker",
+    idPlaceholder: "Örn: 606643",
+    idHelp:
+      "Türkiye'den erişim engeli olmadan açılan eSIM partneri. Travelpayouts'tan ürettiğiniz yesim.tpo.lu/... linkini 'Özel Takip URL' kutusuna yapıştırın. Türkiye içinden gelen gezginlere otomatik Yesim sunulur.",
+    defaultEnabled: true,
+  },
   airalo: {
     key: "airalo",
-    displayName: "Airalo eSIM",
-    commissionHint: "%15 - %25 Komisyon",
-    signupUrl: "https://partners.airalo.com/solutions/affiliates",
+    displayName: "Airalo eSIM (Yurtdışı)",
+    commissionHint: "%12 - %20 Komisyon",
+    signupUrl: "https://app.travelpayouts.com/programs/541/about",
     idLabel: "Airalo Ref / Impact ID",
-    idPlaceholder: "Örn: ALLTRIPX veya Impact Tracking URL",
+    idPlaceholder: "Örn: ALLTRIPX veya 606643",
     idHelp:
-      "Airalo Affiliate (Impact.com) onayından sonra özel takip linkinizi 'Özel Takip URL' alanına veya Airalo ref kodunuzu buraya yazın.",
+      "Yurtdışından bağlanan gezginler için otomatik kullanılır (Türkiye'den bağlananlara BTK engeli nedeniyle otomatik Yesim sunulur). Travelpayouts airalo.tpo.lu/... veya Impact linkini 'Özel Takip URL' alanına yazın.",
     defaultEnabled: true,
   },
   getyourguide: {
@@ -98,6 +110,10 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
  * Açık yönlendirme (Open Redirect) saldırılarına karşı katı alan adı beyaz listesi.
  */
 export const ALLOWED_PARTNER_HOSTS: ReadonlySet<string> = new Set([
+  "yesim.tech",
+  "www.yesim.tech",
+  "yesim.app",
+  "www.yesim.app",
   "airalo.com",
   "www.airalo.com",
   "airalo.pxf.io",
@@ -114,6 +130,7 @@ export const ALLOWED_PARTNER_HOSTS: ReadonlySet<string> = new Set([
   "tp.media",
   "c121.travelpayouts.com",
   "tpo.li",
+  "tpo.lu",
   "awin1.com",
   "www.awin1.com",
   "anrdoezrs.net",
@@ -122,12 +139,31 @@ export const ALLOWED_PARTNER_HOSTS: ReadonlySet<string> = new Set([
   "www.tkqlhce.com",
 ]);
 
+/**
+ * Resmi Travelpayouts kısa yönlendirme kök alan adları.
+ * Yalnızca tam eşleşme (`host === suffix`) veya gerçek alt alan adı (`host.endsWith("." + suffix)`) kabul edilir;
+ * `evil-tpo.lu` gibi sahte domainler reddedilir.
+ */
+export const ALLOWED_PARTNER_DOMAIN_SUFFIXES: readonly string[] = [
+  "tpo.lu",
+  "tpo.li",
+  "tp.st",
+  "tpx.lt",
+  "tp.media",
+  "tp.click",
+  "travelpayouts.com",
+];
+
 export function isAllowedPartnerUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== "https:") return false;
+    if (parsed.username || parsed.password) return false;
     const host = parsed.hostname.toLowerCase();
-    return ALLOWED_PARTNER_HOSTS.has(host);
+    if (ALLOWED_PARTNER_HOSTS.has(host)) return true;
+    return ALLOWED_PARTNER_DOMAIN_SUFFIXES.some(
+      (suffix) => host === suffix || host.endsWith(`.${suffix}`)
+    );
   } catch {
     return false;
   }
@@ -135,6 +171,8 @@ export function isAllowedPartnerUrl(rawUrl: string): boolean {
 
 export function getEnvAffiliateId(partner: PartnerKey): string {
   switch (partner) {
+    case "yesim":
+      return (process.env.AFFILIATE_YESIM_ID || "").trim();
     case "airalo":
       return (process.env.AFFILIATE_AIRALO_ID || "").trim();
     case "getyourguide":
@@ -144,6 +182,55 @@ export function getEnvAffiliateId(partner: PartnerKey): string {
     case "insurance":
       return (process.env.AFFILIATE_INSURANCE_ID || "").trim();
   }
+}
+
+const GEO_COUNTRY_HEADERS = [
+  "x-geo-country",
+  "cf-ipcountry",
+  "x-appengine-country",
+  "x-vercel-ip-country",
+  "cloudfront-viewer-country",
+] as const;
+
+/**
+ * Edge/CDN başlıklarından (sıfır PII, IP saklamadan) ziyaretçinin ISO-2 ülke kodunu okur.
+ */
+export function extractViewerCountryCode(headers: Pick<Headers, "get">): string | null {
+  for (const name of GEO_COUNTRY_HEADERS) {
+    const raw = headers.get(name);
+    if (!raw) continue;
+    const code = raw.trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(code) && code !== "XX" && code !== "T1") {
+      return code;
+    }
+  }
+  return null;
+}
+
+/**
+ * Akıllı eSIM Sağlayıcı Yönlendirmesi:
+ * - Türkiye'den bağlananlara (BTK erişim engeli nedeniyle) Yesim eSIM (%18 komisyon, 90 gün cookie)
+ * - Yurtdışından bağlananlara Airalo eSIM
+ * - Konum başlığı yoksa dil ayarına göre güvenli varsayılan (TR -> Yesim, EN -> Airalo)
+ */
+export function resolveSmartEsimPartner(input: {
+  enabledPartners: readonly PartnerKey[];
+  viewerCountry?: string | null;
+  locale?: "tr" | "en";
+}): EsimPartnerKey | null {
+  const hasYesim = input.enabledPartners.includes("yesim");
+  const hasAiralo = input.enabledPartners.includes("airalo");
+
+  if (!hasYesim && !hasAiralo) return null;
+  if (hasYesim && !hasAiralo) return "yesim";
+  if (!hasYesim && hasAiralo) return "airalo";
+
+  const country = (input.viewerCountry || "").trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(country) && country !== "XX" && country !== "T1") {
+    return country === "TR" ? "yesim" : "airalo";
+  }
+
+  return input.locale === "en" ? "airalo" : "yesim";
 }
 
 const AIRALO_SPECIAL_SLUGS: Record<string, string> = {
@@ -238,6 +325,16 @@ export function buildPartnerTargetUrl(
   }
 
   switch (query.partner) {
+    case "yesim": {
+      const url = new URL("https://yesim.tech/");
+      if (affiliateId) {
+        url.searchParams.set("ref", affiliateId);
+      }
+      url.searchParams.set("utm_source", "alltripx");
+      url.searchParams.set("utm_medium", "affiliate");
+      return url.toString();
+    }
+
     case "airalo": {
       const slug = buildAiraloSlug(query.country);
       const base = slug ? `https://www.airalo.com/${slug}` : "https://www.airalo.com";

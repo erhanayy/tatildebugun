@@ -226,7 +226,7 @@ export async function updatePartnerSettingAction(input: {
       return {
         success: false,
         error:
-          "Özel Takip URL yalnızca onaylı HTTPS partner alan adlarını (airalo.com, airalo.pxf.io, getyourguide.com, booking.com, safetywing.com, travelpayouts vb.) kabul eder.",
+          "Özel Takip URL yalnızca onaylı HTTPS partner alan adlarını (yesim.tech, airalo.com, *.tpo.lu, *.tp.st, getyourguide.com, booking.com, safetywing.com vb.) kabul eder.",
       };
     }
 

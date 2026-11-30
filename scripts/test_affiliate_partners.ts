@@ -7,7 +7,9 @@ import { affiliateClicks, partnerSettings } from "../lib/db/schema";
 import {
   buildPartnerGoPath,
   buildPartnerTargetUrl,
+  extractViewerCountryCode,
   isAllowedPartnerUrl,
+  resolveSmartEsimPartner,
 } from "../lib/partners/affiliate";
 
 let total = 0;
@@ -27,11 +29,20 @@ async function main() {
   console.log("=== 💰 ALLTRIPX FAZ 1 TRAVEL AFFILIATE DOĞRULAMA TESTİ ===\n");
 
   // 1. Open Redirect Allowlist Güvenlik Testleri
+  assert(isAllowedPartnerUrl("https://yesim.tech/"), "Resmi Yesim HTTPS URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://yesim.tpo.lu/AbCdEf12"), "Resmi Travelpayouts yesim.tpo.lu kısa linki kabul edildi");
   assert(isAllowedPartnerUrl("https://www.airalo.com/italy-esim"), "Resmi Airalo HTTPS URL'si kabul edildi");
   assert(isAllowedPartnerUrl("https://airalo.pxf.io/alltripx"), "Resmi Airalo Impact takip URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://airalo.tpo.lu/lXVvrDvD"), "Resmi Travelpayouts airalo.tpo.lu kısa linki kabul edildi");
+  assert(isAllowedPartnerUrl("https://booking.tpx.lt/abc123"), "Resmi Travelpayouts *.tpx.lt kısa linki kabul edildi");
+  assert(isAllowedPartnerUrl("https://tp.click/test"), "Resmi Travelpayouts tp.click kısa linki kabul edildi");
   assert(isAllowedPartnerUrl("https://www.getyourguide.com/s/?q=Rome"), "Resmi GetYourGuide URL'si kabul edildi");
   assert(isAllowedPartnerUrl("https://www.booking.com/searchresults.tr.html"), "Resmi Booking.com URL'si kabul edildi");
   assert(!isAllowedPartnerUrl("http://www.booking.com/searchresults.tr.html"), "HTTP (şifresiz) partner URL'si reddedildi");
+  assert(!isAllowedPartnerUrl("http://airalo.tpo.lu/lXVvrDvD"), "HTTP (şifresiz) Travelpayouts linki reddedildi");
+  assert(!isAllowedPartnerUrl("https://evil-tpo.lu/lXVvrDvD"), "Sahte suffix taklidi (evil-tpo.lu) engellendi");
+  assert(!isAllowedPartnerUrl("https://airalo.tpo.lu.evil.com/phish"), "Sahte Travelpayouts alt alan adı engellendi");
+  assert(!isAllowedPartnerUrl("https://user:pass@airalo.tpo.lu/lXVvrDvD"), "Kimlik bilgisi içeren URL engellendi");
   assert(!isAllowedPartnerUrl("https://evil.com/?next=booking.com"), "Açık yönlendirme (evil.com) engellendi");
   assert(!isAllowedPartnerUrl("https://booking.com.evil.com/phish"), "Sahte alt alan adı (booking.com.evil.com) engellendi");
   assert(!isAllowedPartnerUrl("javascript:alert(1)"), "XSS javascript: şeması engellendi");
@@ -103,6 +114,98 @@ async function main() {
     "Onaylı özel Impact takip URL'si öncelikli olarak kullanıldı"
   );
 
+  const customTravelpayoutsUrl = buildPartnerTargetUrl(
+    { partner: "airalo", placement: "tatildeyim_banner", country: "IT", locale: "tr" },
+    { customBaseUrl: "https://airalo.tpo.lu/lXVvrDvD" }
+  );
+  assert(
+    customTravelpayoutsUrl === "https://airalo.tpo.lu/lXVvrDvD",
+    "Onaylı Travelpayouts airalo.tpo.lu kısa linki öncelikli olarak kullanıldı"
+  );
+
+  const yesimCustomUrl = buildPartnerTargetUrl(
+    { partner: "yesim", placement: "tatildeyim_banner", country: "IT", locale: "tr" },
+    { customBaseUrl: "https://yesim.tpo.lu/TestYesim" }
+  );
+  assert(
+    yesimCustomUrl === "https://yesim.tpo.lu/TestYesim",
+    "Onaylı Travelpayouts yesim.tpo.lu kısa linki öncelikli olarak kullanıldı"
+  );
+
+  const yesimDefaultUrl = buildPartnerTargetUrl(
+    { partner: "yesim", placement: "tatildeyim_banner", country: "IT", locale: "tr" },
+    { affiliateId: "606643" }
+  );
+  assert(
+    yesimDefaultUrl.startsWith("https://yesim.tech/") && yesimDefaultUrl.includes("ref=606643"),
+    "Yesim varsayılan güvenli yönlendirme URL'si doğru üretildi"
+  );
+
+  // 2.5. Akıllı Bölge/Dil eSIM Yönlendirme Testleri (TR -> Yesim, Yurtdışı -> Airalo)
+  const makeHeaders = (map: Record<string, string>) => ({
+    get: (k: string) => map[k.toLowerCase()] ?? null,
+  });
+  assert(
+    extractViewerCountryCode(makeHeaders({ "cf-ipcountry": "tr" })) === "TR",
+    "cf-ipcountry=tr başlığı TR olarak normalize edildi"
+  );
+  assert(
+    extractViewerCountryCode(makeHeaders({ "x-appengine-country": "DE" })) === "DE",
+    "x-appengine-country=DE başlığı DE olarak okundu"
+  );
+  assert(
+    extractViewerCountryCode(makeHeaders({ "cf-ipcountry": "XX" })) === null,
+    "Geçersiz XX ülke kodu yoksayıldı"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim", "airalo", "booking"],
+      viewerCountry: "TR",
+      locale: "en",
+    }) === "yesim",
+    "Türkiye içinden İngilizce arayüzle bile otomatik Yesim seçildi (BTK koruması)"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim", "airalo", "booking"],
+      viewerCountry: "IT",
+      locale: "tr",
+    }) === "airalo",
+    "Yurtdışından (IT) Türkçe arayüzle bağlanan gezgine otomatik Airalo seçildi"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim", "airalo"],
+      viewerCountry: null,
+      locale: "tr",
+    }) === "yesim",
+    "Geo başlığı yoksa TR arayüz için güvenli varsayılan Yesim seçildi"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim", "airalo"],
+      viewerCountry: null,
+      locale: "en",
+    }) === "airalo",
+    "Geo başlığı yoksa EN arayüz için Airalo seçildi"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim"],
+      viewerCountry: "US",
+      locale: "en",
+    }) === "yesim",
+    "Yalnızca Yesim aktifken her yerde Yesim döndü"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["booking", "getyourguide"],
+      viewerCountry: "TR",
+      locale: "tr",
+    }) === null,
+    "İki eSIM partneri de kapalıyken null döndü"
+  );
+
   const maliciousOverrideFallback = buildPartnerTargetUrl(
     { partner: "airalo", placement: "tatildeyim_banner", country: "IT", locale: "tr" },
     { customBaseUrl: "https://phishing.bad/steal" }
@@ -140,9 +243,15 @@ async function main() {
     fs.existsSync(path.join(root, "scripts/rollback_affiliate_monetization.sql")),
     "Geri alma (rollback) SQL migrasyonu mevcut (Kural 8)"
   );
+  assert(
+    fs.existsSync(path.join(root, "scripts/add_yesim_partner.sql")) &&
+      fs.existsSync(path.join(root, "scripts/rollback_yesim_partner.sql")),
+    "Yesim ileri ve geri alma (rollback) SQL migrasyonları mevcut (Kural 8)"
+  );
   const envEx = fs.readFileSync(path.join(root, ".env.example"), "utf8");
   assert(
-    envEx.includes("AFFILIATE_AIRALO_ID") &&
+    envEx.includes("AFFILIATE_YESIM_ID") &&
+      envEx.includes("AFFILIATE_AIRALO_ID") &&
       envEx.includes("AFFILIATE_GETYOURGUIDE_ID") &&
       envEx.includes("AFFILIATE_BOOKING_AID"),
     ".env.example yeni partner şablon değişkenlerini içeriyor (Kural 9)"
@@ -150,7 +259,11 @@ async function main() {
 
   // 5. Canlı DB partner_settings & İzole affiliate_clicks Yazma/Silme Testi
   const seeded = await db.select().from(partnerSettings);
-  assert(seeded.length >= 4, `partner_settings tablosu 4 partner ile seed edildi (${seeded.length} kayıt)`);
+  assert(seeded.length >= 5, `partner_settings tablosu 5 partner ile seed edildi (${seeded.length} kayıt)`);
+  assert(
+    seeded.some((r) => r.partnerKey === "yesim"),
+    "partner_settings tablosunda yesim kaydı mevcut"
+  );
 
   const [insertedClick] = await db
     .insert(affiliateClicks)

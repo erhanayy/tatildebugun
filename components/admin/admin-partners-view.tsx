@@ -34,6 +34,7 @@ interface AdminPartnersViewProps {
 }
 
 const PARTNER_ICONS: Record<PartnerKey, typeof Smartphone> = {
+  yesim: Smartphone,
   airalo: Smartphone,
   getyourguide: Ticket,
   booking: Building2,
@@ -41,7 +42,8 @@ const PARTNER_ICONS: Record<PartnerKey, typeof Smartphone> = {
 };
 
 const PARTNER_ACCENTS: Record<PartnerKey, string> = {
-  airalo: "from-emerald-500/20 to-teal-500/20 text-emerald-300 border-emerald-500/30",
+  yesim: "from-teal-500/20 to-emerald-500/20 text-teal-300 border-teal-500/30",
+  airalo: "from-emerald-500/20 to-cyan-500/20 text-emerald-300 border-emerald-500/30",
   getyourguide: "from-amber-500/20 to-orange-500/20 text-amber-300 border-amber-500/30",
   booking: "from-blue-500/20 to-cyan-500/20 text-blue-300 border-blue-500/30",
   insurance: "from-purple-500/20 to-indigo-500/20 text-purple-300 border-purple-500/30",
@@ -94,8 +96,10 @@ export function AdminPartnersView({ initialData }: AdminPartnersViewProps) {
             Gelir & Partner Merkezi (Faz 1)
           </h1>
           <p className="text-xs sm:text-sm text-slate-400">
-            Airalo eSIM, GetYourGuide, Booking.com ve Seyahat Sigortası ortaklık kimliklerini
-            buradan anında tanımlayın; kod deploy etmeden açıp kapatın ve tıklama performansını izleyin.
+            Yesim eSIM (Türkiye uyumlu), Airalo eSIM (yurtdışı), GetYourGuide, Booking.com ve Seyahat Sigortası
+            ortaklık kimliklerini buradan yönetin. eSIM butonları Türkiye&apos;den bağlananlara otomatik{" "}
+            <span className="text-teal-300 font-semibold">Yesim</span>, yurtdışından bağlananlara{" "}
+            <span className="text-emerald-300 font-semibold">Airalo</span> gösterir.
           </p>
         </div>
       </div>
@@ -257,7 +261,11 @@ export function AdminPartnersView({ initialData }: AdminPartnersViewProps) {
                       onChange={(e) =>
                         updateLocal(partner.partnerKey, { customBaseUrl: e.target.value })
                       }
-                      placeholder="https://airalo.pxf.io/... (boş bırakılabilir)"
+                      placeholder={
+                        partner.partnerKey === "yesim"
+                          ? "https://yesim.tpo.lu/... (boş bırakılabilir)"
+                          : "https://airalo.tpo.lu/... (boş bırakılabilir)"
+                      }
                       className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
                     />
                   </div>

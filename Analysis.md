@@ -5200,3 +5200,56 @@ Kullanıcının onayıyla Apple & Google mağaza inceleme ekibinin İngilizce (`
 4. **`components/places/photo-match-modal.tsx`:** `useTranslation` entegre edildi; başlık, galeri seçici, yerel gizlilik rozeti, `Try Rome Sample Photo`, `Diagnostics`, `Mobile Tip` (iOS & Android `DCIM → Camera`), eşleşen/eşleşmeyen sonuçlar ve onay butonları TR/EN yapıldı.
 5. **`components/social/feed-view.tsx`:** Rota alt başlığı (`X-Stop Route (...)`), yıldızlı gezgin ipucu (`X-Star Traveler`) ve konaklama süresi (`X days stay`) EN modda tam İngilizceye çevrildi.
 6. **Doğrulama:** `npx tsc --noEmit` (0 hata), `scripts/test_language_system.ts` (13/13 PASS), `npm run build` başarılı.
+
+---
+
+## 105. Android PhotoGpsPlugin Samsung Galeri Varsayılan Seçici + Dosyalar Yedeği (`versionCode 4`, 2026-11-25)
+
+1. **Saha Geri Bildirimi (Samsung Galaxy S24 Ultra):**
+   - `versionCode 3` içindeki `DocumentsContract.EXTRA_INITIAL_URI` (`primary:DCIM/Camera`) zorlaması Samsung One UI dosya seçicisinde boş klasör ekranı açıyor ve kullanıcının alıştığı Samsung Galeri albüm deneyimini bozuyordu.
+2. **Uygulanan Düzeltme (`PhotoGpsPlugin.java`, `capacitor-bridge.ts`, `photo-match-modal.tsx`):**
+   - `EXTRA_INITIAL_URI` kaldırıldı.
+   - `pickPhotosWithLocation({ limit, mode })` çift modlu hale getirildi:
+     - **`mode: "gallery"` (Varsayılan):** `Intent.ACTION_GET_CONTENT` (`image/*`, çoklu seçim) ile doğrudan **Samsung Galeri** albümleri açılır.
+     - **`mode: "files"` (Yedek Buton):** Modal içine yalnızca Android native ortamda görünen **`📁 Dosyalardan Seç (Ham EXIF Yedeği)`** (`Intent.ACTION_OPEN_DOCUMENT`, boş klasör kilidi olmadan) eklendi.
+   - 3 katmanlı kayıpsız EXIF okuyucu (`ParcelFileDescriptor` → Geçici Dosya → `rawBase64` JS `ExifReader`) ve sağlayıcı teşhisi korundu.
+3. **Derleme & Doğrulama:**
+   - `android/app/build.gradle`: `versionCode 4` (`1.0.0`, API 36).
+   - İmzalı `store/google-play/alltripx-v1.0.0-b4-release.aab` (`jarsigner` doğrulandı) ve `alltripx-v1.0.0-b4-release.apk` (`apksigner` v2/v3 doğrulandı) üretildi ve Kural 14 yedek kasasına kopyalandı.
+
+---
+
+## 106. Travelpayouts Kısa Link Alan Adı Beyaz Liste Güncellemesi (`*.tpo.lu`, `*.tpx.lt`, `*.tp.st`, 2026-11-30)
+
+1. **Tespit Edilen Durum:**
+   - Travelpayouts üzerinden Airalo eSIM için üretilen canlı takip linki (`https://airalo.tpo.lu/lXVvrDvD`), `ALLOWED_PARTNER_HOSTS` listesinde yalnızca eski kısa link alan adları (`tpo.li`, `airalo.tp.st`, `tp.media`) bulunduğu için `/admin/partners` kayıt doğrulamasında Open-Redirect beyaz listesine takıldı.
+2. **Uygulanan Güncelleme (`lib/partners/affiliate.ts`):**
+   - `ALLOWED_PARTNER_DOMAIN_SUFFIXES` eklendi: `tpo.lu`, `tpo.li`, `tp.st`, `tpx.lt`, `tp.media`, `tp.click`, `travelpayouts.com`.
+   - `isAllowedPartnerUrl` fonksiyonu katı `https:` protokolü, boş kullanıcı/parola (`!username && !password`) ve yalnızca tam eşleşme (`host === suffix`) veya gerçek noktalı alt alan adı (`host.endsWith("." + suffix)`) şartıyla güncellendi (`evil-tpo.lu` ve `airalo.tpo.lu.evil.com` sahte domainleri reddedilir).
+3. **Kalite Kapısı & Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_affiliate_partners.ts`: **29/29 PASS** (`airalo.tpo.lu`, `booking.tpx.lt`, `tp.click` kabul; `http://`, `evil-tpo.lu`, `user:pass@...`, `airalo.tpo.lu.evil.com` ret doğrulandı).
+   - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı komutu beklenmektedir.
+
+---
+
+## 107. Akıllı Bölge/Dil eSIM Yönlendirmesi: Türkiye'den Yesim (%18), Yurtdışından Airalo (%12) (2026-11-30)
+
+1. **Kök Neden & Saha Doğrulaması:**
+   - Türkiye ağından canlı `curl` testi sonucunda `airalo.com` ve `saily.com` adreslerinin BTK erişim engeli nedeniyle zaman aşımına (`Connection timed out`) uğradığı, Travelpayouts'ta açık olan **`yesim.tech`** (%18 komisyon, 90 gün cookie, mobil web + app takibi) adresinin ise Türkiye'den **`HTTP 200`** ile anında açıldığı doğrulandı.
+2. **Mimari & Geliştirme:**
+   - **Veritabanı (Kural 8 & 9):** `scripts/add_yesim_partner.sql` (Cloud SQL'de uygulandı) ve `scripts/rollback_yesim_partner.sql` hazırlandı; `.env.example` içine `AFFILIATE_YESIM_ID` eklendi.
+   - **Akıllı Yönlendirme Motoru (`lib/partners/affiliate.ts`):**
+     - `PARTNER_KEYS` ve `PARTNER_CATALOG` içine `yesim` (`Yesim eSIM (Türkiye Uyumlu)`) eklendi; `yesim.tech` / `yesim.app` alan adları beyaz listeye alındı.
+     - `extractViewerCountryCode(headers)`: Sıfır-PII edge ülke başlıklarını (`x-geo-country`, `cf-ipcountry`, `x-appengine-country`, `x-vercel-ip-country`, `cloudfront-viewer-country`) okur.
+     - `resolveSmartEsimPartner(...)`: İki eSIM partneri de aktifken `viewerCountry === "TR"` ise **Yesim**, yurtdışı ISO-2 kodu varsa **Airalo**, geo başlığı yoksa dil ayarına göre (`tr → Yesim`, `en → Airalo`) seçim yapar.
+   - **API & UI Entegrasyonu:**
+     - `app/api/partners/public/route.ts`: `enabledPartners` ile birlikte `viewerCountry` bilgisini `Cache-Control: private, max-age=60` ile döner.
+     - `app/api/partners/go/route.ts`: Gerçek yerleşimlerde (`placement !== "admin_test"`) sunucu tarafında da TR → Yesim / Yurtdışı → Airalo garantisi uygular ve `affiliate_clicks` tablosuna gerçek yönlendirilen partneri yazar. `admin_test` modunda ise adminin tıkladığı partneri birebir test eder.
+     - `components/partners/travel-deals-bar.tsx`: Mobilde tek ve temiz eSIM butonu korunarak dinamik olarak `yesim` veya `airalo` linki üretir.
+     - `components/admin/admin-partners-view.tsx`: 5. partner kartı olarak **Yesim eSIM (Türkiye Uyumlu)** eklendi.
+3. **Kalite Kapısı & Canlı Yerel Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_affiliate_partners.ts`: **44 / 44 PASS**.
+   - `localhost:3006` canlı doğrulama: `x-geo-country: TR` + `partner=airalo` → `302 yesim.tech`; `x-geo-country: DE` + `partner=yesim` → `302 https://airalo.tpo.lu/lXVvrDvD`.
+   - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı komutu beklenmektedir.

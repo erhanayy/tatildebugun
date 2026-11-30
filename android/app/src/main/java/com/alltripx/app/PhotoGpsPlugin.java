@@ -10,7 +10,6 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
-import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
@@ -42,23 +41,16 @@ public class PhotoGpsPlugin extends Plugin {
 
     @PluginMethod
     public void pickPhotosWithLocation(PluginCall call) {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        String mode = call.getString("mode", "gallery");
+        String action = "files".equals(mode)
+                ? Intent.ACTION_OPEN_DOCUMENT
+                : Intent.ACTION_GET_CONTENT;
+
+        Intent intent = new Intent(action);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("image/*");
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-        // Open directly in ExternalStorageProvider (DCIM/Camera) so Android does NOT redact EXIF GPS
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
-                Uri dcimCameraUri = Uri.parse(
-                        "content://com.android.externalstorage.documents/document/primary%3ADCIM%2FCamera"
-                );
-                intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, dcimCameraUri);
-            } catch (Exception ignored) {
-                // Fallback to default picker directory
-            }
-        }
 
         startActivityForResult(call, intent, "handlePhotoPickResult");
     }

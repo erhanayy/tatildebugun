@@ -1,11 +1,18 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { partnerSettings } from "@/lib/db/schema";
-import { PARTNER_CATALOG, PARTNER_KEYS, type PartnerKey } from "@/lib/partners/affiliate";
+import {
+  extractViewerCountryCode,
+  PARTNER_CATALOG,
+  PARTNER_KEYS,
+  type PartnerKey,
+} from "@/lib/partners/affiliate";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const viewerCountry = extractViewerCountryCode(request.headers);
+
   try {
     const rows = await db
       .select({
@@ -20,10 +27,10 @@ export async function GET() {
         .map((r) => r.partnerKey as PartnerKey);
 
       return NextResponse.json(
-        { enabledPartners },
+        { enabledPartners, viewerCountry },
         {
           headers: {
-            "Cache-Control": "public, max-age=60, stale-while-revalidate=120",
+            "Cache-Control": "private, max-age=60",
           },
         }
       );
@@ -33,6 +40,13 @@ export async function GET() {
   }
 
   const defaults = PARTNER_KEYS.filter((k) => PARTNER_CATALOG[k].defaultEnabled);
-  return NextResponse.json({ enabledPartners: defaults });
+  return NextResponse.json(
+    { enabledPartners: defaults, viewerCountry },
+    {
+      headers: {
+        "Cache-Control": "private, max-age=60",
+      },
+    }
+  );
 }
 

@@ -5,29 +5,41 @@ import { Building2, ExternalLink, ShieldCheck, Smartphone, Ticket } from "lucide
 import { useTranslation } from "@/lib/i18n";
 import {
   buildPartnerGoPath,
+  resolveSmartEsimPartner,
   type AffiliatePlacement,
   type PartnerKey,
 } from "@/lib/partners/affiliate";
 
-const DEFAULT_ENABLED: PartnerKey[] = ["airalo", "getyourguide", "booking"];
+interface PublicPartnerState {
+  enabledPartners: PartnerKey[];
+  viewerCountry: string | null;
+}
 
-let cachedEnabledPartners: PartnerKey[] | null = null;
-let inflightRequest: Promise<PartnerKey[]> | null = null;
+const DEFAULT_PUBLIC_STATE: PublicPartnerState = {
+  enabledPartners: ["yesim", "airalo", "getyourguide", "booking"],
+  viewerCountry: null,
+};
 
-async function fetchEnabledPartners(): Promise<PartnerKey[]> {
-  if (cachedEnabledPartners) return cachedEnabledPartners;
+let cachedPublicState: PublicPartnerState | null = null;
+let inflightRequest: Promise<PublicPartnerState> | null = null;
+
+async function fetchPublicPartnerState(): Promise<PublicPartnerState> {
+  if (cachedPublicState) return cachedPublicState;
   if (!inflightRequest) {
     inflightRequest = fetch("/api/partners/public")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { enabledPartners?: PartnerKey[] } | null) => {
-        const list =
-          data && Array.isArray(data.enabledPartners)
-            ? data.enabledPartners
-            : DEFAULT_ENABLED;
-        cachedEnabledPartners = list;
-        return list;
+      .then((data: { enabledPartners?: PartnerKey[]; viewerCountry?: string | null } | null) => {
+        const nextState: PublicPartnerState = {
+          enabledPartners:
+            data && Array.isArray(data.enabledPartners)
+              ? data.enabledPartners
+              : DEFAULT_PUBLIC_STATE.enabledPartners,
+          viewerCountry: typeof data?.viewerCountry === "string" ? data.viewerCountry : null,
+        };
+        cachedPublicState = nextState;
+        return nextState;
       })
-      .catch(() => DEFAULT_ENABLED)
+      .catch(() => DEFAULT_PUBLIC_STATE)
       .finally(() => {
         inflightRequest = null;
       });
@@ -35,22 +47,26 @@ async function fetchEnabledPartners(): Promise<PartnerKey[]> {
   return inflightRequest;
 }
 
-export function useEnabledPartners(): PartnerKey[] {
-  const [enabled, setEnabled] = useState<PartnerKey[]>(
-    () => cachedEnabledPartners ?? DEFAULT_ENABLED
+export function usePublicPartnerState(): PublicPartnerState {
+  const [state, setState] = useState<PublicPartnerState>(
+    () => cachedPublicState ?? DEFAULT_PUBLIC_STATE
   );
 
   useEffect(() => {
     let active = true;
-    fetchEnabledPartners().then((list) => {
-      if (active) setEnabled(list);
+    fetchPublicPartnerState().then((nextState) => {
+      if (active) setState(nextState);
     });
     return () => {
       active = false;
     };
   }, []);
 
-  return enabled;
+  return state;
+}
+
+export function useEnabledPartners(): PartnerKey[] {
+  return usePublicPartnerState().enabledPartners;
 }
 
 interface TravelDealsBarProps {
@@ -72,18 +88,21 @@ export function TravelDealsBar({
 }: TravelDealsBarProps) {
   const { locale } = useTranslation();
   const isEn = locale === "en";
-  const enabledPartners = useEnabledPartners();
+  const normalizedLocale: "tr" | "en" = isEn ? "en" : "tr";
+  const { enabledPartners, viewerCountry } = usePublicPartnerState();
 
   const hasBooking = enabledPartners.includes("booking");
   const hasGyg = enabledPartners.includes("getyourguide");
-  const hasAiralo = enabledPartners.includes("airalo");
+  const esimPartner = resolveSmartEsimPartner({
+    enabledPartners,
+    viewerCountry,
+    locale: normalizedLocale,
+  });
   const hasInsurance = enabledPartners.includes("insurance");
 
-  if (!hasBooking && !hasGyg && !hasAiralo && !hasInsurance) {
+  if (!hasBooking && !hasGyg && !esimPartner && !hasInsurance) {
     return null;
   }
-
-  const normalizedLocale: "tr" | "en" = isEn ? "en" : "tr";
 
   const bookingHref = buildPartnerGoPath({
     partner: "booking",
@@ -103,13 +122,16 @@ export function TravelDealsBar({
     locale: normalizedLocale,
   });
 
-  const airaloHref = buildPartnerGoPath({
-    partner: "airalo",
-    placement,
-    country: countryCode,
-    city: cityName,
-    locale: normalizedLocale,
-  });
+  const esimHref = esimPartner
+    ? buildPartnerGoPath({
+        partner: esimPartner,
+        placement,
+        country: countryCode,
+        city: cityName,
+        locale: normalizedLocale,
+      })
+    : "";
+  const esimTitle = esimPartner === "yesim" ? "Yesim eSIM" : "Airalo eSIM";
 
   const insuranceHref = buildPartnerGoPath({
     partner: "insurance",
@@ -152,11 +174,12 @@ export function TravelDealsBar({
               <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
             </a>
           )}
-          {hasAiralo && (
+          {esimPartner && (
             <a
-              href={airaloHref}
+              href={esimHref}
               target="_blank"
               rel="noopener noreferrer sponsored"
+              title={esimTitle}
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors"
             >
               <Smartphone className="w-3.5 h-3.5 shrink-0" />
@@ -195,11 +218,12 @@ export function TravelDealsBar({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {hasAiralo && (
+        {esimPartner && (
           <a
-            href={airaloHref}
+            href={esimHref}
             target="_blank"
             rel="noopener noreferrer sponsored"
+            title={esimTitle}
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-colors"
           >
             <Smartphone className="w-4 h-4 shrink-0" />
