@@ -625,7 +625,7 @@ export type NewContentReport = typeof contentReports.$inferInsert;
 
 // --- 23. Seyahat Satış Ortaklığı Ayarları (Partner Settings - Faz 1 Monetization) ---
 export const partnerSettings = pgTable("partner_settings", {
-  partnerKey: varchar("partner_key", { length: 40 }).primaryKey(), // 'yesim' | 'airalo' | 'getyourguide' | 'booking' | 'insurance'
+  partnerKey: varchar("partner_key", { length: 40 }).primaryKey(), // 'yesim' | 'airalo' | 'getyourguide' | 'flights' | 'car_rental' | 'transfer' | 'luggage' | 'flight_claim' | 'booking' | 'insurance'
   displayName: varchar("display_name", { length: 80 }).notNull(),
   commissionHint: varchar("commission_hint", { length: 60 }).default("").notNull(),
   isEnabled: boolean("is_enabled").default(true).notNull(),

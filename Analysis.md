@@ -5347,3 +5347,67 @@ Kullanıcının talebi ve onayıyla tüm herkese açık sayfaların Google arama
    - `npx tsc --noEmit`: **0 hata**.
    - `scripts/test_seo_destinations.ts`: **54 / 54 PASS**.
    - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı komutu beklenmektedir.
+
+---
+
+## 113. Dalga 1 Tam Ön-İndirme Tamamlandı: 169 Şehir · 5.174 Mekan · 5.158 Canlı Sitemap URL'si (2026-12-01)
+
+- `npx tsx scripts/seed_seo_destinations.ts --all` komutu Cloud SQL üzerinde başarıyla tamamlandı:
+  - **Eklenen yeni mekan:** `+4.092` (toplam **5.174 mekan**, **4.377** yüksek çözünürlüklü fotoğraflı).
+  - **Kapsam:** **169 şehir** (Türkiye'nin tüm **81 ili** + popüler tatil beldeleri + Girne/Lefkoşa + Dünyanın en popüler **~70** turistik şehri).
+- **Anlık Canlı Yansıma (`force-dynamic` — sıfır redeploy):**
+  - `https://alltripx.com/sitemap.xml`: **5.158 canlı indekslenebilir URL** (`HTTP 200`).
+  - Yeni şehir sayfaları canlı doğrulandı: `/destinations/mardin-tr`, `/destinations/gaziantep-tr`, `/destinations/edinburgh-gb`, `/destinations/kyoto-jp` (`HTTP 200`).
+- **Sıradaki Adım:** Google Search Console üzerinde `alltripx.com` mülk doğrulaması ve `sitemap.xml` bildirimi.
+
+---
+
+## 114. Gelir Modeli Faz 1.5: 5 Yeni Travelpayouts Kategorisi (Uçak, Araç, Transfer, Bavul, Rötar Tazminatı, 2026-12-01)
+
+Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağından erişilebilir 5 yüksek komisyonlu kategori sisteme eklendi:
+
+1. **Veritabanı & Geri Alınabilir Migrasyon (Kural 8 & 9):**
+   - `scripts/add_phase15_partners.sql` (Cloud SQL'de uygulandı) ve `scripts/rollback_phase15_partners.sql`: `flights` (Aviasales %40), `car_rental` (GetRentacar %10, 90 gün), `transfer` (GetTransfer/Welcome Pickups %8–25), `luggage` (Radical Storage %8), `flight_claim` (AirHelp %15–16.6) satırları başlangıçta `is_enabled = FALSE` olarak eklendi (admin takip linkini yapıştırıp aktifleştirince anında 5.158 sayfada görünür).
+   - `.env.example` içine 5 yeni opsiyonel şablon değişkeni ve `lib/db/schema.ts` güncellemeleri işlendi.
+2. **Güvenli Allowlist & Deep-Link Motoru (`lib/partners/affiliate.ts`):**
+   - `aviasales.com`, `kiwi.com`, `getrentacar.com`, `localrent.com`, `economybookings.com`, `qeeq.com`, `gettransfer.com`, `welcomepickups.com`, `kiwitaxi.com`, `intui.travel`, `radicalstorage.com`, `airhelp.com`, `compensair.com` alan adları beyaz listeye eklendi (tüm `*.tpo.lu`/`*.tp.st` Travelpayouts kısa linkleriyle tam uyumlu).
+   - Her yeni kart için doğrudan Travelpayouts link üretme (`tools/links/recent?source=606643&brandUrl=...`) kısayolu tanımlandı.
+3. **Mobil-First Arayüz (`components/partners/travel-deals-bar.tsx`, `components/admin/admin-partners-view.tsx`):**
+   - `TravelDealsBar` `banner` modunda tüm aktif kategoriler renk kodlu `flex-wrap` + `min-h-[44px]` butonlarla; `compact` modda (Planlanan Rotalar çekmecesi) yalnızca çekirdek yolculuk hazırlığı butonları gösterilir.
+   - `/admin/partners` ekranında 10 partner kartı ve tek tık **"Link Üret"** butonları yer alır.
+4. **Kalite Kapısı & Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_affiliate_partners.ts`: **52 / 52 PASS** (`10` partner DB doğrulaması dahil).
+   - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı komutu beklenmektedir.
+
+---
+
+## 115. Akıllı eSIM Türkiye Tespiti Güçlendirmesi: `Europe/Istanbul` Saat Dilimi + `Accept-Language` Koruması (2026-12-01)
+
+1. **Kök Neden:** Cloud Run varsayılan alan adı eşlemesi (`ghs.googlehosted.com`) edge ülke başlığı (`cf-ipcountry` vb.) iletmediği için (`viewerCountry: null`), Türkiye içinden İngilizce (`EN`) modda `Get eSIM` butonuna tıklayan kullanıcılar `airalo.com`'a gidiyor ve BTK erişim engeline (`ERR_SSL_PROTOCOL_ERROR`) takılıyordu.
+2. **Sıfır Maliyetli & Sıfır-PII Çözüm (`lib/partners/affiliate.ts`, `components/partners/travel-deals-bar.tsx`, `app/api/partners/go/route.ts`):**
+   - `isTurkeyTimezone(tz)` (`Europe/Istanbul`, `Asia/Istanbul`, `Turkey`) ve `isTurkishAcceptLanguage(headers)` (`tr-TR`) eklendi.
+   - `TravelDealsBar` istemci tarafında `Intl.DateTimeFormat().resolvedOptions().timeZone` değerini okuyup `tz` parametresiyle `/api/partners/go`'ya geçirir; Türkiye saat dilimindeki kullanıcı **EN modda olsa bile** otomatik **Yesim (%18, 90 gün)** yönlendirmesi alır, yurtdışı saat dilimleri (`Europe/Paris`, `America/New_York` vb.) **Airalo**'ya gider.
+3. **Doğrulama:** `npx tsc --noEmit` (**0 hata**) · `scripts/test_affiliate_partners.ts` (**56 / 56 PASS**). Deploy ve GitHub push kullanıcı talimatıyla bekletilmektedir.
+
+---
+
+## 116. Ana Sayfa İnce Seyahat Araçları Şeridi (`home_banner` / `variant="strip"`, 2026-12-01)
+
+- **Tasarım & Yerleşim (`lib/partners/affiliate.ts`, `components/partners/travel-deals-bar.tsx`, `components/landing/landing-view.tsx`):**
+  - `PLACEMENT_KEYS` içine `home_banner` eklendi.
+  - `TravelDealsBar` bileşenine ~46px yüksekliğinde, masaüstünde tek satır, mobilde `flex-wrap` (sıfır yatay kaydırma, Kural 13) ince **`variant="strip"`** görünümü eklendi.
+  - Ana sayfada arama kutusunun hemen altına (9 şehir kartının üstüne) yerleştirildi; yalnızca `/admin/partners` üzerinden aktif olan partnerleri gösterir ve tüm tıklamaları `placement=home_banner` ile izler.
+- **Doğrulama:** `npx tsc --noEmit` (**0 hata**) · `scripts/test_affiliate_partners.ts` (**57 / 57 PASS**). Deploy ve GitHub push kullanıcı incelemesi sonrası beklenmektedir.
+
+---
+
+## 117. Ana Sayfa Şehir Kartları Altı İkon & Çok Dilli Tooltip Şeridi (`home_city_card` / `variant="icons"`, 2026-12-01)
+
+- **Kullanıcı Onayı & Kapsam (`lib/partners/affiliate.ts`, `components/partners/travel-deals-bar.tsx`, `components/landing/landing-view.tsx`):**
+  - Üstteki `home_banner` şeridine dokunulmadan, `PLACEMENT_KEYS` içine `home_city_card` eklendi.
+  - `TravelDealsBar` bileşenine **`variant="icons"`** eklendi: aktif partnerler yalnızca Lucide ikonları olarak render edilir; fareyle üzerine gelindiğinde (veya klavye odaklandığında) aktif arayüz diline (`TR` / `EN`) ve kartın şehrine özel anında açılan koyu CSS tooltip gösterilir (örn. `Paris · Uçak Bileti` / `Paris · Flights`, `Paris · eSIM İnternet` / `Paris · eSIM Data`).
+  - İlk ve son ikonlarda tooltip hizalaması (`left-0` / `right-0`) ile ekran/kart kenarından taşma engellendi; `overflow-hidden` yalnızca kart üst fotoğrafına taşınarak tooltip kırpılması önlendi.
+  - HTML içi içe `<a>` hatasını önlemek için şehir kartı `<article>` kabına alındı; fotoğraf + mekanlar + *"Rehberi & Rotaları Aç"* satırı `<Link>` olarak bırakıldı ve ikon şeridi onun hemen altına kardeş element olarak eklendi (`flex-wrap`, sıfır yatay kaydırma, `rel="noopener noreferrer sponsored"`).
+  - **Kullanıcı Final Tercihi:** Şehir kartlarının altındaki ikon + çok dilli tooltip şeridi çok daha temiz ve hedefe yönelik bulunduğu için arama çubuğu altındaki `home_banner` şeridi ana sayfadan kaldırıldı.
+- **Doğrulama:** `npx tsc --noEmit` (**0 hata**) · `scripts/test_affiliate_partners.ts` (**58 / 58 PASS**) · `DATABASE_URL="" npm run build` (**PASS**). Kullanıcı açık komutuyla Cloud Run canlı dağıtım (`v2.12.1`) ve GitHub push başlatıldı.

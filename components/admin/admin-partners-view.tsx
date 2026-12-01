@@ -6,13 +6,18 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   Building2,
+  Car,
+  CarTaxiFront,
   CheckCircle2,
   ExternalLink,
   Globe,
   Landmark,
   Loader2,
+  Luggage,
   MousePointerClick,
+  Plane,
   Save,
+  Scale,
   ShieldCheck,
   Smartphone,
   Ticket,
@@ -37,6 +42,11 @@ const PARTNER_ICONS: Record<PartnerKey, typeof Smartphone> = {
   yesim: Smartphone,
   airalo: Smartphone,
   getyourguide: Ticket,
+  flights: Plane,
+  car_rental: Car,
+  transfer: CarTaxiFront,
+  luggage: Luggage,
+  flight_claim: Scale,
   booking: Building2,
   insurance: ShieldCheck,
 };
@@ -45,6 +55,11 @@ const PARTNER_ACCENTS: Record<PartnerKey, string> = {
   yesim: "from-teal-500/20 to-emerald-500/20 text-teal-300 border-teal-500/30",
   airalo: "from-emerald-500/20 to-cyan-500/20 text-emerald-300 border-emerald-500/30",
   getyourguide: "from-amber-500/20 to-orange-500/20 text-amber-300 border-amber-500/30",
+  flights: "from-sky-500/20 to-blue-500/20 text-sky-300 border-sky-500/30",
+  car_rental: "from-indigo-500/20 to-blue-500/20 text-indigo-300 border-indigo-500/30",
+  transfer: "from-teal-500/20 to-cyan-500/20 text-teal-300 border-teal-500/30",
+  luggage: "from-rose-500/20 to-pink-500/20 text-rose-300 border-rose-500/30",
+  flight_claim: "from-orange-500/20 to-amber-500/20 text-orange-300 border-orange-500/30",
   booking: "from-blue-500/20 to-cyan-500/20 text-blue-300 border-blue-500/30",
   insurance: "from-purple-500/20 to-indigo-500/20 text-purple-300 border-purple-500/30",
 };
@@ -93,13 +108,12 @@ export function AdminPartnersView({ initialData }: AdminPartnersViewProps) {
             <span>Yönetici Merkezine Dön</span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Gelir & Partner Merkezi (Faz 1)
+            Gelir & Partner Merkezi (Faz 1 + 1.5)
           </h1>
           <p className="text-xs sm:text-sm text-slate-400">
-            Yesim eSIM (Türkiye uyumlu), Airalo eSIM (yurtdışı), GetYourGuide, Booking.com ve Seyahat Sigortası
-            ortaklık kimliklerini buradan yönetin. eSIM butonları Türkiye&apos;den bağlananlara otomatik{" "}
-            <span className="text-teal-300 font-semibold">Yesim</span>, yurtdışından bağlananlara{" "}
-            <span className="text-emerald-300 font-semibold">Airalo</span> gösterir.
+            eSIM (TR→<span className="text-teal-300 font-semibold">Yesim</span> / Yurtdışı→
+            <span className="text-emerald-300 font-semibold">Airalo</span>), GetYourGuide, Uçak Bileti,
+            Araç Kiralama, Transfer, Bavul Emanet, Rötar Tazminatı, Otel ve Sigorta ortaklıklarını buradan yönetin.
           </p>
         </div>
       </div>
@@ -281,7 +295,11 @@ export function AdminPartnersView({ initialData }: AdminPartnersViewProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
                   >
-                    <span>Başvuru / Panel</span>
+                    <span>
+                      {meta.signupUrl.includes("travelpayouts.com/tools/links")
+                        ? "Link Üret"
+                        : "Başvuru / Panel"}
+                    </span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <a

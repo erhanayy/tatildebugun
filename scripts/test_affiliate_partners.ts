@@ -9,6 +9,7 @@ import {
   buildPartnerTargetUrl,
   extractViewerCountryCode,
   isAllowedPartnerUrl,
+  isTurkeyTimezone,
   resolveSmartEsimPartner,
 } from "../lib/partners/affiliate";
 
@@ -37,6 +38,13 @@ async function main() {
   assert(isAllowedPartnerUrl("https://booking.tpx.lt/abc123"), "Resmi Travelpayouts *.tpx.lt kısa linki kabul edildi");
   assert(isAllowedPartnerUrl("https://tp.click/test"), "Resmi Travelpayouts tp.click kısa linki kabul edildi");
   assert(isAllowedPartnerUrl("https://www.getyourguide.com/s/?q=Rome"), "Resmi GetYourGuide URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://www.aviasales.com/"), "Resmi Aviasales URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://aviasales.tpo.lu/abc123"), "Travelpayouts aviasales.tpo.lu kısa linki kabul edildi");
+  assert(isAllowedPartnerUrl("https://getrentacar.com/"), "Resmi GetRentacar URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://gettransfer.com/en"), "Resmi GetTransfer URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://www.welcomepickups.com/"), "Resmi Welcome Pickups URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://radicalstorage.com/"), "Resmi Radical Storage URL'si kabul edildi");
+  assert(isAllowedPartnerUrl("https://www.airhelp.com/"), "Resmi AirHelp URL'si kabul edildi");
   assert(isAllowedPartnerUrl("https://www.booking.com/searchresults.tr.html"), "Resmi Booking.com URL'si kabul edildi");
   assert(!isAllowedPartnerUrl("http://www.booking.com/searchresults.tr.html"), "HTTP (şifresiz) partner URL'si reddedildi");
   assert(!isAllowedPartnerUrl("http://airalo.tpo.lu/lXVvrDvD"), "HTTP (şifresiz) Travelpayouts linki reddedildi");
@@ -187,7 +195,38 @@ async function main() {
       viewerCountry: null,
       locale: "en",
     }) === "airalo",
-    "Geo başlığı yoksa EN arayüz için Airalo seçildi"
+    "Geo başlığı ve saat dilimi yoksa EN arayüz için Airalo seçildi"
+  );
+  assert(
+    isTurkeyTimezone("Europe/Istanbul") && !isTurkeyTimezone("Europe/Paris"),
+    "isTurkeyTimezone Europe/Istanbul'u doğru tanıdı"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim", "airalo"],
+      viewerCountry: null,
+      timeZone: "Europe/Istanbul",
+      locale: "en",
+    }) === "yesim",
+    "Cloud Run'da geo başlığı olmasa bile Europe/Istanbul + EN modda Yesim seçildi (BTK koruması)"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim", "airalo"],
+      viewerCountry: null,
+      timeZone: "Europe/Paris",
+      locale: "en",
+    }) === "airalo",
+    "Yurtdışı saat dilimi (Europe/Paris) + EN modda Airalo seçildi"
+  );
+  assert(
+    resolveSmartEsimPartner({
+      enabledPartners: ["yesim", "airalo"],
+      viewerCountry: null,
+      acceptLanguageTr: true,
+      locale: "en",
+    }) === "yesim",
+    "Accept-Language tr-TR başlığı varken EN modda da Yesim seçildi"
   );
   assert(
     resolveSmartEsimPartner({
@@ -233,6 +272,32 @@ async function main() {
     "buildPartnerGoPath tarihli ve normalize edilmiş dahili rota üretti"
   );
 
+  const homeStripPath = buildPartnerGoPath({
+    partner: "flights",
+    placement: "home_banner",
+    locale: "tr",
+    tz: "Europe/Istanbul",
+  });
+  assert(
+    homeStripPath.includes("placement=home_banner") && homeStripPath.includes("tz=Europe%2FIstanbul"),
+    "Ana sayfa home_banner yerleşimi ve saat dilimi parametresi doğru üretildi"
+  );
+
+  const homeCityCardPath = buildPartnerGoPath({
+    partner: "getyourguide",
+    placement: "home_city_card",
+    country: "FR",
+    city: "Paris",
+    locale: "en",
+    tz: "Europe/Istanbul",
+  });
+  assert(
+    homeCityCardPath.includes("placement=home_city_card") &&
+      homeCityCardPath.includes("city=Paris") &&
+      homeCityCardPath.includes("country=FR"),
+    "Ana sayfa şehir kartı home_city_card yerleşimi şehir/ülke bağlamıyla doğru üretildi"
+  );
+
   // 4. Migrasyon Dosyaları & .env.example (Kural 8 & 9)
   const root = process.cwd();
   assert(
@@ -248,21 +313,33 @@ async function main() {
       fs.existsSync(path.join(root, "scripts/rollback_yesim_partner.sql")),
     "Yesim ileri ve geri alma (rollback) SQL migrasyonları mevcut (Kural 8)"
   );
+  assert(
+    fs.existsSync(path.join(root, "scripts/add_phase15_partners.sql")) &&
+      fs.existsSync(path.join(root, "scripts/rollback_phase15_partners.sql")),
+    "Faz 1.5 ileri ve geri alma (rollback) SQL migrasyonları mevcut (Kural 8)"
+  );
   const envEx = fs.readFileSync(path.join(root, ".env.example"), "utf8");
   assert(
     envEx.includes("AFFILIATE_YESIM_ID") &&
       envEx.includes("AFFILIATE_AIRALO_ID") &&
       envEx.includes("AFFILIATE_GETYOURGUIDE_ID") &&
+      envEx.includes("AFFILIATE_FLIGHTS_ID") &&
+      envEx.includes("AFFILIATE_CAR_RENTAL_ID") &&
+      envEx.includes("AFFILIATE_TRANSFER_ID") &&
+      envEx.includes("AFFILIATE_LUGGAGE_ID") &&
+      envEx.includes("AFFILIATE_FLIGHT_CLAIM_ID") &&
       envEx.includes("AFFILIATE_BOOKING_AID"),
-    ".env.example yeni partner şablon değişkenlerini içeriyor (Kural 9)"
+    ".env.example tüm Faz 1 & 1.5 partner şablon değişkenlerini içeriyor (Kural 9)"
   );
 
   // 5. Canlı DB partner_settings & İzole affiliate_clicks Yazma/Silme Testi
   const seeded = await db.select().from(partnerSettings);
-  assert(seeded.length >= 5, `partner_settings tablosu 5 partner ile seed edildi (${seeded.length} kayıt)`);
+  assert(seeded.length >= 10, `partner_settings tablosu 10 partner ile seed edildi (${seeded.length} kayıt)`);
   assert(
-    seeded.some((r) => r.partnerKey === "yesim"),
-    "partner_settings tablosunda yesim kaydı mevcut"
+    ["yesim", "flights", "car_rental", "transfer", "luggage", "flight_claim"].every((k) =>
+      seeded.some((r) => r.partnerKey === k)
+    ),
+    "partner_settings tablosunda tüm Faz 1.5 partnerleri mevcut"
   );
 
   const [insertedClick] = await db

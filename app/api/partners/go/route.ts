@@ -8,6 +8,7 @@ import {
   buildPartnerTargetUrl,
   extractViewerCountryCode,
   isAllowedPartnerUrl,
+  isTurkishAcceptLanguage,
   PARTNER_CATALOG,
   resolveSmartEsimPartner,
   type PartnerKey,
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
     checkin: sp.get("checkin") || undefined,
     checkout: sp.get("checkout") || undefined,
     locale: sp.get("locale") || undefined,
+    tz: sp.get("tz") || undefined,
   });
 
   if (!parsed.success) {
@@ -66,6 +68,8 @@ export async function GET(request: NextRequest) {
       const resolved = resolveSmartEsimPartner({
         enabledPartners: enabledEsimKeys,
         viewerCountry,
+        timeZone: query.tz,
+        acceptLanguageTr: isTurkishAcceptLanguage(request.headers),
         locale: query.locale,
       });
 

@@ -1,7 +1,18 @@
 import { z } from "zod";
 import { findCountryByNameOrCode, getLocalizedCountryName } from "@/lib/world-cities";
 
-export const PARTNER_KEYS = ["yesim", "airalo", "getyourguide", "booking", "insurance"] as const;
+export const PARTNER_KEYS = [
+  "yesim",
+  "airalo",
+  "getyourguide",
+  "flights",
+  "car_rental",
+  "transfer",
+  "luggage",
+  "flight_claim",
+  "booking",
+  "insurance",
+] as const;
 export type PartnerKey = (typeof PARTNER_KEYS)[number];
 export type EsimPartnerKey = "yesim" | "airalo";
 
@@ -9,6 +20,8 @@ export const PLACEMENT_KEYS = [
   "tatildeyim_banner",
   "place_card",
   "route_drawer",
+  "home_banner",
+  "home_city_card",
   "admin_test",
 ] as const;
 export type AffiliatePlacement = (typeof PLACEMENT_KEYS)[number];
@@ -33,6 +46,7 @@ export const affiliateQuerySchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
   locale: z.enum(["tr", "en"]).default("tr"),
+  tz: z.string().trim().max(64).optional(),
 });
 
 export type AffiliateQueryInput = z.infer<typeof affiliateQuerySchema>;
@@ -82,6 +96,66 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
       "partner.getyourguide.com hesabınızdaki Partner ID değerini girin; tüm şehir ve müze linklerine otomatik partner_id eklenir.",
     defaultEnabled: true,
   },
+  flights: {
+    key: "flights",
+    displayName: "Uçak Bileti (Aviasales)",
+    commissionHint: "%40 Komisyon · Web & App",
+    signupUrl:
+      "https://app.travelpayouts.com/tools/links/recent?source=606643&brandUrl=https://aviasales.com",
+    idLabel: "Aviasales / Travelpayouts Marker",
+    idPlaceholder: "Örn: 606643",
+    idHelp:
+      "Travelpayouts'tan Aviasales (veya Kiwi.com) için ürettiğiniz *.tpo.lu linkini 'Özel Takip URL' kutusuna yapıştırıp Aktif yapın.",
+    defaultEnabled: false,
+  },
+  car_rental: {
+    key: "car_rental",
+    displayName: "Araç Kiralama (GetRentacar)",
+    commissionHint: "%10 Komisyon · 90 Gün Cookie",
+    signupUrl:
+      "https://app.travelpayouts.com/tools/links/recent?source=606643&brandUrl=https://getrentacar.com",
+    idLabel: "GetRentacar / Localrent Marker",
+    idPlaceholder: "Örn: 606643",
+    idHelp:
+      "Travelpayouts'tan GetRentacar, Localrent veya EconomyBookings için ürettiğiniz *.tpo.lu linkini 'Özel Takip URL' kutusuna yapıştırın.",
+    defaultEnabled: false,
+  },
+  transfer: {
+    key: "transfer",
+    displayName: "Havalimanı Transferi (GetTransfer / Welcome)",
+    commissionHint: "%8 - %25 Komisyon · 30-45 Gün",
+    signupUrl:
+      "https://app.travelpayouts.com/tools/links/recent?source=606643&brandUrl=https://gettransfer.com",
+    idLabel: "Transfer / Travelpayouts Marker",
+    idPlaceholder: "Örn: 606643",
+    idHelp:
+      "Travelpayouts'tan GetTransfer (%4-25, Web & App), Welcome Pickups veya Kiwitaxi için ürettiğiniz *.tpo.lu linkini 'Özel Takip URL' alanına yapıştırın.",
+    defaultEnabled: false,
+  },
+  luggage: {
+    key: "luggage",
+    displayName: "Bavul Emanet (Radical Storage)",
+    commissionHint: "%8 Komisyon · Web & App",
+    signupUrl:
+      "https://app.travelpayouts.com/tools/links/recent?source=606643&brandUrl=https://radicalstorage.com",
+    idLabel: "Radical Storage Marker",
+    idPlaceholder: "Örn: 606643",
+    idHelp:
+      "Otel check-out sonrası bavul bırakmak isteyen gezginler için Travelpayouts Radical Storage *.tpo.lu linkini 'Özel Takip URL' alanına yapıştırın.",
+    defaultEnabled: false,
+  },
+  flight_claim: {
+    key: "flight_claim",
+    displayName: "Rötarlı Uçuş Tazminatı (AirHelp)",
+    commissionHint: "%15 - %16.6 Komisyon · 45 Gün",
+    signupUrl:
+      "https://app.travelpayouts.com/tools/links/recent?source=606643&brandUrl=https://airhelp.com",
+    idLabel: "AirHelp / Compensair Marker",
+    idPlaceholder: "Örn: 606643",
+    idHelp:
+      "Geciken veya iptal edilen uçuşlarda 250-600€ tazminat başvurusu için Travelpayouts AirHelp *.tpo.lu linkini 'Özel Takip URL' alanına yapıştırın.",
+    defaultEnabled: false,
+  },
   booking: {
     key: "booking",
     displayName: "Booking.com (Otel)",
@@ -125,6 +199,32 @@ export const ALLOWED_PARTNER_HOSTS: ReadonlySet<string> = new Set([
   "booking.com",
   "www.booking.com",
   "booking.tp.st",
+  "aviasales.com",
+  "www.aviasales.com",
+  "kiwi.com",
+  "www.kiwi.com",
+  "getrentacar.com",
+  "www.getrentacar.com",
+  "localrent.com",
+  "www.localrent.com",
+  "economybookings.com",
+  "www.economybookings.com",
+  "qeeq.com",
+  "www.qeeq.com",
+  "gettransfer.com",
+  "www.gettransfer.com",
+  "welcomepickups.com",
+  "www.welcomepickups.com",
+  "kiwitaxi.com",
+  "www.kiwitaxi.com",
+  "intui.travel",
+  "www.intui.travel",
+  "radicalstorage.com",
+  "www.radicalstorage.com",
+  "airhelp.com",
+  "www.airhelp.com",
+  "compensair.com",
+  "www.compensair.com",
   "safetywing.com",
   "www.safetywing.com",
   "tp.media",
@@ -177,6 +277,16 @@ export function getEnvAffiliateId(partner: PartnerKey): string {
       return (process.env.AFFILIATE_AIRALO_ID || "").trim();
     case "getyourguide":
       return (process.env.AFFILIATE_GETYOURGUIDE_ID || "").trim();
+    case "flights":
+      return (process.env.AFFILIATE_FLIGHTS_ID || "").trim();
+    case "car_rental":
+      return (process.env.AFFILIATE_CAR_RENTAL_ID || "").trim();
+    case "transfer":
+      return (process.env.AFFILIATE_TRANSFER_ID || "").trim();
+    case "luggage":
+      return (process.env.AFFILIATE_LUGGAGE_ID || "").trim();
+    case "flight_claim":
+      return (process.env.AFFILIATE_FLIGHT_CLAIM_ID || "").trim();
     case "booking":
       return (process.env.AFFILIATE_BOOKING_AID || "").trim();
     case "insurance":
@@ -207,15 +317,31 @@ export function extractViewerCountryCode(headers: Pick<Headers, "get">): string 
   return null;
 }
 
+const TURKEY_TIMEZONES = new Set(["europe/istanbul", "asia/istanbul", "turkey"]);
+
+export function isTurkeyTimezone(timeZone?: string | null): boolean {
+  if (!timeZone) return false;
+  return TURKEY_TIMEZONES.has(timeZone.trim().toLowerCase());
+}
+
+export function isTurkishAcceptLanguage(headers: Pick<Headers, "get">): boolean {
+  const raw = headers.get("accept-language");
+  if (!raw) return false;
+  const lower = raw.toLowerCase();
+  return lower.includes("tr-tr") || /^tr(?:[-;,]|$)/.test(lower.trim());
+}
+
 /**
  * Akıllı eSIM Sağlayıcı Yönlendirmesi:
- * - Türkiye'den bağlananlara (BTK erişim engeli nedeniyle) Yesim eSIM (%18 komisyon, 90 gün cookie)
- * - Yurtdışından bağlananlara Airalo eSIM
- * - Konum başlığı yoksa dil ayarına göre güvenli varsayılan (TR -> Yesim, EN -> Airalo)
+ * 1) Edge konum başlığı (TR -> Yesim, diğer ülke -> Airalo)
+ * 2) Tarayıcı saat dilimi (Europe/Istanbul -> Yesim [EN arayüzde bile BTK koruması], diğer IANA saat dilimi -> Airalo)
+ * 3) Fallback: Accept-Language tr-TR veya TR arayüzü -> Yesim, aksi halde -> Airalo
  */
 export function resolveSmartEsimPartner(input: {
   enabledPartners: readonly PartnerKey[];
   viewerCountry?: string | null;
+  timeZone?: string | null;
+  acceptLanguageTr?: boolean;
   locale?: "tr" | "en";
 }): EsimPartnerKey | null {
   const hasYesim = input.enabledPartners.includes("yesim");
@@ -229,6 +355,14 @@ export function resolveSmartEsimPartner(input: {
   if (/^[A-Z]{2}$/.test(country) && country !== "XX" && country !== "T1") {
     return country === "TR" ? "yesim" : "airalo";
   }
+
+  const tz = (input.timeZone || "").trim();
+  if (tz) {
+    if (isTurkeyTimezone(tz)) return "yesim";
+    if (tz.includes("/")) return "airalo";
+  }
+
+  if (input.acceptLanguageTr) return "yesim";
 
   return input.locale === "en" ? "airalo" : "yesim";
 }
@@ -360,6 +494,56 @@ export function buildPartnerTargetUrl(
       return url.toString();
     }
 
+    case "flights": {
+      const url = new URL("https://www.aviasales.com/");
+      if (affiliateId) {
+        url.searchParams.set("marker", affiliateId);
+      }
+      url.searchParams.set("utm_source", "alltripx");
+      url.searchParams.set("utm_medium", "affiliate");
+      return url.toString();
+    }
+
+    case "car_rental": {
+      const url = new URL("https://getrentacar.com/");
+      if (affiliateId) {
+        url.searchParams.set("marker", affiliateId);
+      }
+      url.searchParams.set("utm_source", "alltripx");
+      url.searchParams.set("utm_medium", "affiliate");
+      return url.toString();
+    }
+
+    case "transfer": {
+      const url = new URL("https://gettransfer.com/en");
+      if (affiliateId) {
+        url.searchParams.set("marker", affiliateId);
+      }
+      url.searchParams.set("utm_source", "alltripx");
+      url.searchParams.set("utm_medium", "affiliate");
+      return url.toString();
+    }
+
+    case "luggage": {
+      const url = new URL("https://radicalstorage.com/");
+      if (affiliateId) {
+        url.searchParams.set("marker", affiliateId);
+      }
+      url.searchParams.set("utm_source", "alltripx");
+      url.searchParams.set("utm_medium", "affiliate");
+      return url.toString();
+    }
+
+    case "flight_claim": {
+      const url = new URL("https://www.airhelp.com/");
+      if (affiliateId) {
+        url.searchParams.set("marker", affiliateId);
+      }
+      url.searchParams.set("utm_source", "alltripx");
+      url.searchParams.set("utm_medium", "affiliate");
+      return url.toString();
+    }
+
     case "booking": {
       const langPath = query.locale === "tr" ? "searchresults.tr.html" : "searchresults.en-gb.html";
       const url = new URL(`https://www.booking.com/${langPath}`);
@@ -405,6 +589,7 @@ export function buildPartnerGoPath(params: {
   checkin?: string | Date | null;
   checkout?: string | Date | null;
   locale?: "tr" | "en";
+  tz?: string | null;
 }): string {
   const sp = new URLSearchParams();
   sp.set("partner", params.partner);
@@ -414,6 +599,7 @@ export function buildPartnerGoPath(params: {
   if (params.country) sp.set("country", params.country.trim().toUpperCase());
   if (params.city) sp.set("city", params.city.trim());
   if (params.place) sp.set("place", params.place.trim());
+  if (params.tz) sp.set("tz", params.tz.trim());
 
   const formatYmd = (val?: string | Date | null): string | null => {
     if (!val) return null;

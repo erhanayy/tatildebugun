@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/context";
+import { TravelDealsBar } from "@/components/partners/travel-deals-bar";
 import type { PublicDestinationCard } from "@/lib/seo/destinations";
 
 const LandingDemoMap = dynamic(
@@ -387,59 +388,70 @@ export function LandingView({ cities = [] }: LandingViewProps) {
               {displayedCities.map((city) => {
                 const countryLabel = isEn ? city.countryNameEn : city.countryNameTr;
                 return (
-                  <Link
+                  <article
                     key={city.citySlug}
-                    href={`/destinations/${city.citySlug}`}
-                    className="group rounded-3xl overflow-hidden bg-slate-900/85 border border-slate-800 hover:border-cyan-500/45 transition-all duration-200 flex flex-col shadow-xl"
+                    className="rounded-3xl bg-slate-900/85 border border-slate-800 hover:border-cyan-500/45 transition-all duration-200 flex flex-col shadow-xl"
                   >
-                    <div className="relative h-40 sm:h-44 bg-gradient-to-br from-slate-800 via-slate-900 to-cyan-950 overflow-hidden">
-                      {city.heroImageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={city.heroImageUrl}
-                          alt={`${city.cityName}, ${countryLabel}`}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Globe2 className="w-12 h-12 text-cyan-500/30" />
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
-                      <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
-                        <div>
-                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                            {countryLabel}
+                    <Link
+                      href={`/destinations/${city.citySlug}`}
+                      className="group flex-1 flex flex-col"
+                    >
+                      <div className="relative h-40 sm:h-44 rounded-t-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-cyan-950 overflow-hidden">
+                        {city.heroImageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={city.heroImageUrl}
+                            alt={`${city.cityName}, ${countryLabel}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Globe2 className="w-12 h-12 text-cyan-500/30" />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                        <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+                          <div>
+                            <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                              {countryLabel}
+                            </span>
+                            <h3 className="text-lg sm:text-xl font-black text-white leading-tight">
+                              {city.cityName}
+                            </h3>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-lg bg-slate-950/85 border border-white/15 text-[11px] font-bold text-emerald-300 shrink-0">
+                            {city.placeCount} {isEn ? "spots" : "mekan"}
                           </span>
-                          <h3 className="text-lg sm:text-xl font-black text-white leading-tight">
-                            {city.cityName}
-                          </h3>
                         </div>
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-950/85 border border-white/15 text-[11px] font-bold text-emerald-300 shrink-0">
-                          {city.placeCount} {isEn ? "spots" : "mekan"}
-                        </span>
                       </div>
-                    </div>
 
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {city.topPlaces.map((p) => (
-                          <span
-                            key={p}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300"
-                          >
-                            <MapPin className="w-3 h-3 text-cyan-400 shrink-0" />
-                            <span className="truncate max-w-[165px]">{p}</span>
-                          </span>
-                        ))}
+                      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div className="flex flex-wrap gap-1.5">
+                          {city.topPlaces.map((p) => (
+                            <span
+                              key={p}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300"
+                            >
+                              <MapPin className="w-3 h-3 text-cyan-400 shrink-0" />
+                              <span className="truncate max-w-[165px]">{p}</span>
+                            </span>
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs font-bold text-cyan-400 group-hover:text-cyan-300">
+                          <span>{isEn ? "Open Free Guide & Routes" : "Rehberi & Rotaları Aç"}</span>
+                          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs font-bold text-cyan-400 group-hover:text-cyan-300">
-                        <span>{isEn ? "Open Free Guide & Routes" : "Rehberi & Rotaları Aç"}</span>
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                      </div>
-                    </div>
-                  </Link>
+                    </Link>
+
+                    <TravelDealsBar
+                      cityName={city.cityName}
+                      countryCode={city.countryCode}
+                      placement="home_city_card"
+                      variant="icons"
+                    />
+                  </article>
                 );
               })}
             </div>
