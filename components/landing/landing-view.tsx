@@ -154,22 +154,22 @@ export function LandingView({ cities = [] }: LandingViewProps) {
       {/* Arka Plan Ambient Işıklar */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[460px] bg-gradient-to-b from-cyan-600/15 via-teal-500/10 to-transparent blur-[130px] pointer-events-none" />
 
-      {/* Üst Menü / Navbar */}
+      {/* Üst Menü / Navbar (Mobilde Tek Satır, Taşmasız — Kural 13) */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5 group min-h-[44px]">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition-transform">
-                <Palmtree className="w-5 h-5" />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-h-[44px]">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition-transform shrink-0">
+                <Palmtree className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="flex flex-col">
-                <span className="text-lg sm:text-xl font-black tracking-tight text-white">
+                <span className="text-base sm:text-xl font-black tracking-tight text-white leading-none">
                   All
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-teal-300">
                     TripX
                   </span>
                 </span>
-                <span className="text-[9px] uppercase font-bold tracking-widest text-slate-400 -mt-1 hidden sm:block">
+                <span className="text-[9px] uppercase font-bold tracking-widest text-slate-400 mt-0.5 hidden sm:block">
                   Global Travel Network
                 </span>
               </div>
@@ -184,9 +184,20 @@ export function LandingView({ cities = [] }: LandingViewProps) {
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Dil Seçici */}
-            <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Mobil Tek Dokunuş Dil Butonu */}
+            <button
+              type="button"
+              onClick={() => setLanguage(isEn ? "tr" : "en")}
+              className="sm:hidden inline-flex items-center justify-center gap-1 px-2.5 min-h-[40px] min-w-[44px] rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-200 cursor-pointer"
+              aria-label={isEn ? "Türkçe'ye Geç" : "Switch to English"}
+            >
+              <span>{isEn ? "🇬🇧" : "🇹🇷"}</span>
+              <span>{isEn ? "EN" : "TR"}</span>
+            </button>
+
+            {/* Masaüstü Çift Dil Seçici */}
+            <div className="hidden sm:flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1">
               <button
                 type="button"
                 onClick={() => setLanguage("en")}
@@ -211,30 +222,32 @@ export function LandingView({ cities = [] }: LandingViewProps) {
 
             <Link
               href="/login"
-              className="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 min-h-[44px] transition-colors"
+              className="inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 min-h-[40px] sm:min-h-[44px] whitespace-nowrap transition-colors"
             >
-              {isEn ? "Sign In" : "Giriş Yap"}
+              <span className="sm:hidden">{isEn ? "Sign In" : "Giriş"}</span>
+              <span className="hidden sm:inline">{isEn ? "Sign In" : "Giriş Yap"}</span>
             </Link>
 
             <Link
               href="/register"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 to-teal-300 hover:brightness-110 shadow-md shadow-cyan-500/20 min-h-[44px] transition-all"
+              className="inline-flex items-center justify-center gap-1 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 to-teal-300 hover:brightness-110 shadow-md shadow-cyan-500/20 min-h-[40px] sm:min-h-[44px] whitespace-nowrap transition-all"
             >
-              <span>{isEn ? "Join Free" : "Ücretsiz Katıl"}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span className="sm:hidden">{isEn ? "Join" : "Katıl"}</span>
+              <span className="hidden sm:inline">{isEn ? "Join Free" : "Ücretsiz Katıl"}</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             </Link>
           </div>
         </div>
       </header>
 
       {/* 1. KOMPAKT HERO + PUAN/YARIŞ ŞERİDİ + CANLI ARAMA */}
-      <section className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-7 sm:pt-10 pb-6 text-center space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-bold">
+      <section className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-6 sm:pt-10 pb-6 text-center space-y-3.5 sm:space-y-4">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[11px] sm:text-xs font-bold">
           <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
           <span>
             {isEn
-              ? "Map Your World • Explore Free Guides • Earn Points • Compete"
-              : "Haritala · Üyeliksiz Keşfet · Puan Topla · Gezgin Ligi'nde Yarış"}
+              ? "Map • Explore Free • Earn Points • Compete"
+              : "Haritala · Keşfet · Puan Topla · Yarış"}
           </span>
         </div>
 

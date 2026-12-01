@@ -5303,3 +5303,20 @@ Kullanıcının ekran görüntüsü geri bildirimi ve onayıyla ana sayfa (`/`) 
    - `scripts/test_seo_destinations.ts`: **50 / 50 PASS** · `scripts/test_mobile_store_compliance.ts`: **35 / 35 PASS**.
    - `http://localhost:3006/` canlı yanıt: **HTTP 200**.
    - **Kural 2 & 3:** Otomatik GitHub push veya Cloud Run deploy yapılmadı; kullanıcının yerel incelemesi beklenmektedir.
+
+---
+
+## 110. Mobil Üst Bar Tek Satır Düzeltmesi ve Ücretsiz Esri Koyu Harita Katmanı Geçişi (2026-12-01)
+
+Kullanıcının canlı mobil ekran görüntüsü geri bildirimi ve onayıyla 2 saha sorunu giderildi:
+
+1. **Harita "API KEY REQUIRED" Filigranı Çözümü (`landing-demo-map.tsx`, `public-traveler-map.tsx`):**
+   - `basemaps.cartocdn.com` katmanı canlı alanda API anahtarı filigranı bastığı için kaldırıldı.
+   - Uygulamanın kendi `/dashboard` haritasında zaten kullanılan ücretsiz, API anahtarsız ve filigransız **Esri ArcGIS `World_Dark_Gray_Base` + `World_Dark_Gray_Reference`** (ülke/şehir etiketli koyu tema) katmanına geçildi (`HTTP 200`, CORS açık).
+2. **Mobil Tek Satır Üst Bar Hizalaması (`landing-view.tsx`, `public-header.tsx`, Kural 13):**
+   - 360–430px mobil ekranlarda 3 satıra kırılan üst bar (`h-16`) tek şık satıra alındı: solda `[🌴 AllTripX]`, sağda tek dokunuşlu `[🇹🇷 TR / 🇬🇧 EN]` dil butonu + `[Giriş]` + `[Katıl →]`. Masaüstünde (`sm:`) tam `EN | TR`, `Giriş Yap` ve `Ücretsiz Katıl →` korundu.
+   - Ana sayfa üst rozeti mobilde taşmayacak şekilde sadeleştirildi.
+3. **Kalite Kapısı & Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_seo_destinations.ts`: **51 / 51 PASS** (`cartocdn.com` regresyon testi dahil).
+   - **Kural 2 & 3:** Otomatik GitHub push veya Cloud Run deploy yapılmadı; kullanıcı komutu beklenmektedir.

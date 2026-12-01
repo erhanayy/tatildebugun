@@ -134,6 +134,15 @@ async function main() {
     landingSrc.includes("LandingDemoMap") && landingSrc.includes("setTryModal"),
     "Ana sayfada interaktif demo harita ve üyeliksiz deneme -> kayıt/giriş modalı mevcut"
   );
+  const demoMapSrc = fs.readFileSync(path.join(root, "components/landing/landing-demo-map.tsx"), "utf8");
+  const pubMapSrc = fs.readFileSync(path.join(root, "components/public/public-traveler-map.tsx"), "utf8");
+  assert(
+    !demoMapSrc.includes("cartocdn.com") &&
+      !pubMapSrc.includes("cartocdn.com") &&
+      demoMapSrc.includes("World_Dark_Gray_Base") &&
+      pubMapSrc.includes("World_Dark_Gray_Base"),
+    "Demo ve paylaşılabilir gezgin haritaları ücretsiz/API-anahtarsız Esri Dark Gray katmanını kullanıyor (Carto API KEY filigranı yok)"
+  );
 
   const authCfg = fs.readFileSync(path.join(root, "auth.config.ts"), "utf8");
   assert(
