@@ -20,22 +20,80 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://alltripx.com"),
   title: {
-    default: "AllTripX | Global Travel Map & Explorer Network",
+    default: "AllTripX | Tatil, Gezi Haritası, Şehir Rehberleri & Travel Map",
     template: "%s | AllTripX",
   },
   description:
-    "Build your personal world travel map, track visited countries and cities, chart journeys, and connect with fellow explorers worldwide on AllTripX.",
+    "Tatil, gezi ve rota planlama platformu: interaktif dünya seyahat haritası, şehir ve müze rehberleri, yürüyüş rotaları, canlı check-in ve gezgin ağı. Interactive world travel map, city guides, walking routes & explorer network.",
+  keywords: [
+    "tatil",
+    "gezi",
+    "gezi rehberi",
+    "rota",
+    "seyahat",
+    "seyahat haritası",
+    "gezilecek yerler",
+    "şehir rehberi",
+    "yürüyüş rotası",
+    "dünya haritası",
+    "tatil planı",
+    "müze bileti",
+    "yurtdışı eSIM",
+    "gezgin",
+    "tatil arkadaşı",
+    "AllTripX",
+    "TatildeBugün",
+    "travel",
+    "vacation",
+    "trip planner",
+    "travel map",
+    "world travel map",
+    "city guide",
+    "places to visit",
+    "walking itinerary",
+    "tourist attractions",
+    "museum tickets",
+    "travel eSIM",
+    "travel buddy",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "AllTripX | Global Travel Map & Explorer Network",
-    description: "Build your personal travel map and match journeys with travelers worldwide.",
+    title: "AllTripX | Tatil, Gezi Haritası, Şehir Rehberleri & Travel Map",
+    description:
+      "Tatil ve gezi rotanı haritala, şehir rehberlerini keşfet, canlı check-in ile puan topla ve gezginlerle eşleş. Map your travels, explore city guides & match routes worldwide.",
     url: "https://alltripx.com",
     siteName: "AllTripX",
-    locale: "en_US",
+    locale: "tr_TR",
+    alternateLocale: ["en_US"],
     type: "website",
+    images: [{ url: "/apple-icon.png", width: 180, height: 180, alt: "AllTripX" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AllTripX | Tatil, Gezi Haritası, Şehir Rehberleri & Travel Map",
+    description:
+      "Gezilecek yerler, akıllı yürüyüş rotaları, interaktif dünya haritası ve Gezgin Ligi. City guides, walking routes & interactive travel map.",
   },
   alternates: {
     canonical: "https://alltripx.com",
   },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },

@@ -14,28 +14,52 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const { citySlug } = await params;
   const guide = await getPublicCityGuide(citySlug);
   if (!guide) {
-    return { title: "Şehir Rehberi Bulunamadı | AllTripX" };
+    return { title: "Şehir Rehberi Bulunamadı" };
   }
 
   const topNames = guide.places
     .slice(0, 4)
     .map((p) => p.name)
     .join(", ");
-  const title = `${guide.cityName} Gezi Rehberi & Gezilecek ${guide.places.length} Yer | ${guide.cityName} Travel Guide — AllTripX`;
-  const description = `${guide.cityName} (${guide.countryNameTr}) gezilecek yerler: ${topNames} ve daha fazlası. Akıllı yürüyüş rotaları, hızlı geçiş biletleri ve eSIM rehberi.`;
+  const title = `${guide.cityName} Gezi Rehberi, Tatil & Gezilecek ${guide.places.length} Yer | ${guide.cityName} Travel Guide`;
+  const description = `${guide.cityName} (${guide.countryNameTr}) gezilecek yerler, tatil ve gezi rotası: ${topNames} ve daha fazlası. Akıllı yürüyüş rotaları, hızlı geçiş biletleri ve eSIM. Top ${guide.places.length} places to visit & walking itinerary in ${guide.cityName}, ${guide.countryNameEn}.`;
   const canonical = `${SITE_URL}/destinations/${guide.citySlug}`;
 
   return {
     title,
     description,
+    keywords: [
+      `${guide.cityName} gezilecek yerler`,
+      `${guide.cityName} gezi rehberi`,
+      `${guide.cityName} tatil`,
+      `${guide.cityName} rota`,
+      `${guide.cityName} yürüyüş rotası`,
+      `${guide.countryNameTr} gezi`,
+      `${guide.countryNameTr} tatil`,
+      `${guide.cityName} travel guide`,
+      `${guide.cityName} places to visit`,
+      `${guide.cityName} itinerary`,
+      `${guide.cityName} vacation`,
+      `${guide.cityName} things to do`,
+      `${guide.countryNameEn} eSIM`,
+      `${guide.cityName} tickets`,
+    ],
     alternates: { canonical },
     openGraph: {
-      title,
+      title: `${title} | AllTripX`,
       description,
       url: canonical,
       siteName: "AllTripX",
+      locale: "tr_TR",
+      alternateLocale: ["en_US"],
       type: "article",
-      ...(guide.heroImageUrl ? { images: [{ url: guide.heroImageUrl }] } : {}),
+      ...(guide.heroImageUrl ? { images: [{ url: guide.heroImageUrl, alt: guide.cityName }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | AllTripX`,
+      description,
+      ...(guide.heroImageUrl ? { images: [guide.heroImageUrl] } : {}),
     },
   };
 }

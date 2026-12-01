@@ -14,29 +14,51 @@ export async function generateMetadata({ params }: PlacePageProps): Promise<Meta
   const { citySlug, placeSlug } = await params;
   const data = await getPublicPlaceGuide(citySlug, placeSlug);
   if (!data) {
-    return { title: "Mekan Bulunamadı | AllTripX" };
+    return { title: "Mekan Bulunamadı" };
   }
 
   const summary =
     data.place.summaryTr ||
     data.place.summaryEn ||
     data.place.description ||
-    `${data.place.name} (${data.cityName}, ${data.countryNameTr}) gezi rehberi, konum, yakındaki mekanlar ve bilet seçenekleri.`;
+    `${data.place.name} (${data.cityName}, ${data.countryNameTr}) gezi rehberi, konum, yakındaki mekanlar ve bilet seçenekleri. Travel guide, map & tickets for ${data.place.name} in ${data.cityName}.`;
 
-  const title = `${data.place.name}, ${data.cityName} — Gezi Rehberi, Harita & Bilet | AllTripX`;
+  const title = `${data.place.name}, ${data.cityName} — Gezi Rehberi, Rota & Bilet`;
   const canonical = `${SITE_URL}/destinations/${data.citySlug}/${data.place.placeSlug}`;
 
   return {
     title,
     description: summary.slice(0, 160),
+    keywords: [
+      data.place.name,
+      `${data.place.name} ${data.cityName}`,
+      `${data.place.name} bilet`,
+      `${data.place.name} gezi rehberi`,
+      `${data.place.name} nerede`,
+      `${data.cityName} gezilecek yerler`,
+      `${data.cityName} tatil`,
+      `${data.cityName} rota`,
+      `${data.place.name} tickets`,
+      `${data.place.name} guide`,
+      `${data.cityName} travel guide`,
+      `${data.cityName} attractions`,
+    ],
     alternates: { canonical },
     openGraph: {
-      title,
+      title: `${title} | AllTripX`,
       description: summary.slice(0, 200),
       url: canonical,
       siteName: "AllTripX",
+      locale: "tr_TR",
+      alternateLocale: ["en_US"],
       type: "article",
-      ...(data.place.imageUrl ? { images: [{ url: data.place.imageUrl }] } : {}),
+      ...(data.place.imageUrl ? { images: [{ url: data.place.imageUrl, alt: data.place.name }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | AllTripX`,
+      description: summary.slice(0, 200),
+      ...(data.place.imageUrl ? { images: [data.place.imageUrl] } : {}),
     },
   };
 }

@@ -174,14 +174,6 @@ export function LandingView({ cities = [] }: LandingViewProps) {
                 </span>
               </div>
             </Link>
-
-            <Link
-              href="/destinations"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-cyan-300 bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 min-h-[44px] transition-colors"
-            >
-              <Compass className="w-4 h-4 text-cyan-400" />
-              <span>{isEn ? "City Guides" : "Şehir Rehberleri"}</span>
-            </Link>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">

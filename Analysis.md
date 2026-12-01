@@ -5315,8 +5315,35 @@ Kullanıcının canlı mobil ekran görüntüsü geri bildirimi ve onayıyla 2 s
    - Uygulamanın kendi `/dashboard` haritasında zaten kullanılan ücretsiz, API anahtarsız ve filigransız **Esri ArcGIS `World_Dark_Gray_Base` + `World_Dark_Gray_Reference`** (ülke/şehir etiketli koyu tema) katmanına geçildi (`HTTP 200`, CORS açık).
 2. **Mobil Tek Satır Üst Bar Hizalaması (`landing-view.tsx`, `public-header.tsx`, Kural 13):**
    - 360–430px mobil ekranlarda 3 satıra kırılan üst bar (`h-16`) tek şık satıra alındı: solda `[🌴 AllTripX]`, sağda tek dokunuşlu `[🇹🇷 TR / 🇬🇧 EN]` dil butonu + `[Giriş]` + `[Katıl →]`. Masaüstünde (`sm:`) tam `EN | TR`, `Giriş Yap` ve `Ücretsiz Katıl →` korundu.
+   - Ana sayfa üst barındaki mükerrer `Şehir Rehberleri` butonu kaldırılarak üst bar sadeleştirildi (`/destinations` sayfası `Tüm Şehir Rehberleri →`, breadcrumb ve footer üzerinden SEO için korunuyor).
    - Ana sayfa üst rozeti mobilde taşmayacak şekilde sadeleştirildi.
 3. **Kalite Kapısı & Doğrulama:**
    - `npx tsc --noEmit`: **0 hata**.
    - `scripts/test_seo_destinations.ts`: **51 / 51 PASS** (`cartocdn.com` regresyon testi dahil).
    - **Kural 2 & 3:** Otomatik GitHub push veya Cloud Run deploy yapılmadı; kullanıcı komutu beklenmektedir.
+
+---
+
+## 111. Yerel Geliştirme Ortamı NextAuth Çerez İzolasyonu (`alltripx-dev.*`, 2026-12-01)
+
+1. **Kök Neden:** Aynı `localhost` üzerinde çalışan diğer NextAuth projelerinin (ör. `DernekteBugün`, port `3000`) yazdığı `authjs.session-token` çerezi tarayıcıda port ayrımı olmadan `localhost:3006`'ya gönderildiği için `JWTSessionError: no matching decryption secret` uyarısı oluşuyordu.
+2. **Çözüm (`auth.config.ts`):** Yalnızca geliştirme ortamında (`process.env.NODE_ENV !== "production"`) `alltripx-dev.session-token`, `alltripx-dev.csrf-token` ve `alltripx-dev.callback-url` izole çerez adları tanımlandı. Canlı (`production`) ortamında varsayılan güvenli çerez adları korunarak mevcut kullanıcı oturumları hiç etkilenmedi.
+3. **Doğrulama:** `npx tsc --noEmit` (**0 hata**), `localhost:3006` yanıtında `alltripx-dev.csrf-token` çerezi doğrulandı ve `JWTSessionError` tamamen giderildi.
+
+---
+
+## 112. İki Dilli (TR & EN) Google SEO Meta Etiketleri, `Organization`/`WebSite` JSON-LD ve Arama Motoru Cilası (2026-12-01)
+
+Kullanıcının talebi ve onayıyla tüm herkese açık sayfaların Google arama motoru meta/şema etiketleri iki dilli (TR + EN) olarak güçlendirildi:
+
+1. **Ana Sayfa & Global SEO Etiketleri (`app/layout.tsx`, `app/page.tsx`, `lib/seo/slugs.ts`):**
+   - `buildWebsiteJsonLd()`: Ana sayfaya `Organization` (AllTripX / TatildeBugün, logo, iletişim) + `WebSite` (`inLanguage: ["tr", "en"]`, `SearchAction`) JSON-LD şeması eklendi.
+   - Zengin TR & EN `keywords` (`tatil`, `gezi`, `gezi rehberi`, `rota`, `seyahat haritası`, `gezilecek yerler`, `yürüyüş rotası`, `travel`, `vacation`, `trip planner`, `city guide`, `places to visit`, `walking itinerary`, `museum tickets`, `travel eSIM` vb.), `robots.googleBot` (`max-image-preview: "large"`, `max-snippet: -1`) ve `twitter` (`summary_large_image`) kartları eklendi.
+   - Google Search Console doğrulama desteği (`verification.google` ← `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`) eklendi ve `.env.example` güncellendi (Kural 9).
+2. **Şehir, Mekan ve Gezgin Haritası Meta Cilası (`app/destinations/**`, `app/u/[username]/page.tsx`):**
+   - Çift `AllTripX | AllTripX` başlık tekrarı düzeltildi.
+   - Her şehir ve mekan sayfasına dinamik iki dilli TR/EN `keywords`, `OpenGraph` (`tr_TR` + `en_US`) ve büyük görselli `twitter` kartları eklendi.
+3. **Kalite Kapısı & Doğrulama:**
+   - `npx tsc --noEmit`: **0 hata**.
+   - `scripts/test_seo_destinations.ts`: **54 / 54 PASS**.
+   - **Kural 2 & 3:** Otomatik deploy veya GitHub push yapılmadı; kullanıcı komutu beklenmektedir.

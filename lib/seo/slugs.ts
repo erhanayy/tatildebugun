@@ -332,6 +332,39 @@ export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: numb
 }
 
 /**
+ * Schema.org JSON-LD: Ana Sayfa (Organization + WebSite + SearchAction)
+ */
+export function buildWebsiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "AllTripX",
+        alternateName: ["TatildeBugün", "AllTripX Travel Network"],
+        url: SITE_URL,
+        logo: `${SITE_URL}/apple-icon.png`,
+        email: "info@alltripx.com",
+      },
+      {
+        "@type": "WebSite",
+        name: "AllTripX",
+        alternateName: "TatildeBugün",
+        url: SITE_URL,
+        inLanguage: ["tr", "en"],
+        description:
+          "Tatil, gezi ve rota planlama platformu: interaktif dünya seyahat haritası, şehir ve müze rehberleri, yürüyüş rotaları ve gezgin ağı. Interactive world travel map, city guides, walking routes and explorer network.",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_URL}/destinations?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+}
+
+/**
  * Schema.org JSON-LD: Şehir Rehberi (TouristDestination + ItemList + BreadcrumbList)
  */
 export function buildCityJsonLd(params: {

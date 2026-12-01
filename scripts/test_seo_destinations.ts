@@ -7,6 +7,7 @@ import {
   buildPlaceJsonLd,
   buildPlaceSlug,
   buildTravelerProfileJsonLd,
+  buildWebsiteJsonLd,
   classifyPoiCategory,
   haversineKm,
   isQualitySeoCity,
@@ -98,6 +99,14 @@ async function main() {
   });
   assert(profileLd["@type"] === "ProfilePage", "Gezgin haritası JSON-LD ProfilePage tipinde");
 
+  const webLd = buildWebsiteJsonLd();
+  assert(
+    webLd["@graph"].length === 2 &&
+      webLd["@graph"][0]["@type"] === "Organization" &&
+      webLd["@graph"][1]["@type"] === "WebSite",
+    "Ana sayfa JSON-LD Organization + WebSite (+ SearchAction) şemasını üretiyor"
+  );
+
   // 4. Kullanıcı Adı Normalizasyonu & Wave 1 Katalog Kontrolü
   assert(normalizePublicUsername("@Erhan") === "erhan", "@Erhan -> erhan");
   assert(normalizePublicUsername("%40erhan_tr") === "erhan_tr", "URL-encoded %40erhan_tr -> erhan_tr");
@@ -142,6 +151,22 @@ async function main() {
       demoMapSrc.includes("World_Dark_Gray_Base") &&
       pubMapSrc.includes("World_Dark_Gray_Base"),
     "Demo ve paylaşılabilir gezgin haritaları ücretsiz/API-anahtarsız Esri Dark Gray katmanını kullanıyor (Carto API KEY filigranı yok)"
+  );
+
+  const layoutSrc = fs.readFileSync(path.join(root, "app/layout.tsx"), "utf8");
+  const envEx = fs.readFileSync(path.join(root, ".env.example"), "utf8");
+  assert(
+    layoutSrc.includes('"tatil"') &&
+      layoutSrc.includes('"gezi"') &&
+      layoutSrc.includes('"rota"') &&
+      layoutSrc.includes('"travel"') &&
+      layoutSrc.includes('"vacation"') &&
+      layoutSrc.includes("max-image-preview"),
+    "app/layout.tsx iki dilli TR/EN anahtar kelimeler (tatil, gezi, rota, travel, vacation) ve Google max-image-preview etiketini içeriyor"
+  );
+  assert(
+    envEx.includes("NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION"),
+    ".env.example Google Search Console doğrulama şablon değişkenini içeriyor (Kural 9)"
   );
 
   const authCfg = fs.readFileSync(path.join(root, "auth.config.ts"), "utf8");

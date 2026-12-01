@@ -15,27 +15,43 @@ export async function generateMetadata({ params }: PublicUserPageProps): Promise
   const profile = await getPublicTravelerProfile(username);
   if (!profile) {
     return {
-      title: "Gezgin Haritası Bulunamadı | AllTripX",
+      title: "Gezgin Haritası Bulunamadı",
       robots: { index: false, follow: false },
     };
   }
 
-  const title = `${profile.displayName} (@${profile.username}) — ${profile.countriesCount} Ülke, ${profile.citiesCount} Şehir | AllTripX`;
+  const title = `${profile.displayName} (@${profile.username}) — ${profile.countriesCount} Ülke, ${profile.citiesCount} Şehir Gezi Haritası`;
   const description =
     profile.bio ||
-    `${profile.displayName}, AllTripX interaktif dünya haritasında ${profile.countriesCount} ülke ve ${profile.citiesCount} şehir keşfetti (%${profile.worldPercentage}).`;
+    `${profile.displayName}, AllTripX interaktif dünya haritasında ${profile.countriesCount} ülke ve ${profile.citiesCount} şehir keşfetti (%${profile.worldPercentage}). ${profile.countriesCount} countries & ${profile.citiesCount} cities explored on AllTripX.`;
   const canonical = `${SITE_URL}/u/${profile.username}`;
 
   return {
     title,
     description,
+    keywords: [
+      "seyahat haritası",
+      "gezi haritası",
+      "gezgin pasaportu",
+      "tatil rotası",
+      "travel map",
+      "visited countries",
+      profile.username,
+    ],
     alternates: { canonical },
     openGraph: {
-      title,
+      title: `${title} | AllTripX`,
       description,
       url: canonical,
       siteName: "AllTripX",
+      locale: "tr_TR",
+      alternateLocale: ["en_US"],
       type: "profile",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | AllTripX`,
+      description,
     },
   };
 }

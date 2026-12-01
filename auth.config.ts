@@ -1,10 +1,47 @@
 import type { NextAuthConfig } from "next-auth";
 
+const isProd = process.env.NODE_ENV === "production";
+
 export const authConfig = {
   trustHost: true,
   pages: {
     signIn: "/login",
   },
+  // Yerel geliştirmede aynı localhost üzerindeki diğer NextAuth projeleriyle (örn. DernekteBugün) çerez çakışmasını önler;
+  // canlı (production) ortamında varsayılan güvenli çerez adları korunarak mevcut kullanıcı oturumları etkilenmez.
+  ...(isProd
+    ? {}
+    : {
+        cookies: {
+          sessionToken: {
+            name: "alltripx-dev.session-token",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: false,
+            },
+          },
+          csrfToken: {
+            name: "alltripx-dev.csrf-token",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: false,
+            },
+          },
+          callbackUrl: {
+            name: "alltripx-dev.callback-url",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: false,
+            },
+          },
+        },
+      }),
   session: {
     strategy: "jwt",
     maxAge: 2 * 60 * 60, // 2 saat (7.200 saniye)
