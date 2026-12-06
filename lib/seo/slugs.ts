@@ -3,6 +3,8 @@
  * İstemci, sunucu ve birim testlerden güvenle import edilebilir (DB bağımlılığı yoktur).
  */
 
+import { ALLTRIPX_SOCIAL_SAME_AS } from "@/lib/constants/social";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://alltripx.com").replace(/\/+$/, "");
 
 const TR_CHAR_MAP: Record<string, string> = {
@@ -344,7 +346,8 @@ export function buildWebsiteJsonLd() {
         alternateName: ["TatildeBugün", "AllTripX Travel Network"],
         url: SITE_URL,
         logo: `${SITE_URL}/apple-icon.png`,
-        email: "info@alltripx.com",
+        email: "hello@alltripx.com",
+        sameAs: ALLTRIPX_SOCIAL_SAME_AS,
       },
       {
         "@type": "WebSite",

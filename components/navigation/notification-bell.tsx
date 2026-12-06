@@ -97,6 +97,8 @@ export function NotificationBell() {
     // İlgili sayfaya yönlendir
     if (item.type === "match_request" || item.type === "match_accepted") {
       router.push("/match");
+    } else if (item.type === "social_featured") {
+      router.push("/passport");
     } else {
       router.push("/feed");
     }

@@ -5513,4 +5513,87 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
 ## 121. Rakip Analizi & SWOT Dokümanı (`Swot.md`) ve Güncel Yol Haritası (`RoadMap.md`, 2026-12-06)
 
 - Kullanıcının talebiyle kök dizinde **[Swot.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/Swot.md)** oluşturuldu: **Fernia (`fernia.de`)**, **Polarsteps**, **Wanderlog**, **TripIt** ve **ShopBack/Rakuten/Hopi** ile özellik karşılaştırma matrisi, rakip bazlı SWOT ve AllTripX Master SWOT özeti işlendi.
-- **[RoadMap.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RoadMap.md)** güncellendi: Tamamlanan Faz 1–7, yaklaşan mağaza/gelir adımları (Faz 8–10) ve SWOT fırsatlarından doğan yeni fazlar (Faz 11: Yeme-İçme/Kafe + `👍/👎` Oylama + Akıllı Etiketler; Faz 12: Grup Tatili Mekan Oylaması; Faz 13: SEO 1.373 sayfa içerik zenginleştirme; Faz 14–15: Geofencing, PRO, 3D Video, Photobook, 2027 `@alltripx` lansmanı) eklendi.
+- **[RoadMap.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RoadMap.md)** iki ana başlık altında yapılandırıldı:
+  1. **Uygulama Özellikleri:** Tamamlanan Faz 1.1–1.7, yaklaşan mağaza/v2.13 lansmanları (1.8–1.9) ve SWOT ürün fırsatları (1.10–1.14).
+  2. **İş Geliştirme:** **Prontotour Stratejik İş Birliği** (2.1 — Paket Tur Affiliate, Tur Yolcularına Ücretsiz Dijital Pasaport, Yıl Sonu Lig Sponsorluğu; Google Play + `v2.13.0` canlıya alındıktan 1–2 hafta sonra), **`@alltripx` Sosyal Medya Marka Koruması & Anonim Kanallar** (2.2 — 2026-12-06 itibarıyla **Instagram `instagram.com/alltripx`**, **YouTube `youtube.com/@alltripx`**, **Facebook `facebook.com/alltripx`** ve **X `x.com/alltripx`** birebir `alltripx` adıyla kilitlendi; TikTok alternatif hatla sonraya bırakıldı), **Gelir & Partner Optimizasyonu** (2.3) ve **Mikro-Influencer / 2027 Ölçekleme** (2.4).
+
+---
+
+## 122. Resmi `@alltripx` Sosyal Medya Entegrasyonu & "Kartımı AllTripX'te Paylaş" (Sosyal Vitrin Onayı) Mimari Analizi (2026-12-06 — Tasarım / Onay Bekliyor)
+
+> **Durum:** Kural 4 uyarınca yalnızca analiz ve mimari tasarım yapılmıştır; kullanıcıdan açık geliştirme onayı alınmadan koda geçilmeyecektir.
+
+### 122.1. İş Hedefi ve Viral Etki
+1. **Resmi Kanal Trafiği & Google Entity (SEO):** `alltripx.com` üzerinden resmi `@alltripx` sosyal medya hesaplarına görünür bağlantılar vermek ve Google `Organization JSON-LD` içine `sameAs` dizisini eklemek.
+2. **Kullanıcı Onaylı UGC İçerik Motoru ("Beni `@alltripx`'te Paylaş"):** Gezginlerin kendi Puan/Harita Hikaye Kartlarının `@alltripx` resmi hesaplarında (Instagram, X, Facebook, YouTube) ve `alltripx.com` vitrininde **açık rızalarıyla ve kendi verdikleri sosyal medya kullanıcı adıyla (`@handle`) etiketlenerek** paylaşılmasını talep edebilmesi.
+3. **Çift Yönlü Viral Döngü:** Kartı `@alltripx`'te paylaşılan ve uygulama içi bildirim alan gezgin, paylaşımı kendi takipçilerine gururla repost eder → sıfır reklam bütçesiyle düzenli organik takipçi kazanımı.
+
+### 122.2. Modül A — Resmi Sosyal Kanallar & Google `sameAs`
+- **Merkezi Sabit (`lib/constants/social.ts`):** Instagram (`https://www.instagram.com/alltripx`), YouTube (`https://www.youtube.com/@alltripx`), Facebook (`https://www.facebook.com/alltripx`), X (`https://x.com/alltripx`).
+- **Arayüz Yerleşimleri (Kural 13 — Mobil-First, `flex-wrap`, min 44px):**
+  - Ana sayfa footer (`components/landing/landing-view.tsx`) ve herkese açık SEO rehber/profil alt bantlarında resmi sosyal ikon barı (`target="_blank" rel="noopener noreferrer"`).
+  - Pasaport (`/passport`) ve 4 Modlu Gezgin Hikaye Kartı modalı (`components/share/traveler-share-card-modal.tsx`) içinde resmi `@alltripx` etiket ipucu.
+- **SEO (`lib/seo/slugs.ts`):** `buildOrganizationJsonLd()` içine `sameAs` dizisi eklenmesi.
+
+### 122.3. Modül B — "Kartımı `@alltripx`'te Paylaşabilirsin" Onay & Admin Vitrin Akışı
+- **Veritabanı (Kural 8 — Geri Alınabilir Migrasyon: `scripts/create_social_showcase.sql` & `scripts/rollback_social_showcase.sql`):**
+  - Yeni tablo `social_showcase_requests`:
+    - `id` (`uuid` PK), `user_id` (`uuid` FK `users.id` ON DELETE CASCADE, UNIQUE)
+    - `consent_granted` (`boolean` NOT NULL DEFAULT true), `consent_at` (`timestamp` NOT NULL DEFAULT now())
+    - `card_scope` (`varchar(20)` — `all` | `abroad` | `domestic` | `country`), `country_code` (`varchar(10)`, nullable)
+    - `display_mode` (`varchar(20)` — `username_only` | `full_name`) *(Zero-PII kontrolü)*
+    - `instagram_handle` (`varchar(60)`), `x_handle` (`varchar(60)`), `facebook_handle` (`varchar(100)`), `youtube_handle` (`varchar(60)`), `tiktok_handle` (`varchar(60)`) — tümü opsiyonel, Zod ile sıkı normalize
+    - `user_note` (`varchar(280)`, opsiyonel)
+    - `status` (`varchar(20)` — `pending` | `featured` | `withdrawn` | `archived`)
+    - `featured_at` (`timestamp`), `featured_platforms` (`text[]`), `featured_post_url` (`text`)
+    - `created_at`, `updated_at`
+- **Kullanıcı Akışı (2 Doğal Giriş Noktası):**
+  1. **Gezgin Hikaye Kartı Modalı (`traveler-share-card-modal.tsx`):** Kart önizlemesinin altında **`✨ Kartımı @alltripx'te Paylaş`** butonu → isteğe bağlı sosyal `@handle` alanları + isim görünürlük seçimi + KVKK açık rıza onayı + tek tıkla **"Onayı Geri Çek / Güncelle"**.
+  2. **Pasaport (`/passport`) & Profil (`/profile`):** Mevcut talep/onay durumunu görüntüleme, `@handle` güncelleme veya tek tıkla rızayı geri çekme.
+- **Admin Vitrin Konsolu (`/admin/social` — `/admin` Hub'ından erişim):**
+  - Bekleyen (`pending`) / Paylaşılan (`featured`) / Geri Çekilen (`withdrawn`) sekmeleri.
+  - Her satırda kullanıcının puan/ülke/81 il özeti + verdiği `@handle` etiketleri.
+  - **Tek Tık `🎨 Kartı Üret & PNG İndir`:** Mevcut istemci Canvas motorumuzla (`renderTravelerShareCard`) o gezginin `9:16` Story veya `1:1` Post kartını Zero-PII olarak doğrudan indirir.
+  - **Tek Tık `📋 Hazır Post Metnini Kopyala`:** Kullanıcının `@handle`'ı otomatik gömülü hazır TR/EN paylaşım metnini panoya kopyalar.
+  - **`✅ Paylaşıldı Olarak İşaretle`:** Paylaşım linki (opsiyonel) girilir → kullanıcıya uygulama içi **🎉 Bildirim** gider (*"Tebrikler! Gezgin Kartın `@alltripx` resmi hesabında paylaşıldı!"*).
+- **KVKK, Güvenlik & Gizlilik (Kural 10 & 11):**
+  - Zorunlu açık rıza kutusu + `consent_at` zaman damgası; kullanıcı onayını geri çektiği an admin paylaşım/indirme butonları kilitlenir.
+  - E-posta, telefon ve hassas veriler karta veya admin paylaşım şablonuna **asla** dahil edilmez.
+  - Zod ile tüm `@handle` girdileri temizlenir (URL/XSS koruması).
+- **Kural 15 (AGENTS.md):** Kullanıcının talebiyle `AGENTS.md` içerisine her buluşmada önce 1 kısa dikey video (Reels/Shorts) paylaşımını hatırlatan **Kural 15** eklendi.
+
+### 122.4. Kullanıcı Kararlarıyla Kesinleşen Kapsam Ekleri (2026-12-06)
+1. **Dal (Branch) İzolasyonu:** `main` (`v2.12.1`) ve mevcut `feature/v2.13-rewards-wallet-and-story-cards` dalı bozulmadan, `feature/v2.13` tabanlı **yeni izole dal** (`feature/v2.13-social-showcase`) üzerinde geliştirilecektir (Hikaye Kartı motorundan doğrudan yararlanır, sorun olursa tek komutla ayrıştırılabilir).
+2. **Ana Sayfa "🏆 Haftanın Öne Çıkan Gezginleri" Vitrini + Keşfet (`/feed`) Kısayolu:**
+   - `social_showcase_requests` tablosuna `allow_homepage_showcase` (`boolean`, kullanıcı tercihi) ve `show_on_homepage` (`boolean`, admin onay anahtarı) kolonları eklenecektir.
+   - Admin `/admin/social` panelinden `⭐ Ana Sayfada Göster` açılan onaylı gezginler (1–6 kişi), `alltripx.com` ana sayfasında mobil-first şık bir **"Haftanın Öne Çıkan Gezginleri"** bandında görünür (onaylı kayıt yoksa bant otomatik gizlenir, boş alan oluşmaz).
+   - Her vitrin kartında: Gezgin rozeti (Zero-PII: `display_mode` uyumlu), puan/ülke/81 il özeti, opsiyonel kısa not, sosyal medya `@handle` rozetleri ve **2 hızlı kısayol**: `🗺️ Haritasını İncele (/u/@username)` + `🧭 Keşfet Akışına Git (/feed)`.
+
+### 122.5. Gerçekleştirilen Geliştirmeler ve Kalite Kapısı (`feature/v2.13-social-showcase` — 2026-12-06)
+1. **Dal & Veritabanı (Kural 8):**
+   - Yeni izole dal `feature/v2.13-social-showcase` oluşturuldu (`main` ve `feature/v2.13-rewards-wallet-and-story-cards` hiç değiştirilmedi).
+   - [scripts/create_social_showcase.sql](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/create_social_showcase.sql) ve geri alma betiği [scripts/rollback_social_showcase.sql](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/rollback_social_showcase.sql) yazıldı; `social_showcase_requests` tablosu (tamamen eklemeli, canlı `v2.12.1` ile geriye uyumlu) Cloud SQL PostgreSQL'e uygulandı ve [lib/db/schema.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/db/schema.ts) güncellendi.
+2. **Merkezi Sabitler, Güvenli Doğrulama & SEO `sameAs` (Kural 10 & 11):**
+   - [lib/constants/social.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/constants/social.ts): Resmi `@alltripx` kanal sabitleri (`instagram`, `youtube`, `facebook`, `x`), katı beyaz listeli `normalizeSocialHandle`, `normalizeSafeFeaturedPostUrl`, zorunlu KVKK açık rıza Zod şeması (`socialShowcaseSubmitSchema`) ve tek tık admin TR/EN metin üreticisi (`buildFeaturedTravelerPostCaption`).
+   - [lib/seo/slugs.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/slugs.ts): `Organization JSON-LD` içine `sameAs: ALLTRIPX_SOCIAL_SAME_AS` ve `email: "hello@alltripx.com"` eklendi.
+3. **Sunucu Aksiyonları & Bildirim Entegrasyonu:**
+   - [lib/actions/social-showcase.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/actions/social-showcase.ts): `getMySocialShowcaseRequest`, `upsertMySocialShowcaseRequest`, `withdrawMySocialShowcaseRequest`, Zero-PII `getHomepageFeaturedTravelers`, `getAdminSocialShowcaseQueue`, `adminMarkSocialShowcaseFeatured` (kullanıcıya otomatik `🎉 Gezgin Kartın @alltripx'te Paylaşıldı!` bildirimi), `adminToggleHomepageShowcase`, `adminArchiveSocialShowcase`.
+   - [components/navigation/notification-bell.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/navigation/notification-bell.tsx): `social_featured` bildirimine tıklandığında `/passport` yönlendirmesi eklendi.
+4. **Arayüz Bileşenleri (Kural 13 — Mobil-First & Sıfır Yatay Kaydırma):**
+   - [components/social/official-social-links.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/social/official-social-links.tsx): Ana sayfa footer ([components/landing/landing-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/landing/landing-view.tsx)), şehir/mekan rehberleri ([components/public/city-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/city-guide-view.tsx), [components/public/place-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/place-guide-view.tsx)), Pasaport ve Hikaye Kartı modalına entegre edildi.
+   - [components/social/social-showcase-optin.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/social/social-showcase-optin.tsx): Hikaye Kartı modalı ([components/share/traveler-share-card-modal.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/share/traveler-share-card-modal.tsx)), Pasaport ([components/dashboard/traveler-dashboard-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/dashboard/traveler-dashboard-view.tsx)) ve Profil ([components/profile/profile-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/profile/profile-view.tsx)) içine entegre edildi.
+   - [components/landing/featured-travelers-strip.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/landing/featured-travelers-strip.tsx): Admin onaylı gezginler için Ana Sayfa *"🏆 Haftanın Öne Çıkan Gezginleri"* vitrini + `Haritasını İncele` & `Keşfet Akışı (/feed)` kısayolu ([app/page.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/page.tsx)).
+   - [app/admin/social/page.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/admin/social/page.tsx) & [components/admin/admin-social-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/admin/admin-social-view.tsx): `/admin` Hub'ına ([app/admin/page.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/admin/page.tsx)) bağlandı; 3 sekmeli kuyruk, tek tık `Story PNG (TR)` / `Kare PNG (EN)` indirme, tek tık `@handle` etiketli TR/EN metin kopyalama, `⭐ Ana Sayfada Göster` anahtarı ve `Paylaşıldı İşaretle` (bildirimli) akışı tamamlandı.
+5. **Kalite Kapısı Doğrulaması (Kural 12):**
+   - `npx tsc --noEmit`: **0 hata**
+   - [scripts/test_social_showcase.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_social_showcase.ts): **11 / 11 PASS** (canlı DB Zero-PII & rıza geri çekme dahil)
+   - [scripts/test_share_card.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_share_card.ts): **25 / 25 PASS**
+   - [scripts/test_seo_destinations.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_destinations.ts): **54 / 54 PASS**
+   - `DATABASE_URL="" npm run build`: **0 hata, 19/19 statik sayfa + `/admin/social` rotası başarıyla derlendi.**
+
+### 122.6. KVKK Gelişmiş Kişisel Veri Anahtarları: No Name (Anonim), Fotoğraf Paylaş/Paylaşma & Kullanıcı Kodu Paylaş/Paylaşma (2026-12-07)
+- Kullanıcının geri bildirimiyle paylaşım onay formuna, sunucu tarafı DTO'larına, `/admin/social` konsoluna ve Ana Sayfa vitrinine 3 bağımsız KVKK gizlilik kontrolü eklendi:
+  1. **İsim Görünümü (`display_mode`):** `🕶️ İsimsiz (Anonim / No Name)` · `🏷️ Sadece Kullanıcı Kodum (@username)` · `👤 Adım Soyadım`.
+  2. **Profil Fotoğrafı (`share_avatar`, varsayılan `FALSE`):** Paylaşma seçiliyse sunucu `avatarUrl: null` döndürür; web vitrininde anonim gezgin/dünya ikonu gösterilir.
+  3. **Kullanıcı Kodu & Harita Linki (`share_username`):** Paylaşma seçiliyse ne PNG kartta, ne QR kodda, ne admin metninde ne de web vitrininde `@username` ve `/u/@username` linki gösterilmez (genel `alltripx.com` linki kullanılır).
+- Geri alınabilir migrasyon: [scripts/add_social_showcase_privacy_columns.sql](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/add_social_showcase_privacy_columns.sql) & [scripts/rollback_social_showcase_privacy_columns.sql](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/rollback_social_showcase_privacy_columns.sql) Cloud SQL'e uygulandı.

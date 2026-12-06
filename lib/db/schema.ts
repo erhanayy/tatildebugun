@@ -775,6 +775,47 @@ export const rewardSyncLogs = pgTable(
 
 export type RewardSyncLog = typeof rewardSyncLogs.$inferSelect;
 
+// --- 29. Resmi Sosyal Medya Vitrin Talepleri ("Kartımı @alltripx'te Paylaş") ---
+export const socialShowcaseRequests = pgTable(
+  "social_showcase_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    consentGranted: boolean("consent_granted").default(true).notNull(),
+    consentAt: timestamp("consent_at").defaultNow().notNull(),
+    allowHomepageShowcase: boolean("allow_homepage_showcase").default(true).notNull(),
+    showOnHomepage: boolean("show_on_homepage").default(false).notNull(),
+    cardScope: varchar("card_scope", { length: 20 }).default("all").notNull(), // 'all' | 'international' | 'domestic' | 'country'
+    countryCode: varchar("country_code", { length: 10 }),
+    displayMode: varchar("display_mode", { length: 20 }).default("username_only").notNull(), // 'anonymous' | 'username_only' | 'full_name'
+    shareAvatar: boolean("share_avatar").default(false).notNull(),
+    shareUsername: boolean("share_username").default(true).notNull(),
+    instagramHandle: varchar("instagram_handle", { length: 60 }),
+    xHandle: varchar("x_handle", { length: 60 }),
+    facebookHandle: varchar("facebook_handle", { length: 100 }),
+    youtubeHandle: varchar("youtube_handle", { length: 60 }),
+    tiktokHandle: varchar("tiktok_handle", { length: 60 }),
+    userNote: varchar("user_note", { length: 280 }),
+    status: varchar("status", { length: 20 }).default("pending").notNull(), // 'pending' | 'featured' | 'withdrawn' | 'archived'
+    featuredAt: timestamp("featured_at"),
+    featuredPlatforms: text("featured_platforms"), // virgülle ayrılmış: 'instagram,x,facebook,youtube'
+    featuredPostUrl: text("featured_post_url"),
+    adminNote: text("admin_note"),
+    featuredBy: uuid("featured_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userUniqueIdx: uniqueIndex("social_showcase_requests_user_unique_idx").on(table.userId),
+    statusIdx: index("social_showcase_requests_status_idx").on(table.status, table.updatedAt),
+  })
+);
+
+export type SocialShowcaseRequest = typeof socialShowcaseRequests.$inferSelect;
+export type NewSocialShowcaseRequest = typeof socialShowcaseRequests.$inferInsert;
+
 
 
 

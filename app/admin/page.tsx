@@ -20,6 +20,7 @@ import {
   UserCheck,
   Coins,
   Gift,
+  Share2,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -152,6 +153,19 @@ export default async function AdminHubPage() {
       badgeColor: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
       btnText: "Cüzdanı Yönet",
       btnColor: "bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white",
+    },
+    {
+      id: "social",
+      title: "Sosyal Vitrin & @alltripx Kuyruğu",
+      description:
+        "Kartının paylaşılmasına onay veren gezginlerin kartını tek tıkla PNG indir, @etiketli metni kopyala, paylaşınca bildirim gönder ve Ana Sayfa vitrinini yönet.",
+      href: "/admin/social",
+      icon: Share2,
+      active: true,
+      badge: "Yeni Modül • Sosyal",
+      badgeColor: "bg-pink-500/15 text-pink-300 border-pink-500/30",
+      btnText: "Vitrini Yönet",
+      btnColor: "bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 text-white",
     },
     {
       id: "places",

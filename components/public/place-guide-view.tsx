@@ -16,6 +16,7 @@ import { TravelDealsBar } from "@/components/partners/travel-deals-bar";
 import { buildPartnerGoPath } from "@/lib/partners/affiliate";
 import type { PublicPlaceGuideData } from "@/lib/seo/destinations";
 import { PublicHeader } from "./public-header";
+import { OfficialSocialLinks } from "@/components/social/official-social-links";
 
 interface PlaceGuideViewProps {
   data: PublicPlaceGuideData;
@@ -226,6 +227,10 @@ export function PlaceGuideView({ data }: PlaceGuideViewProps) {
             <ArrowRight className="w-4 h-4" />
           </Link>
         </section>
+
+        <div className="pt-2">
+          <OfficialSocialLinks isEn={isEn} variant="footer" />
+        </div>
       </main>
     </div>
   );

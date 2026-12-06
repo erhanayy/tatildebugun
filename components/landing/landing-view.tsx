@@ -24,7 +24,10 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/context";
 import { TravelDealsBar } from "@/components/partners/travel-deals-bar";
+import { OfficialSocialLinks } from "@/components/social/official-social-links";
+import { FeaturedTravelersStrip } from "@/components/landing/featured-travelers-strip";
 import type { PublicDestinationCard } from "@/lib/seo/destinations";
+import type { HomepageFeaturedTravelerDTO } from "@/lib/constants/social";
 
 const LandingDemoMap = dynamic(
   () => import("./landing-demo-map").then((m) => m.LandingDemoMap),
@@ -47,9 +50,10 @@ interface TryActionModalState {
 
 interface LandingViewProps {
   cities?: PublicDestinationCard[];
+  featuredTravelers?: HomepageFeaturedTravelerDTO[];
 }
 
-export function LandingView({ cities = [] }: LandingViewProps) {
+export function LandingView({ cities = [], featuredTravelers = [] }: LandingViewProps) {
   const { locale, setLanguage } = useTranslation();
   const isEn = locale === "en";
 
@@ -756,6 +760,9 @@ export function LandingView({ cities = [] }: LandingViewProps) {
         </div>
       </section>
 
+      {/* 4.5. HAFTANIN ÖNE ÇIKAN GEZGİNLERİ (Admin Onaylı + Keşfet Akışı Kısayolu) */}
+      <FeaturedTravelersStrip travelers={featuredTravelers} isEn={isEn} />
+
       {/* 5. ALT EYLEM ÇAĞRISI */}
       <section className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full text-center">
         <div className="p-7 sm:p-12 rounded-3xl bg-gradient-to-tr from-cyan-950/65 via-slate-900 to-slate-950 border border-cyan-500/30 shadow-2xl space-y-4">
@@ -790,13 +797,17 @@ export function LandingView({ cities = [] }: LandingViewProps) {
 
       {/* Footer (Apple & Google Mağaza zorunlu yasal linkleri eksiksiz korunur) */}
       <footer className="relative z-10 border-t border-white/10 bg-slate-950 py-8 px-4 sm:px-6 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-white text-sm">
-              All<span className="text-cyan-400">TripX</span>
-            </span>
-            <span className="text-slate-600">|</span>
-            <span>© 2026 AllTripX Platform. {isEn ? "All rights reserved." : "Tüm hakları saklıdır."}</span>
+        <div className="max-w-7xl mx-auto space-y-5">
+          {/* Resmi @alltripx Sosyal Medya Kanalları */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-4 border-b border-white/5">
+            <div className="flex items-center gap-2">
+              <span className="font-extrabold text-white text-sm">
+                All<span className="text-cyan-400">TripX</span>
+              </span>
+              <span className="text-slate-600">|</span>
+              <span>© 2026 AllTripX Platform. {isEn ? "All rights reserved." : "Tüm hakları saklıdır."}</span>
+            </div>
+            <OfficialSocialLinks isEn={isEn} variant="footer" />
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-400">

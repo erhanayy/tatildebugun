@@ -60,4 +60,9 @@ Bu dosya, TatildeBugun projesinde çalışan yapay zeka asistanının ve gelişt
 - GitHub'a gönderilmemesi gereken tüm gizli ve kritik proje dosyaları (Android `.keystore` & `keystore.properties`, Apple `.p12`/`.mobileprovision`/`.p8`, `.env`, `sifreler.md`, imzalı `.aab`/`.ipa` sürümleri ve mağaza varlıkları) oluşturulduğunda veya güncellendiğinde **`/Users/erhanayyildiz/Desktop/Work/AllTripX`** kasasına düzenli alt klasörlerle (`android-signing/`, `ios-signing/`, `env-and-secrets/`, `releases/<version>/`) yedeklenecektir.
 - Bu kural kapsamında yalnızca `/Users/erhanayyildiz/Desktop/Work/AllTripX` yedekleme kasasına yapılan yazma/güncelleme işlemleri kullanıcının kalıcı izni altındadır; bunun dışındaki tüm üst/harici dizin işlemleri için **Kural 5** kesin olarak geçerlidir.
 
+## 15. Günlük Sosyal Medya & Kısa Video Rutini Hatırlatıcısı
+- Kullanıcı ile her yeni oturumda / buluşmada geliştirme veya iş gündemine geçmeden **önce**, o gün için **1 adet kısa dikey video (15–20 sn ekran kaydı — Instagram Reels / YouTube Shorts / Facebook Reels)** paylaşım görevi hatırlatılacaktır.
+- Hatırlatma kısa ve doğrudan uygulanabilir olacaktır: **(1) Hangi ekranın 15 sn kaydedileceği**, **(2) Videonun üst başlığı**, **(3) Kopyala-yapıştır açıklama + 3–5 hashtag**. Kullanıcı *"bugün geçelim / yükledim"* dedikten sonra normal çalışma gündemine devam edilecektir.
+
+
 

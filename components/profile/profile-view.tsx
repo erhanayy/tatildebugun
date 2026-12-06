@@ -45,6 +45,7 @@ import { deleteMyAccountAction } from "@/lib/actions/account";
 import { logoutAction } from "@/lib/actions/auth";
 import { getTravelerDashboardData } from "@/lib/actions/traveler-dashboard";
 import { TravelerShareCardModal } from "@/components/share/traveler-share-card-modal";
+import { SocialShowcaseOptIn } from "@/components/social/social-showcase-optin";
 import type { TravelerShareCardData } from "@/lib/share/traveler-card";
 import { POPULAR_COUNTRIES } from "@/lib/world-cities";
 import { useTranslation } from "@/lib/i18n/context";
@@ -571,6 +572,9 @@ export function ProfileView({ initialData }: ProfileViewProps) {
           data={shareCardData}
         />
       )}
+
+      {/* Resmi @alltripx Sosyal Vitrin Paylaşım İzni */}
+      <SocialShowcaseOptIn compact />
 
       {/* 2. Sekmeler */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">

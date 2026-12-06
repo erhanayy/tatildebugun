@@ -34,6 +34,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { TravelerShareCardModal } from "@/components/share/traveler-share-card-modal";
+import { OfficialSocialLinks } from "@/components/social/official-social-links";
+import { SocialShowcaseOptIn } from "@/components/social/social-showcase-optin";
 
 interface TravelerDashboardViewProps {
   initialStats: TravelerStats;
@@ -902,6 +904,12 @@ export function TravelerDashboardView({
             );
           })}
         </div>
+      </div>
+
+      {/* Resmi @alltripx Sosyal Vitrin Onayı & Kanal Bağlantıları */}
+      <div className="space-y-4">
+        <SocialShowcaseOptIn />
+        <OfficialSocialLinks isEn={locale === "en"} variant="banner" />
       </div>
     </div>
   );

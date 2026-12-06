@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/i18n/context";
+import { OfficialSocialLinks } from "@/components/social/official-social-links";
+import { SocialShowcaseOptIn } from "@/components/social/social-showcase-optin";
 import {
   countryCodeToFlagEmoji,
   normalizeCountryKey,
@@ -450,24 +452,34 @@ export function TravelerShareCardModal({
             </button>
           </div>
 
-          {/* 5. Instagram Story Tıklanabilir Link İpucu */}
-          <div className="rounded-xl bg-slate-950/75 border border-slate-800 px-3.5 py-2.5 text-[11px] text-slate-400 leading-relaxed">
-            {isEn ? (
-              <>
-                <span className="text-cyan-300 font-bold">💡 Clickable Link Tip:</span> The card includes a scannable{" "}
-                <strong className="text-slate-200">QR code</strong>. On Instagram Story, paste your auto-copied link into{" "}
-                <strong className="text-slate-200">Stickers → Link</strong>; on WhatsApp / X, sharing{" "}
-                <code className="text-cyan-300">{view.shareUrl.displayUrl}</code> shows a clickable preview card!
-              </>
-            ) : (
-              <>
-                <span className="text-cyan-300 font-bold">💡 Tıklanabilir Link İpucu:</span> Kartta taranabilir{" "}
-                <strong className="text-slate-200">QR kod</strong> bulunur. Instagram Hikaye&apos;de indirdiğinde otomatik kopyalanan linki{" "}
-                <strong className="text-slate-200">Çıkartmalar → Bağlantı</strong> etiketine yapıştırabilir; WhatsApp / X&apos;te{" "}
-                <code className="text-cyan-300">{view.shareUrl.displayUrl}</code> linkini doğrudan tıklanabilir önizleme kartıyla paylaşabilirsin!
-              </>
-            )}
+          {/* 5. Instagram Story Tıklanabilir Link İpucu + @alltripx Etiket */}
+          <div className="rounded-xl bg-slate-950/75 border border-slate-800 px-3.5 py-2.5 text-[11px] text-slate-400 leading-relaxed space-y-2">
+            <div>
+              {isEn ? (
+                <>
+                  <span className="text-cyan-300 font-bold">💡 Clickable Link Tip:</span> The card includes a scannable{" "}
+                  <strong className="text-slate-200">QR code</strong>. On Instagram Story, paste your auto-copied link into{" "}
+                  <strong className="text-slate-200">Stickers → Link</strong> and tag{" "}
+                  <strong className="text-pink-300">@alltripx</strong> so we can repost you!
+                </>
+              ) : (
+                <>
+                  <span className="text-cyan-300 font-bold">💡 Tıklanabilir Link İpucu:</span> Kartta taranabilir{" "}
+                  <strong className="text-slate-200">QR kod</strong> bulunur. Instagram Hikaye&apos;de linki{" "}
+                  <strong className="text-slate-200">Çıkartmalar → Bağlantı</strong> etiketine yapıştır ve{" "}
+                  <strong className="text-pink-300">@alltripx</strong> etiketle, biz de paylaşalım!
+                </>
+              )}
+            </div>
+            <OfficialSocialLinks isEn={isEn} variant="compact" />
           </div>
+
+          {/* 6. Kartımı @alltripx Hesaplarında Paylaşabilirsin (İsteğe Bağlı Açık Rıza) */}
+          <SocialShowcaseOptIn
+            defaultScope={scope}
+            defaultCountryCode={scope === "country" ? selectedCountryCode : null}
+            compact
+          />
         </div>
       </div>
     </div>

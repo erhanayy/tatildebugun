@@ -16,6 +16,7 @@ import { useTranslation } from "@/lib/i18n/context";
 import { PlaceTicketButton, TravelDealsBar } from "@/components/partners/travel-deals-bar";
 import type { PublicCityGuideData } from "@/lib/seo/destinations";
 import { PublicHeader } from "./public-header";
+import { OfficialSocialLinks } from "@/components/social/official-social-links";
 
 interface CityGuideViewProps {
   guide: PublicCityGuideData;
@@ -354,6 +355,10 @@ export function CityGuideView({ guide }: CityGuideViewProps) {
             </Link>
           </div>
         </section>
+
+        <div className="pt-2">
+          <OfficialSocialLinks isEn={isEn} variant="footer" />
+        </div>
       </main>
     </div>
   );
