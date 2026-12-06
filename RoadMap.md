@@ -119,6 +119,11 @@ Bu bölüm; ortaklıklar, tur operatörü anlaşmaları, sosyal medya marka varl
 - [ ] **Mikro-Influencer Programı:** 3K–25K takipçili seyahat içerik üreticilerine ücretsiz PRO + biyografilerine koyabilecekleri canlı `/u/@isim` interaktif dünya haritası aracı.
 - [ ] **Kurumsal / Turizm Sponsorlukları:** Havayolu, eSIM, seyahat sigortası ve tur operatörü markalarıyla sezonluk Gezgin Ligi ödül sponsorlukları.
 
+### 2.5. Ekip Genişletme, Güvenli Yetkilendirme & Ortak Takip Panosu ([NewEmployee.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/NewEmployee.md)) — 🔥 Aktif
+- [x] **Onboarding & Yetki Matrisi (`NewEmployee.md`):** GitHub, GCP, Google Search Console, Looker Studio, Google Play, App Store Connect, GoDaddy (Delegate Access), ImprovMX, Resend, Travelpayouts, GetYourGuide, AllTripX `/admin` ve tüm `@alltripx` sosyal kanalları için şifre sızdırmadan yetkilendirme rehberi hazırlandı.
+- [ ] **Ekip Üyesi Yetkilendirme (Aile / Ortak):** GitHub Collaborator, Search Console, GCP (`Viewer`), YouTube Studio, Facebook Sayfa ve AllTripX `admin` yetkilerinin tanımlanması + paylaşımlı parola kasası (Apple Parolalar / Bitwarden) kurulumu.
+- [ ] **Looker Studio (Google Data Studio) Canlı Pano:** Search Console + trafik + büyüme metriklerini tek ekranda izleyen paylaşılabilir canlı yönetim raporunun kurulması.
+
 ---
 
 ## 📊 Master Özet Tablosu
@@ -133,3 +138,4 @@ Bu bölüm; ortaklıklar, tur operatörü anlaşmaları, sosyal medya marka varl
 | **2. İş Geliştirme** | Faz 2.2: `@alltripx` Sosyal Medya Marka Koruması (IG, YT, FB, X ✅ · TikTok ⏳) | ✅ **4/5 Kilitlendi** |
 | **2. İş Geliştirme** | Faz 2.1: **Prontotour Stratejik İş Birliği** (Affiliate + Tur Yolcusu + Lig Sponsorluğu) | 🎯 **Play + `v2.13` Sonrası** |
 | **2. İş Geliştirme** | Faz 2.3–2.4: AdSense · Yeni Partnerler · Hediye Çeki API · Mikro-Influencer Elçiler | 📝 **Planlandı** |
+| **2. İş Geliştirme** | Faz 2.5: Ekip Yetkilendirme (`NewEmployee.md`) & Looker Studio Canlı Pano | 🔥 **Aktif** |

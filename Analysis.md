@@ -5597,3 +5597,10 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   2. **Profil Fotoğrafı (`share_avatar`, varsayılan `FALSE`):** Paylaşma seçiliyse sunucu `avatarUrl: null` döndürür; web vitrininde anonim gezgin/dünya ikonu gösterilir.
   3. **Kullanıcı Kodu & Harita Linki (`share_username`):** Paylaşma seçiliyse ne PNG kartta, ne QR kodda, ne admin metninde ne de web vitrininde `@username` ve `/u/@username` linki gösterilmez (genel `alltripx.com` linki kullanılır).
 - Geri alınabilir migrasyon: [scripts/add_social_showcase_privacy_columns.sql](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/add_social_showcase_privacy_columns.sql) & [scripts/rollback_social_showcase_privacy_columns.sql](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/rollback_social_showcase_privacy_columns.sql) Cloud SQL'e uygulandı.
+
+---
+
+## 123. Ekip Genişletme & Yeni Ekip Üyesi Yetkilendirme Rehberi (`NewEmployee.md`, 2026-12-07)
+
+- Kullanıcının talebiyle kök dizinde **[NewEmployee.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/NewEmployee.md)** oluşturuldu: GitHub, GCP (Cloud Run/SQL/Logging/Scheduler), Google Search Console, Looker Studio (Google Data Studio), GA4/AdSense, Google Play Console, Apple App Store Connect, GoDaddy (Delegate Access), ImprovMX, Resend, Travelpayouts, GetYourGuide, AllTripX `/admin` ve tüm `@alltripx` sosyal kanalları için en az yetki prensipli güvenli paylaşım + onboarding & offboarding kontrol listeleri işlendi (Kural 7 gereği sıfır plaintext şifre).
+- **[RoadMap.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RoadMap.md)** `2. İş Geliştirme` altına **Faz 2.5 (Ekip Genişletme, Güvenli Yetkilendirme & Looker Studio Canlı Pano)** eklendi.
