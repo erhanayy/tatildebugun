@@ -5507,3 +5507,10 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   - **Tek Tık Paylaşım, Taranabilir QR Kod & Tıklanabilir OpenGraph Kartları:** Kart alt bandına `qrcode` ile harici API'siz taranabilir QR kod (`https://alltripx.com/u/@username` veya `https://alltripx.com`) eklendi; `app/opengraph-image.tsx` ve `app/u/[username]/opengraph-image.tsx` ile WhatsApp/X/LinkedIn'de paylaşılan linkler doğrudan tıklanabilir zengin Gezgin Kartı önizlemesi gösterir; `PNG İndir` anında linki panoya kopyalayıp Instagram Story Bağlantı etiketi ipucunu sunar.
 - **Entegrasyon Noktaları:** `/passport` ([traveler-dashboard-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/dashboard/traveler-dashboard-view.tsx)) ve `/profile` ([profile-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/profile/profile-view.tsx)).
 - **Doğrulama:** `npx tsc --noEmit` (**0 hata**) · `scripts/test_share_card.ts` (**25 / 25 PASS**) · `DATABASE_URL="" npm run build` (**OK**). Kural 2 & 3 gereği henüz deploy veya GitHub push yapılmadı.
+
+---
+
+## 121. Rakip Analizi & SWOT Dokümanı (`Swot.md`) ve Güncel Yol Haritası (`RoadMap.md`, 2026-12-06)
+
+- Kullanıcının talebiyle kök dizinde **[Swot.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/Swot.md)** oluşturuldu: **Fernia (`fernia.de`)**, **Polarsteps**, **Wanderlog**, **TripIt** ve **ShopBack/Rakuten/Hopi** ile özellik karşılaştırma matrisi, rakip bazlı SWOT ve AllTripX Master SWOT özeti işlendi.
+- **[RoadMap.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RoadMap.md)** güncellendi: Tamamlanan Faz 1–7, yaklaşan mağaza/gelir adımları (Faz 8–10) ve SWOT fırsatlarından doğan yeni fazlar (Faz 11: Yeme-İçme/Kafe + `👍/👎` Oylama + Akıllı Etiketler; Faz 12: Grup Tatili Mekan Oylaması; Faz 13: SEO 1.373 sayfa içerik zenginleştirme; Faz 14–15: Geofencing, PRO, 3D Video, Photobook, 2027 `@alltripx` lansmanı) eklendi.
