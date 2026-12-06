@@ -623,7 +623,7 @@ export const contentReports = pgTable(
 export type ContentReport = typeof contentReports.$inferSelect;
 export type NewContentReport = typeof contentReports.$inferInsert;
 
-// --- 23. Seyahat Satış Ortaklığı Ayarları (Partner Settings - Faz 1 Monetization) ---
+// --- 23. Seyahat Satış Ortaklığı Ayarları (Partner Settings - Faz 1 + Ödül Cüzdanı) ---
 export const partnerSettings = pgTable("partner_settings", {
   partnerKey: varchar("partner_key", { length: 40 }).primaryKey(), // 'yesim' | 'airalo' | 'getyourguide' | 'flights' | 'car_rental' | 'transfer' | 'luggage' | 'flight_claim' | 'booking' | 'insurance'
   displayName: varchar("display_name", { length: 80 }).notNull(),
@@ -631,6 +631,11 @@ export const partnerSettings = pgTable("partner_settings", {
   isEnabled: boolean("is_enabled").default(true).notNull(),
   affiliateId: varchar("affiliate_id", { length: 160 }).default("").notNull(),
   customBaseUrl: text("custom_base_url").default("").notNull(),
+  cashbackEnabled: boolean("cashback_enabled").default(false).notNull(),
+  userSharePct: doublePrecision("user_share_pct").default(25.0).notNull(),
+  confirmDays: integer("confirm_days").default(45).notNull(),
+  cashbackBadgeTr: varchar("cashback_badge_tr", { length: 60 }).default("").notNull(),
+  cashbackBadgeEn: varchar("cashback_badge_en", { length: 60 }).default("").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -644,11 +649,12 @@ export const affiliateClicks = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     partnerKey: varchar("partner_key", { length: 40 }).notNull(),
-    placement: varchar("placement", { length: 60 }).notNull(), // 'tatildeyim_banner' | 'place_card' | 'route_drawer'
+    placement: varchar("placement", { length: 60 }).notNull(), // 'tatildeyim_banner' | 'place_card' | 'route_drawer' | 'home_banner' | 'home_city_card'
     countryCode: varchar("country_code", { length: 12 }),
     cityName: varchar("city_name", { length: 120 }),
     placeName: varchar("place_name", { length: 180 }),
     locale: varchar("locale", { length: 10 }).default("tr").notNull(),
+    subId: varchar("sub_id", { length: 40 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => ({
@@ -661,6 +667,113 @@ export const affiliateClicks = pgTable(
 
 export type AffiliateClick = typeof affiliateClicks.$inferSelect;
 export type NewAffiliateClick = typeof affiliateClicks.$inferInsert;
+
+// --- 25. Parametrik Ödül Cüzdanı & Hediye Çeki Konfigürasyonu (Singleton id = 1) ---
+export const rewardWalletConfig = pgTable("reward_wallet_config", {
+  id: integer("id").primaryKey(),
+  minRedemptionTry: integer("min_redemption_try").default(250).notNull(),
+  tier2RedemptionTry: integer("tier2_redemption_try").default(500).notNull(),
+  minRedemptionUsdCents: integer("min_redemption_usd_cents").default(1000).notNull(),
+  tier2RedemptionUsdCents: integer("tier2_redemption_usd_cents").default(2500).notNull(),
+  usdToTryRate: doublePrecision("usd_to_try_rate").default(35.0).notNull(),
+  enabledBrands: jsonb("enabled_brands")
+    .$type<string[]>()
+    .default(["migros_tr", "trendyol_tr", "amazon_tr", "amazon_global"])
+    .notNull(),
+  lastSyncAt: timestamp("last_sync_at"),
+  lastSyncSummary: text("last_sync_summary").default("").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type RewardWalletConfig = typeof rewardWalletConfig.$inferSelect;
+
+// --- 26. Ödül Cüzdanı Muhasebe Defteri (🟡 pending -> 🟢 confirmed -> 🔴 cancelled) ---
+export const rewardWalletEntries = pgTable(
+  "reward_wallet_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    sourceType: varchar("source_type", { length: 30 }).notNull(), // 'affiliate_cashback' | 'season_pool_payout' | 'admin_adjustment'
+    partnerKey: varchar("partner_key", { length: 40 }),
+    externalActionId: varchar("external_action_id", { length: 120 }),
+    subId: varchar("sub_id", { length: 40 }),
+    grossCommissionCents: integer("gross_commission_cents").default(0).notNull(),
+    userSharePct: doublePrecision("user_share_pct").default(25.0).notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    currency: varchar("currency", { length: 10 }).default("USD").notNull(),
+    status: varchar("status", { length: 20 }).default("pending").notNull(), // 'pending' | 'confirmed' | 'cancelled'
+    estimatedConfirmAt: timestamp("estimated_confirm_at"),
+    confirmedAt: timestamp("confirmed_at"),
+    descriptionTr: text("description_tr").default("").notNull(),
+    descriptionEn: text("description_en").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userStatusIdx: index("reward_wallet_entries_user_status_idx").on(table.userId, table.status),
+    createdIdx: index("reward_wallet_entries_created_idx").on(table.createdAt),
+    subIdIdx: index("reward_wallet_entries_sub_id_idx").on(table.subId),
+  })
+);
+
+export type RewardWalletEntry = typeof rewardWalletEntries.$inferSelect;
+export type NewRewardWalletEntry = typeof rewardWalletEntries.$inferInsert;
+
+// --- 27. Dijital Hediye Çeki Talepleri & Teslimatları ---
+export const giftCardRedemptions = pgTable(
+  "gift_card_redemptions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    brandKey: varchar("brand_key", { length: 40 }).notNull(), // 'migros_tr' | 'trendyol_tr' | 'amazon_tr' | 'amazon_global'
+    region: varchar("region", { length: 10 }).default("TR").notNull(), // 'TR' | 'GLOBAL'
+    amountCents: integer("amount_cents").notNull(),
+    displayValue: varchar("display_value", { length: 40 }).notNull(),
+    status: varchar("status", { length: 20 }).default("requested").notNull(), // 'requested' | 'fulfilled' | 'rejected'
+    voucherCode: text("voucher_code"),
+    voucherInstructions: text("voucher_instructions"),
+    fulfillmentProvider: varchar("fulfillment_provider", { length: 30 }).default("manual_admin").notNull(),
+    adminNote: text("admin_note"),
+    fulfilledBy: uuid("fulfilled_by").references(() => users.id, { onDelete: "set null" }),
+    fulfilledAt: timestamp("fulfilled_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userStatusIdx: index("gift_card_redemptions_user_status_idx").on(table.userId, table.status),
+    statusCreatedIdx: index("gift_card_redemptions_status_created_idx").on(table.status, table.createdAt),
+  })
+);
+
+export type GiftCardRedemption = typeof giftCardRedemptions.$inferSelect;
+export type NewGiftCardRedemption = typeof giftCardRedemptions.$inferInsert;
+
+// --- 28. Travelpayouts Senkronizasyon Geçmişi Logları (Sıfır PII) ---
+export const rewardSyncLogs = pgTable(
+  "reward_sync_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    triggerSource: varchar("trigger_source", { length: 20 }).default("manual_admin").notNull(),
+    success: boolean("success").default(true).notNull(),
+    fetchedCount: integer("fetched_count").default(0).notNull(),
+    matchedCount: integer("matched_count").default(0).notNull(),
+    createdPendingCount: integer("created_pending_count").default(0).notNull(),
+    promotedToGreenCount: integer("promoted_to_green_count").default(0).notNull(),
+    cancelledCount: integer("cancelled_count").default(0).notNull(),
+    skippedNonCashbackCount: integer("skipped_non_cashback_count").default(0).notNull(),
+    message: text("message").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    createdIdx: index("reward_sync_logs_created_idx").on(table.createdAt),
+  })
+);
+
+export type RewardSyncLog = typeof rewardSyncLogs.$inferSelect;
 
 
 

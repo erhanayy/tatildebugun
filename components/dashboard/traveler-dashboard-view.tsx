@@ -30,8 +30,10 @@ import {
   ChevronRight,
   Home,
   Check,
+  Share2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { TravelerShareCardModal } from "@/components/share/traveler-share-card-modal";
 
 interface TravelerDashboardViewProps {
   initialStats: TravelerStats;
@@ -55,6 +57,7 @@ export function TravelerDashboardView({
   const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "family" | "relatives" | "global">("friends");
   const [leaderboard, setLeaderboard] = useState(initialLeaderboard);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
 
   // Ana Şehri Dahil Et / Hariç Tut Değişimi
   function handleToggleHomeCity() {
@@ -190,6 +193,19 @@ export function TravelerDashboardView({
               <p className="text-xs text-slate-400 leading-relaxed max-w-lg line-clamp-2">
                 {tierDesc}
               </p>
+
+              <div className="pt-1 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShareCardOpen(true)}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:brightness-110 text-slate-950 text-xs font-black shadow-md shadow-cyan-500/20 cursor-pointer transition-all"
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    {locale === "en" ? "Share Story Card" : "Hikaye Kartı Paylaş"}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -260,6 +276,31 @@ export function TravelerDashboardView({
           </div>
         </div>
       </div>
+
+      {/* Paylaşılabilir Gezgin Hikaye Kartı Modalı (9:16 & 1:1 PNG) */}
+      <TravelerShareCardModal
+        open={shareCardOpen}
+        onClose={() => setShareCardOpen(false)}
+        data={{
+          fullName: stats.user.fullName,
+          showFullName: stats.user.showFullName,
+          username: stats.user.username,
+          mapPrivacy: stats.user.mapPrivacy,
+          baseCountry: stats.user.baseCountry,
+          countryCount: stats.countryCount,
+          cityCount: stats.cityCount,
+          poiCount: stats.poiCount,
+          totalDays: stats.totalDays,
+          score: stats.score,
+          stars: stats.starInfo.stars,
+          tierIcon: stats.tierInfo.currentTier.icon,
+          tierTitleTr: stats.tierInfo.currentTier.titleTr,
+          tierTitleEn: stats.tierInfo.currentTier.titleEn,
+          topCountries: stats.topCountries,
+          pinCoords: stats.pinCoords,
+          visitedCountriesSummary: stats.visitedCountriesSummary,
+        }}
+      />
 
       {/* 2. Ana Lokasyon Seçeneği (Toggle Switch: Dahil Et / Hariç Tut) */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

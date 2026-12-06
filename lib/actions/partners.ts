@@ -28,6 +28,11 @@ const updatePartnerSchema = z.object({
   isEnabled: z.boolean(),
   affiliateId: z.string().trim().max(160),
   customBaseUrl: z.string().trim().max(500),
+  cashbackEnabled: z.boolean().optional(),
+  userSharePct: z.coerce.number().min(0).max(80).optional(),
+  confirmDays: z.coerce.number().int().min(1).max(180).optional(),
+  cashbackBadgeTr: z.string().trim().max(60).optional(),
+  cashbackBadgeEn: z.string().trim().max(60).optional(),
 });
 
 export interface PartnerSettingDTO {
@@ -37,6 +42,11 @@ export interface PartnerSettingDTO {
   isEnabled: boolean;
   affiliateId: string;
   customBaseUrl: string;
+  cashbackEnabled: boolean;
+  userSharePct: number;
+  confirmDays: number;
+  cashbackBadgeTr: string;
+  cashbackBadgeEn: string;
   updatedAt: string;
   totalClicks: number;
   clicks7d: number;
@@ -173,6 +183,11 @@ export async function getAdminPartnersOverviewAction(): Promise<AdminPartnersOve
       isEnabled: row ? row.isEnabled : meta.defaultEnabled,
       affiliateId: row?.affiliateId || "",
       customBaseUrl: row?.customBaseUrl || "",
+      cashbackEnabled: row ? row.cashbackEnabled : meta.defaultCashbackEnabled,
+      userSharePct: row ? row.userSharePct : meta.defaultUserSharePct,
+      confirmDays: row ? row.confirmDays : meta.defaultConfirmDays,
+      cashbackBadgeTr: row?.cashbackBadgeTr ?? meta.defaultCashbackBadgeTr,
+      cashbackBadgeEn: row?.cashbackBadgeEn ?? meta.defaultCashbackBadgeEn,
       updatedAt: (row?.updatedAt || now).toISOString(),
       totalClicks: totalMap.get(key) || 0,
       clicks7d: map7d.get(key) || 0,
@@ -212,6 +227,11 @@ export async function updatePartnerSettingAction(input: {
   isEnabled: boolean;
   affiliateId: string;
   customBaseUrl: string;
+  cashbackEnabled?: boolean;
+  userSharePct?: number;
+  confirmDays?: number;
+  cashbackBadgeTr?: string;
+  cashbackBadgeEn?: string;
 }): Promise<{ success: boolean; error?: string }> {
   try {
     await assertAdmin();
@@ -220,7 +240,17 @@ export async function updatePartnerSettingAction(input: {
       return { success: false, error: "Geçersiz partner yapılandırma verisi." };
     }
 
-    const { partnerKey, isEnabled, affiliateId, customBaseUrl } = parsed.data;
+    const {
+      partnerKey,
+      isEnabled,
+      affiliateId,
+      customBaseUrl,
+      cashbackEnabled,
+      userSharePct,
+      confirmDays,
+      cashbackBadgeTr,
+      cashbackBadgeEn,
+    } = parsed.data;
 
     if (customBaseUrl && !isAllowedPartnerUrl(customBaseUrl)) {
       return {
@@ -231,6 +261,12 @@ export async function updatePartnerSettingAction(input: {
     }
 
     const meta = PARTNER_CATALOG[partnerKey];
+    const resolvedCashbackEnabled = cashbackEnabled ?? meta.defaultCashbackEnabled;
+    const resolvedUserSharePct = userSharePct ?? meta.defaultUserSharePct;
+    const resolvedConfirmDays = confirmDays ?? meta.defaultConfirmDays;
+    const resolvedBadgeTr = cashbackBadgeTr ?? meta.defaultCashbackBadgeTr;
+    const resolvedBadgeEn = cashbackBadgeEn ?? meta.defaultCashbackBadgeEn;
+
     await db
       .insert(partnerSettings)
       .values({
@@ -240,6 +276,11 @@ export async function updatePartnerSettingAction(input: {
         isEnabled,
         affiliateId,
         customBaseUrl,
+        cashbackEnabled: resolvedCashbackEnabled,
+        userSharePct: resolvedUserSharePct,
+        confirmDays: resolvedConfirmDays,
+        cashbackBadgeTr: resolvedBadgeTr,
+        cashbackBadgeEn: resolvedBadgeEn,
         updatedAt: new Date(),
       })
       .onConflictDoUpdate({
@@ -248,11 +289,18 @@ export async function updatePartnerSettingAction(input: {
           isEnabled,
           affiliateId,
           customBaseUrl,
+          cashbackEnabled: resolvedCashbackEnabled,
+          userSharePct: resolvedUserSharePct,
+          confirmDays: resolvedConfirmDays,
+          cashbackBadgeTr: resolvedBadgeTr,
+          cashbackBadgeEn: resolvedBadgeEn,
           updatedAt: new Date(),
         },
       });
 
     revalidatePath("/admin/partners");
+    revalidatePath("/admin/rewards");
+    revalidatePath("/rewards");
     revalidatePath("/tatildeyim");
     return { success: true };
   } catch (err) {

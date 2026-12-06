@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
       .select({
         partnerKey: partnerSettings.partnerKey,
         isEnabled: partnerSettings.isEnabled,
+        cashbackEnabled: partnerSettings.cashbackEnabled,
       })
       .from(partnerSettings);
 
@@ -26,8 +27,17 @@ export async function GET(request: NextRequest) {
         .filter((r) => r.isEnabled && (PARTNER_KEYS as readonly string[]).includes(r.partnerKey))
         .map((r) => r.partnerKey as PartnerKey);
 
+      const cashbackPartners = rows
+        .filter(
+          (r) =>
+            r.isEnabled &&
+            r.cashbackEnabled &&
+            (PARTNER_KEYS as readonly string[]).includes(r.partnerKey)
+        )
+        .map((r) => r.partnerKey as PartnerKey);
+
       return NextResponse.json(
-        { enabledPartners, viewerCountry },
+        { enabledPartners, cashbackPartners, viewerCountry },
         {
           headers: {
             "Cache-Control": "private, max-age=60",
@@ -40,8 +50,11 @@ export async function GET(request: NextRequest) {
   }
 
   const defaults = PARTNER_KEYS.filter((k) => PARTNER_CATALOG[k].defaultEnabled);
+  const defaultCashback = PARTNER_KEYS.filter(
+    (k) => PARTNER_CATALOG[k].defaultEnabled && PARTNER_CATALOG[k].defaultCashbackEnabled
+  );
   return NextResponse.json(
-    { enabledPartners: defaults, viewerCountry },
+    { enabledPartners: defaults, cashbackPartners: defaultCashback, viewerCountry },
     {
       headers: {
         "Cache-Control": "private, max-age=60",

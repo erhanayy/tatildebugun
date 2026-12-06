@@ -43,6 +43,9 @@ import { toast } from "sonner";
 import { getMutedTravelersAction, unmuteTravelerAction } from "@/lib/actions/social";
 import { deleteMyAccountAction } from "@/lib/actions/account";
 import { logoutAction } from "@/lib/actions/auth";
+import { getTravelerDashboardData } from "@/lib/actions/traveler-dashboard";
+import { TravelerShareCardModal } from "@/components/share/traveler-share-card-modal";
+import type { TravelerShareCardData } from "@/lib/share/traveler-card";
 import { POPULAR_COUNTRIES } from "@/lib/world-cities";
 import { useTranslation } from "@/lib/i18n/context";
 import { Locale } from "@/lib/i18n/types";
@@ -98,6 +101,42 @@ export function ProfileView({ initialData }: ProfileViewProps) {
 
   // Profil Form State
   const [fullName, setFullName] = useState(initialData.user.fullName);
+  const [shareCardData, setShareCardData] = useState<TravelerShareCardData | null>(null);
+  const [isLoadingShareCard, setIsLoadingShareCard] = useState(false);
+
+  async function handleOpenShareCard() {
+    setIsLoadingShareCard(true);
+    try {
+      const dash = await getTravelerDashboardData(false);
+      if (dash) {
+        setShareCardData({
+          fullName: dash.user.fullName,
+          showFullName: dash.user.showFullName,
+          username: dash.user.username,
+          mapPrivacy: dash.user.mapPrivacy,
+          baseCountry: dash.user.baseCountry,
+          countryCount: dash.countryCount,
+          cityCount: dash.cityCount,
+          poiCount: dash.poiCount,
+          totalDays: dash.totalDays,
+          score: dash.score,
+          stars: dash.starInfo.stars,
+          tierIcon: dash.tierInfo.currentTier.icon,
+          tierTitleTr: dash.tierInfo.currentTier.titleTr,
+          tierTitleEn: dash.tierInfo.currentTier.titleEn,
+          topCountries: dash.topCountries,
+          pinCoords: dash.pinCoords,
+          visitedCountriesSummary: dash.visitedCountriesSummary,
+        });
+      } else {
+        toast.error(
+          locale === "en" ? "Could not load traveler card." : "Gezgin kartı yüklenemedi."
+        );
+      }
+    } finally {
+      setIsLoadingShareCard(false);
+    }
+  }
   const [username, setUsername] = useState(initialData.user.username || "");
   const [initialUsername] = useState(initialData.user.username || "");
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
@@ -475,39 +514,63 @@ export function ProfileView({ initialData }: ProfileViewProps) {
           )}
         </div>
 
-        {initialUsername && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={async () => {
-                const url = `${window.location.origin}/u/@${initialUsername}`;
-                try {
-                  await navigator.clipboard.writeText(url);
-                  toast.success(
-                    locale === "en"
-                      ? "Public map link copied!"
-                      : "Gezgin harita linki kopyalandı!"
-                  );
-                } catch {
-                  toast.info(url);
-                }
-              }}
-              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-bold cursor-pointer transition-colors"
-            >
-              <Share2 className="w-4 h-4 shrink-0" />
-              <span>{locale === "en" ? "Copy Link" : "Linki Kopyala"}</span>
-            </button>
-            <Link
-              href={`/u/@${initialUsername}`}
-              target="_blank"
-              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-300 hover:brightness-110 text-slate-950 text-xs font-extrabold transition-all"
-            >
-              <span>{locale === "en" ? "Open My Public Map" : "Haritamı Önizle"}</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-            </Link>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={isLoadingShareCard}
+            onClick={handleOpenShareCard}
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60"
+          >
+            {isLoadingShareCard ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+            ) : (
+              <Camera className="w-4 h-4 shrink-0" />
+            )}
+            <span>{locale === "en" ? "Story Card" : "Hikaye Kartı"}</span>
+          </button>
+
+          {initialUsername && (
+            <>
+              <button
+                type="button"
+                onClick={async () => {
+                  const url = `${window.location.origin}/u/@${initialUsername}`;
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    toast.success(
+                      locale === "en"
+                        ? "Public map link copied!"
+                        : "Gezgin harita linki kopyalandı!"
+                    );
+                  } catch {
+                    toast.info(url);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-bold cursor-pointer transition-colors"
+              >
+                <Share2 className="w-4 h-4 shrink-0" />
+                <span>{locale === "en" ? "Copy Link" : "Linki Kopyala"}</span>
+              </button>
+              <Link
+                href={`/u/@${initialUsername}`}
+                target="_blank"
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-300 hover:brightness-110 text-slate-950 text-xs font-extrabold transition-all"
+              >
+                <span>{locale === "en" ? "Open My Public Map" : "Haritamı Önizle"}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </Link>
+            </>
+          )}
+        </div>
       </div>
+
+      {shareCardData && (
+        <TravelerShareCardModal
+          open={Boolean(shareCardData)}
+          onClose={() => setShareCardData(null)}
+          data={shareCardData}
+        />
+      )}
 
       {/* 2. Sekmeler */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">

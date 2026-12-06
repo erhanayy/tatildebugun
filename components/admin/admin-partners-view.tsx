@@ -83,6 +83,11 @@ export function AdminPartnersView({ initialData }: AdminPartnersViewProps) {
         isEnabled: partner.isEnabled,
         affiliateId: partner.affiliateId,
         customBaseUrl: partner.customBaseUrl,
+        cashbackEnabled: partner.cashbackEnabled,
+        userSharePct: partner.userSharePct,
+        confirmDays: partner.confirmDays,
+        cashbackBadgeTr: partner.cashbackBadgeTr,
+        cashbackBadgeEn: partner.cashbackBadgeEn,
       });
       setSavingKey(null);
       if (res.success) {
@@ -282,6 +287,76 @@ export function AdminPartnersView({ initialData }: AdminPartnersViewProps) {
                       }
                       className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
                     />
+                  </div>
+
+                  {/* Ödül Cüzdanı / Cashback Paylaşım Ayarları */}
+                  <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-extrabold text-emerald-300">
+                          🎁 Hediye Çeki İadesi (🟡 Sarı → 🟢 Yeşil)
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          Yalnızca Cashback izni olan ortaklarda açık tutulmalıdır.
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateLocal(partner.partnerKey, {
+                            cashbackEnabled: !partner.cashbackEnabled,
+                          })
+                        }
+                        className={`min-h-[40px] px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                          partner.cashbackEnabled
+                            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                            : "bg-slate-900 text-slate-400 border-slate-700"
+                        }`}
+                      >
+                        {partner.cashbackEnabled ? "Ödül Açık" : "Ödül Kapalı"}
+                      </button>
+                    </div>
+
+                    {partner.cashbackEnabled && (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                            Kullanıcı Payı (% Komisyon)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={80}
+                            step={1}
+                            value={partner.userSharePct}
+                            onChange={(e) =>
+                              updateLocal(partner.partnerKey, {
+                                userSharePct: Number(e.target.value) || 0,
+                              })
+                            }
+                            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                            Tahmini Onay (Gün)
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={180}
+                            step={1}
+                            value={partner.confirmDays}
+                            onChange={(e) =>
+                              updateLocal(partner.partnerKey, {
+                                confirmDays: Number(e.target.value) || 30,
+                              })
+                            }
+                            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

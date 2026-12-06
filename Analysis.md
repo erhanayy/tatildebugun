@@ -5411,3 +5411,99 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   - HTML içi içe `<a>` hatasını önlemek için şehir kartı `<article>` kabına alındı; fotoğraf + mekanlar + *"Rehberi & Rotaları Aç"* satırı `<Link>` olarak bırakıldı ve ikon şeridi onun hemen altına kardeş element olarak eklendi (`flex-wrap`, sıfır yatay kaydırma, `rel="noopener noreferrer sponsored"`).
   - **Kullanıcı Final Tercihi:** Şehir kartlarının altındaki ikon + çok dilli tooltip şeridi çok daha temiz ve hedefe yönelik bulunduğu için arama çubuğu altındaki `home_banner` şeridi ana sayfadan kaldırıldı.
 - **Doğrulama:** `npx tsc --noEmit` (**0 hata**) · `scripts/test_affiliate_partners.ts` (**58 / 58 PASS**) · `DATABASE_URL="" npm run build` (**PASS**). Kullanıcı açık komutuyla Cloud Run canlı dağıtım (`v2.12.1`) ve GitHub push başlatıldı.
+
+---
+
+## 118. [DEVAM NOKTASI / CHECKPOINT] Seyahat İade & Hediye Çeki Cüzdanı (🟡 Sarı → 🟢 Yeşil Cashback / Loyalty Analizi, 2026-12-02)
+
+### Konsept & Mimari Ön Analiz (Henüz Kodlanmadı — Kural 4)
+- **Kullanıcı Fikri:** Mevcut Yıl Sonu Puan Havuzuna ek olarak, giriş yapmış kullanıcıların AllTripX partner linklerinden yaptıkları harcamalardan kazanılan komisyonun bir kısmının (ör. net komisyonun %25'i → %4 komisyondan %1; %18 Yesim'den %4–4.5) kullanıcının hesabına:
+  1. İlk aşamada **🟡 Sarı (Beklemede)** olarak yazılması (Travelpayouts `sub_id` + Actions API üzerinden),
+  2. Partner onaylayınca (~30–60 gün) otomatik **🟢 Yeşil (Kullanılabilir)** bakiyeye dönmesi,
+  3. **Yıl sonunda Puan Havuzundan gelen payın** da aynı **🟢 Yeşil** bakiyeye eklenmesi,
+  4. Nakit/IBAN yerine (6493 sayılı e-para kanunu ve stopaj riskinden kaçınmak için) **Dijital Hediye Çeki** (Türkiye: Migros, Trendyol, Amazon.com.tr; Dünya: Amazon Gift Card / Tango Card Reward Link / Reloadly API — ilk 0–500 çekte admin onaylı sıfır sermayeli Faz A, hacim büyüyünce tam otomatik API Faz B) olarak verilmesi.
+- **Affiliate Uyumluluk Kuralı:** Satın almaya doğrudan bağlı ödül (`🟡 → 🟢`) affiliate ağlarında **Cashback / Loyalty** kapsamına girer; bu nedenle **yalnızca Cashback veya Loyalty izni açık olan partnerlerde** aktifleştirilecektir (`/admin/partners` üzerinde partner bazlı anahtar + paylaşım oranı %).
+
+### Partner Cashback / Loyalty İzin Kontrol Tablosu (8 / 8 Tamamlandı — 2026-12-06)
+
+| # | Partner | Durum | Cashback / Loyalty İzni | Komisyon | Onay Süresi | Ödüllendirilen Platformlar / Not |
+| :-: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Airalo** (eSIM - Yurtdışı) | ✅ Kontrol edildi | ✅ **Var** | %12–20 | ~30–60 gün | `✓ Desktop` · `✓ Mobile web` · `✕ App` |
+| 2 | **Yesim** (eSIM - Türkiye) | ✅ Kontrol edildi | ✅ **Var** | **%18** | **30 gün** | `✓ Desktop` · `✓ Mobile web` · `✓ App` |
+| 3 | **Aviasales** (Uçak Bileti) | ✅ Kontrol edildi | ✅ **Var** (`Any channels`) | %40 (pay) | ~30–60 gün | `Cashback service` tüm kanallarda açık |
+| 4 | **GetRentacar** (Araç Kiralama) | ✅ Kontrol edildi | ✅ **Var** (`Any channels`) | %10 | ~30–90 gün | `Cashback service` tüm kanallarda açık (90g cookie) |
+| 5 | **AirHelp** (Rötar Tazminatı) | ✅ Kontrol edildi | ✅ **Var** (`Any channels`) | %15–16.6 | ~45 gün | `Cashback service` tüm kanallarda açık |
+| 6 | **GetTransfer** (Transfer) | ✅ Kontrol edildi | ❌ **Yok** | %8–25 | — | Cashback dışı bırakılacak (normal link olarak kalır; alternatif: Kiwitaxi) |
+| 7 | **Radical Storage** (Bavul) | ✅ Kontrol edildi | ❌ **Yok** | %8 | — | Cashback dışı bırakılacak (normal link olarak kalır) |
+| 8 | **GetYourGuide** (Tur & Bilet) | ⚠️ Özel onay gerekli | ⚠️ **Doğrudan onaylı değil** | %8–12 | — | Doğrudan `partner.getyourguide.com` hesabında cashback için yazılı onay gerekir; ilk aşamada cashback dışı bırakılır |
+
+- **Sonuç:** En yüksek gelir potansiyelli **5 dev kategori (`Yesim`, `Airalo`, `Aviasales`, `GetRentacar`, `AirHelp`)** Travelpayouts üzerinde açıkça **`✓ Cashback service — Any channels`** iznine sahiptir! Tamamı Travelpayouts `sub_id` + Actions API ile tek çatı altında otomatik izlenebilir.
+
+### Bir Sonraki Adım
+1. **Google Play Closed Testing** (14 günlük test durumu kontrolü) incelenecek.
+2. Kullanıcı onayladığında **5 onaylı partner** (`Yesim`, `Airalo`, `Aviasales`, `GetRentacar`, `AirHelp`) için **🟡 Sarı → 🟢 Yeşil Ödül Cüzdanı & Dijital Hediye Çeki (Migros, Trendyol, Amazon)** tam mimarisi ve geri alınabilir veritabanı şeması Kural 4 kapsamında sunulacak.
+
+---
+
+## 119. Mimari & Arayüz Tasarımı: AllTripX Ödül Cüzdanı (🟡 Sarı → 🟢 Yeşil Seyahat İadesi + Yıl Sonu Puan Havuzu + Dijital Hediye Çeki, 2026-12-06)
+
+*(Durum: Kullanıcı onayıyla geliştirildi ve doğrulandı — local inceleme bekleniyor; Kural 2 & 3 gereği henüz deploy veya GitHub push yapılmadı.)*
+
+### 119.1. Kapsam ve Onaylı Partner Politikası
+- **Cashback / Hediye Çeki Açık 5 Partner (`cashback_enabled = TRUE`):** `yesim`, `airalo`, `aviasales`, `getrentacar`, `airhelp` (tamamı Travelpayouts `✓ Cashback service` izinli).
+- **Cashback Kapalı Partnerler (`cashback_enabled = FALSE`):** `getyourguide`, `transfer` (GetTransfer), `luggage` (Radical Storage), `booking`, `insurance`. Bu markalarda hiçbir ödül rozeti gösterilmez ve `sub_id` ödül akışına dahil edilmez.
+- **Paylaşım Kuralı:** Partner bazlı esnek oran (`user_share_pct`, varsayılan **`%25`** — örn. %4 komisyondan %1; %18 Yesim'den %4,5). `/admin/partners` üzerinden anlık ayarlanabilir.
+
+### 119.2. Sıfır-PII `sub_id` İzleme & Travelpayouts API Senkronizasyonu
+- Mevcut `*.tpo.lu` kısa linklerinin yeniden üretilmesine gerek yoktur; Travelpayouts resmi olarak `https://brand.tpo.lu/XXXXXXXX?sub_id=atx_<kod>` parametresini destekler.
+- Giriş yapmış kullanıcı cashback açık 5 partnerden birine tıkladığında `/api/partners/go`:
+  1. Sıfır-PII benzersiz `sub_id` (`atx_` + 12 karakter rastgele hex) üretir ve `affiliate_clicks.sub_id` sütununa kaydeder.
+  2. Hedef `*.tpo.lu` URL'sine `?sub_id=atx_...` ekleyerek 302 yönlendirir.
+- **Senkronizasyon Servisi (`lib/rewards/travelpayouts-sync.ts`):**
+  - `POST https://api.travelpayouts.com/statistics/v1/execute_query` (ve yedek `GET https://api.travelpayouts.com/finance/v2/get_user_actions_affecting_balance`) üzerinden `X-Access-Token: $TRAVELPAYOUTS_API_TOKEN` ile son 120 günlük `sub_id` eşleşen işlemleri çeker.
+  - Idempotent `external_action_id` anahtarıyla:
+    - `processing` → **🟡 `pending` (Sarı — Beklemede)**
+    - `paid` → **🟢 `confirmed` (Yeşil — Kullanılabilir)** + kullanıcıya bildirim
+    - `cancelled` → **🔴 `cancelled` (İptal)**
+  - Hem `/admin/rewards` üzerinden tek tık manuel senkronizasyon hem de `/api/cron/sync-rewards` (`REWARD_SYNC_CRON_SECRET` korumalı) otomatik cron desteği sağlanır.
+
+### 119.3. Geri Alınabilir Veritabanı Şeması (Kural 8)
+- Forward: `scripts/create_reward_wallet.sql` | Rollback: `scripts/rollback_reward_wallet.sql`
+1. **`partner_settings` ek kolonlar:** `cashback_enabled BOOLEAN DEFAULT FALSE`, `user_share_pct DOUBLE PRECISION DEFAULT 25.0`, `confirm_days INTEGER DEFAULT 45`, `cashback_badge_tr VARCHAR(60)`, `cashback_badge_en VARCHAR(60)`.
+2. **`affiliate_clicks` ek kolon:** `sub_id VARCHAR(40)` + unique partial index (`WHERE sub_id IS NOT NULL`).
+3. **`reward_wallet_entries` (Yeni Defter Tablosu — `amount_cents` USD cent tamsayı):**
+   - `id`, `user_id` (CASCADE), `source_type` (`'affiliate_cashback' | 'season_pool_payout' | 'admin_adjustment'`), `partner_key`, `external_action_id` (UNIQUE), `sub_id`, `gross_commission_cents`, `user_share_pct`, `amount_cents`, `currency` (`'USD'`), `status` (`'pending' | 'confirmed' | 'cancelled'`), `estimated_confirm_at`, `confirmed_at`, `description_tr`, `description_en`, `created_at`, `updated_at`.
+4. **`gift_card_redemptions` (Yeni Hediye Çeki Talep & Teslimat Tablosu):**
+   - `id`, `user_id` (CASCADE), `brand_key` (`'migros_tr' | 'trendyol_tr' | 'amazon_tr' | 'amazon_global'`), `region` (`'TR' | 'GLOBAL'`), `amount_cents`, `display_value`, `status` (`'requested' | 'fulfilled' | 'rejected'`), `voucher_code`, `voucher_instructions`, `fulfillment_provider` (`'manual_admin'` Faz A; `'reloadly'`/`'tango'` Faz B hazır), `admin_note`, `fulfilled_by`, `fulfilled_at`, `created_at`, `updated_at`.
+- **Çift Harcama Koruması:** Çek talebi oluşturulurken DB transaction + `SELECT ... FOR UPDATE` ile kullanılabilir Yeşil bakiye kilitlenerek doğrulanır.
+
+### 119.4. Çevre Değişkenleri (`.env.example` — Kural 9)
+- `TRAVELPAYOUTS_API_TOKEN=""`
+- `REWARD_SYNC_CRON_SECRET=""`
+- `USD_TO_TRY_DISPLAY_RATE="35"`
+
+### 119.5. Arayüz Planı (TR/EN, Mobil-First, Sıfır Yatay Kaydırma — Kural 13)
+1. **`/rewards` (Birleşik Ödül & Hediye Çeki Cüzdanı):**
+   - Üst özet kartları: **🟡 Sarı (Bekleyen Bakiye)** · **🟢 Yeşil (Kullanılabilir Bakiye — Seyahat İadesi + Yıl Sonu Puan Havuzu)** · **🎁 Çekilen Hediye Çekleri**.
+   - **Hediye Çeki Vitrini:** Türkiye (Migros, Trendyol, Amazon.com.tr — min. `250 TL` / `$7`) ve Global (Amazon Global — min. `$10`), ilerleme çubuğu ve tek tık talep modalı.
+   - Yeni **`💳 Cüzdan & Hediye Çeklerim`** sekmesi: Sarı/Yeşil/İptal işlem geçmişi ve teslim edilen hediye çeki kodları (`Kodu Kopyala`).
+2. **`TravelDealsBar`:** Yalnızca `cashback_enabled = TRUE` 5 partnerde (ve giriş yapmış üyelere) şık `🎁` ödül ipucu; kapalı 3 partnerde sıfır ödül ibaresi.
+3. **`/admin/partners` + Yeni 5 Sekmeli `/admin/rewards`:** Partner bazlı cashback aç/kapa & % pay ayarı; `/admin/rewards` içinde 5 ayrı sekme (`🎁 Hediye Çeki Kuyruğu` durum filtreli, `🔄 Senkronizasyon & İzleme` [`reward_sync_logs` kalıcı senkron logu + `sub_id` canlı tıklama logu + durum filtreli hareket defteri], `⚙️ Parametreler`, `🏆 Yıl Sonu Puan Havuzu` + geçmiş dağıtım logu, `🧪 Manuel İşlem (Test & Düzeltme)` + tek tık test kaydı silme).
+
+### 119.6. Doğrulama & Kalite Kapısı (Kural 10, 11, 12)
+- Yeni test paketi: `scripts/test_reward_wallet.ts` (sub_id üretimi, cashback-kapalı partner engeli, Sarı→Yeşil geçişi, iptal düşümü, idempotency, double-spend engeli, hediye çeki teslimat & iade akışı, rollback SQL doğrulaması).
+- Loglarda sıfır `voucher_code` ve sıfır `TRAVELPAYOUTS_API_TOKEN` sızıntısı (Kural 11).
+
+---
+
+## 120. Uygulama İçi Viral Büyüme: Paylaşılabilir Gezgin Hikaye Kartı (9:16 Story & 1:1 Kare PNG, 2026-12-06)
+
+- **İş Hedefi:** Kişisel sosyal medya hesaplarından reklam çıkma gereksinimi olmadan, AllTripX gezginlerinin kendi başarılarını tek tıkla Instagram Story, WhatsApp Durum veya sohbetlerde paylaşarak organik büyüme sağlaması.
+- **Sıfır Sunucu Maliyeti & Sıfır Harici Bağımlılık (`lib/share/traveler-card.ts`, `components/share/traveler-share-card-modal.tsx`, `public/data/world-countries-simple.json`):**
+  - Tamamen istemci tarafında HTML5 Canvas ile retina çözünürlükte **`1080×1920` (Dikey Hikaye 9:16)** ve **`1080×1080` (Kare Kart 1:1)** PNG üretimi.
+  - **4 Kapsam Modu:** `🌍 Tümü` (175 ülke GeoJSON Dünya haritası — gezilen tüm ülkeler zümrüt/turkuaz boyalı), `✈️ Yurtdışı` (ana ülke `baseCountry` hariç yalnızca yurtdışı sayılar & ülkeler), `🏠 Yurtiçi` (kullanıcının ana ülkesine otomatik yakınlaşan en-boy korumalı sınır haritası + Türkiye için **`X / 81 İl (%Y)`** metriği), ve **`📍 Ülke Seç`** (gezginin ziyaret ettiği herhangi bir ülkeye — ör. İtalya, Fransa, Japonya — özel sınır haritası, çakışmasız şehir etiketli parlayan pinler ve o ülkeye özel istatistikler).
+  - **Denizaşırı Toprak Filtresi:** Fransa (Fransız Guyanası) ve ABD gibi ülkelerde otomatik ana kara odaklı yakınlaştırma (`selectDisplayPolygonsForCountry`).
+  - **Sıfır PII & Gizlilik Uyumu:** `showFullName=false` ise gerçek ad-soyad asla çizilmez (`@username` veya genel gezgin etiketi); `mapPrivacy !== "public"` ise kişisel `/u/@username` linki gizlenip yalnızca `alltripx.com` yazılır.
+  - **Tek Tık Paylaşım, Taranabilir QR Kod & Tıklanabilir OpenGraph Kartları:** Kart alt bandına `qrcode` ile harici API'siz taranabilir QR kod (`https://alltripx.com/u/@username` veya `https://alltripx.com`) eklendi; `app/opengraph-image.tsx` ve `app/u/[username]/opengraph-image.tsx` ile WhatsApp/X/LinkedIn'de paylaşılan linkler doğrudan tıklanabilir zengin Gezgin Kartı önizlemesi gösterir; `PNG İndir` anında linki panoya kopyalayıp Instagram Story Bağlantı etiketi ipucunu sunar.
+- **Entegrasyon Noktaları:** `/passport` ([traveler-dashboard-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/dashboard/traveler-dashboard-view.tsx)) ve `/profile` ([profile-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/profile/profile-view.tsx)).
+- **Doğrulama:** `npx tsc --noEmit` (**0 hata**) · `scripts/test_share_card.ts` (**25 / 25 PASS**) · `DATABASE_URL="" npm run build` (**OK**). Kural 2 & 3 gereği henüz deploy veya GitHub push yapılmadı.

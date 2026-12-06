@@ -22,6 +22,8 @@ export interface TravelerStats {
     avatarUrl: string | null;
     baseCity: string | null;
     baseCountry: string | null;
+    showFullName: boolean;
+    mapPrivacy: string;
   };
   includeHomeCity: boolean;
   countryCount: number;
@@ -55,6 +57,26 @@ export interface TravelerStats {
     name: string;
     percentage: number;
     count: number;
+  }>;
+  pinCoords: Array<{
+    lat: number;
+    lng: number;
+    city: string;
+    countryCode: string;
+  }>;
+  visitedCountriesSummary: Array<{
+    countryCode: string;
+    countryName: string;
+    cityCount: number;
+    totalDays: number;
+    visitCount: number;
+    cities: string[];
+    pinCoords: Array<{
+      lat: number;
+      lng: number;
+      city: string;
+      countryCode: string;
+    }>;
   }>;
 }
 
@@ -111,6 +133,8 @@ export async function getTravelerDashboardData(includeHomeCity = false): Promise
         baseCity: users.baseCity,
         baseCountry: users.baseCountry,
         travelerScore: users.travelerScore,
+        showFullName: users.showFullName,
+        mapPrivacy: users.mapPrivacy,
       })
       .from(users)
       .where(eq(users.id, currentUserId))
@@ -235,6 +259,81 @@ export async function getTravelerDashboardData(includeHomeCity = false): Promise
       percentage: Math.round((count / totalContinents) * 100),
     }));
 
+    // Harita hikaye kartı için ülke bazlı (Yurtiçi / Yurtdışı / Özel Ülke) özet & gerçek pin koordinatları
+    const seenPinKey = new Set<string>();
+    const pinCoords: Array<{ lat: number; lng: number; city: string; countryCode: string }> = [];
+    const countrySummaryMap = new Map<
+      string,
+      {
+        countryCode: string;
+        countryName: string;
+        citiesSet: Set<string>;
+        totalDays: number;
+        visitCount: number;
+        pinSeen: Set<string>;
+        pinCoords: Array<{ lat: number; lng: number; city: string; countryCode: string }>;
+      }
+    >();
+
+    for (const v of effectiveVisits) {
+      const code = v.countryCode.toUpperCase().trim();
+      const entry = countrySummaryMap.get(code) || {
+        countryCode: code,
+        countryName: v.countryName,
+        citiesSet: new Set<string>(),
+        totalDays: 0,
+        visitCount: 0,
+        pinSeen: new Set<string>(),
+        pinCoords: [],
+      };
+      if (v.cityName?.trim()) {
+        entry.citiesSet.add(v.cityName.trim());
+      }
+      entry.totalDays += v.stayDurationDays || 1;
+      entry.visitCount += 1;
+
+      if (
+        typeof v.latitude === "number" &&
+        typeof v.longitude === "number" &&
+        Number.isFinite(v.latitude) &&
+        Number.isFinite(v.longitude)
+      ) {
+        const cityKey = `${v.cityName.toLowerCase().trim()}_${code}`;
+        if (!entry.pinSeen.has(cityKey)) {
+          entry.pinSeen.add(cityKey);
+          entry.pinCoords.push({
+            lat: v.latitude,
+            lng: v.longitude,
+            city: v.cityName.trim(),
+            countryCode: code,
+          });
+        }
+        if (!seenPinKey.has(cityKey) && pinCoords.length < 120) {
+          seenPinKey.add(cityKey);
+          pinCoords.push({
+            lat: v.latitude,
+            lng: v.longitude,
+            city: v.cityName.trim(),
+            countryCode: code,
+          });
+        }
+      }
+
+      countrySummaryMap.set(code, entry);
+    }
+
+    const visitedCountriesSummary = Array.from(countrySummaryMap.values())
+      .map((c) => ({
+        countryCode: c.countryCode,
+        countryName: c.countryName,
+        cityCount: c.citiesSet.size,
+        totalDays: c.totalDays,
+        visitCount: c.visitCount,
+        cities: Array.from(c.citiesSet),
+        pinCoords: c.pinCoords,
+      }))
+      .sort((a, b) => b.cityCount - a.cityCount || b.totalDays - a.totalDays);
+
     return {
       user: {
         id: user.id,
@@ -243,6 +342,8 @@ export async function getTravelerDashboardData(includeHomeCity = false): Promise
         avatarUrl: user.avatarUrl,
         baseCity: user.baseCity,
         baseCountry: user.baseCountry,
+        showFullName: user.showFullName,
+        mapPrivacy: user.mapPrivacy,
       },
       includeHomeCity,
       countryCount,
@@ -257,6 +358,8 @@ export async function getTravelerDashboardData(includeHomeCity = false): Promise
       badges,
       topCountries,
       continentDistribution,
+      pinCoords,
+      visitedCountriesSummary,
     };
   } catch (error) {
     console.error("Seyahat karnesi hesaplama hatası:", error);

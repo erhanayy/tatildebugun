@@ -23,11 +23,13 @@ import {
 
 interface PublicPartnerState {
   enabledPartners: PartnerKey[];
+  cashbackPartners: PartnerKey[];
   viewerCountry: string | null;
 }
 
 const DEFAULT_PUBLIC_STATE: PublicPartnerState = {
   enabledPartners: ["yesim", "airalo", "getyourguide", "booking"],
+  cashbackPartners: ["yesim", "airalo", "flights", "car_rental", "flight_claim"],
   viewerCountry: null,
 };
 
@@ -39,17 +41,29 @@ async function fetchPublicPartnerState(): Promise<PublicPartnerState> {
   if (!inflightRequest) {
     inflightRequest = fetch("/api/partners/public")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { enabledPartners?: PartnerKey[]; viewerCountry?: string | null } | null) => {
-        const nextState: PublicPartnerState = {
-          enabledPartners:
-            data && Array.isArray(data.enabledPartners)
-              ? data.enabledPartners
-              : DEFAULT_PUBLIC_STATE.enabledPartners,
-          viewerCountry: typeof data?.viewerCountry === "string" ? data.viewerCountry : null,
-        };
-        cachedPublicState = nextState;
-        return nextState;
-      })
+      .then(
+        (
+          data: {
+            enabledPartners?: PartnerKey[];
+            cashbackPartners?: PartnerKey[];
+            viewerCountry?: string | null;
+          } | null
+        ) => {
+          const nextState: PublicPartnerState = {
+            enabledPartners:
+              data && Array.isArray(data.enabledPartners)
+                ? data.enabledPartners
+                : DEFAULT_PUBLIC_STATE.enabledPartners,
+            cashbackPartners:
+              data && Array.isArray(data.cashbackPartners)
+                ? data.cashbackPartners
+                : DEFAULT_PUBLIC_STATE.cashbackPartners,
+            viewerCountry: typeof data?.viewerCountry === "string" ? data.viewerCountry : null,
+          };
+          cachedPublicState = nextState;
+          return nextState;
+        }
+      )
       .catch(() => DEFAULT_PUBLIC_STATE)
       .finally(() => {
         inflightRequest = null;
@@ -100,7 +114,9 @@ export function TravelDealsBar({
   const { locale } = useTranslation();
   const isEn = locale === "en";
   const normalizedLocale: "tr" | "en" = isEn ? "en" : "tr";
-  const { enabledPartners, viewerCountry } = usePublicPartnerState();
+  const { enabledPartners, cashbackPartners, viewerCountry } = usePublicPartnerState();
+  const isCashbackPartner = (key: PartnerKey | null) =>
+    Boolean(key && cashbackPartners.includes(key));
   const [clientTimeZone, setClientTimeZone] = useState<string | null>(null);
 
   useEffect(() => {
@@ -175,90 +191,117 @@ export function TravelDealsBar({
     }> = [];
 
     if (esimPartner) {
+      const rewardSuffix = isCashbackPartner(esimPartner) ? " 🎁" : "";
       iconItems.push({
         key: esimPartner,
         href: esimHref,
-        tooltip: isEn ? `${cityPrefix}eSIM Data` : `${cityPrefix}eSIM İnternet`,
+        tooltip: isEn
+          ? `${cityPrefix}eSIM Data${rewardSuffix}`
+          : `${cityPrefix}eSIM İnternet${rewardSuffix}`,
         icon: Smartphone,
         hoverClass:
           "text-emerald-400/85 hover:text-emerald-300 hover:bg-emerald-500/15 hover:border-emerald-500/45",
       });
     }
     if (hasFlights) {
+      const rewardSuffix = isCashbackPartner("flights") ? " 🎁" : "";
       iconItems.push({
         key: "flights",
         href: flightsHref,
-        tooltip: isEn ? `${cityPrefix}Flights` : `${cityPrefix}Uçak Bileti`,
+        tooltip: isEn
+          ? `${cityPrefix}Flights${rewardSuffix}`
+          : `${cityPrefix}Uçak Bileti${rewardSuffix}`,
         icon: Plane,
         hoverClass:
           "text-sky-400/85 hover:text-sky-300 hover:bg-sky-500/15 hover:border-sky-500/45",
       });
     }
     if (hasGyg) {
+      const rewardSuffix = isCashbackPartner("getyourguide") ? " 🎁" : "";
       iconItems.push({
         key: "getyourguide",
         href: gygHref,
-        tooltip: isEn ? `${cityPrefix}Tours & Tickets` : `${cityPrefix}Tur & Müze Bileti`,
+        tooltip: isEn
+          ? `${cityPrefix}Tours & Tickets${rewardSuffix}`
+          : `${cityPrefix}Tur & Müze Bileti${rewardSuffix}`,
         icon: Ticket,
         hoverClass:
           "text-amber-400/85 hover:text-amber-300 hover:bg-amber-500/15 hover:border-amber-500/45",
       });
     }
     if (hasBooking) {
+      const rewardSuffix = isCashbackPartner("booking") ? " 🎁" : "";
       iconItems.push({
         key: "booking",
         href: bookingHref,
-        tooltip: isEn ? `${cityPrefix}Hotels` : `${cityPrefix}Oteller`,
+        tooltip: isEn
+          ? `${cityPrefix}Hotels${rewardSuffix}`
+          : `${cityPrefix}Oteller${rewardSuffix}`,
         icon: Building2,
         hoverClass:
           "text-blue-400/85 hover:text-blue-300 hover:bg-blue-500/15 hover:border-blue-500/45",
       });
     }
     if (hasCarRental) {
+      const rewardSuffix = isCashbackPartner("car_rental") ? " 🎁" : "";
       iconItems.push({
         key: "car_rental",
         href: carRentalHref,
-        tooltip: isEn ? `${cityPrefix}Car Rental` : `${cityPrefix}Araç Kiralama`,
+        tooltip: isEn
+          ? `${cityPrefix}Car Rental${rewardSuffix}`
+          : `${cityPrefix}Araç Kiralama${rewardSuffix}`,
         icon: Car,
         hoverClass:
           "text-indigo-400/85 hover:text-indigo-300 hover:bg-indigo-500/15 hover:border-indigo-500/45",
       });
     }
     if (hasTransfer) {
+      const rewardSuffix = isCashbackPartner("transfer") ? " 🎁" : "";
       iconItems.push({
         key: "transfer",
         href: transferHref,
-        tooltip: isEn ? `${cityPrefix}Airport Transfer` : `${cityPrefix}Havalimanı Transferi`,
+        tooltip: isEn
+          ? `${cityPrefix}Airport Transfer${rewardSuffix}`
+          : `${cityPrefix}Havalimanı Transferi${rewardSuffix}`,
         icon: CarTaxiFront,
         hoverClass:
           "text-teal-400/85 hover:text-teal-300 hover:bg-teal-500/15 hover:border-teal-500/45",
       });
     }
     if (hasLuggage) {
+      const rewardSuffix = isCashbackPartner("luggage") ? " 🎁" : "";
       iconItems.push({
         key: "luggage",
         href: luggageHref,
-        tooltip: isEn ? `${cityPrefix}Luggage Storage` : `${cityPrefix}Bavul Emaneti`,
+        tooltip: isEn
+          ? `${cityPrefix}Luggage Storage${rewardSuffix}`
+          : `${cityPrefix}Bavul Emaneti${rewardSuffix}`,
         icon: Luggage,
         hoverClass:
           "text-rose-400/85 hover:text-rose-300 hover:bg-rose-500/15 hover:border-rose-500/45",
       });
     }
     if (hasFlightClaim) {
+      const rewardSuffix = isCashbackPartner("flight_claim") ? " 🎁" : "";
       iconItems.push({
         key: "flight_claim",
         href: flightClaimHref,
-        tooltip: isEn ? `${cityPrefix}Flight Delay Claim` : `${cityPrefix}Rötar Tazminatı`,
+        tooltip: isEn
+          ? `${cityPrefix}Flight Delay Claim${rewardSuffix}`
+          : `${cityPrefix}Rötar Tazminatı${rewardSuffix}`,
         icon: Scale,
         hoverClass:
           "text-orange-400/85 hover:text-orange-300 hover:bg-orange-500/15 hover:border-orange-500/45",
       });
     }
     if (hasInsurance) {
+      const rewardSuffix = isCashbackPartner("insurance") ? " 🎁" : "";
       iconItems.push({
         key: "insurance",
         href: insuranceHref,
-        tooltip: isEn ? `${cityPrefix}Travel Insurance` : `${cityPrefix}Seyahat Sigortası`,
+        tooltip: isEn
+          ? `${cityPrefix}Travel Insurance${rewardSuffix}`
+          : `${cityPrefix}Seyahat Sigortası${rewardSuffix}`,
         icon: ShieldCheck,
         hoverClass:
           "text-purple-400/85 hover:text-purple-300 hover:bg-purple-500/15 hover:border-purple-500/45",

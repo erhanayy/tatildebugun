@@ -19,6 +19,7 @@ import {
   Clock,
   UserCheck,
   Coins,
+  Gift,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -130,14 +131,27 @@ export default async function AdminHubPage() {
       id: "partners",
       title: "Gelir & Partner Merkezi (Affiliate)",
       description:
-        "Airalo eSIM, GetYourGuide, Booking.com ve Seyahat Sigortası ortaklık ID'lerini tanımlayın, anlık açıp kapatın ve şehir/mekan bazlı tıklama istatistiklerini izleyin.",
+        "Yesim/Airalo eSIM, Aviasales, GetRentacar, GetYourGuide ve diğer ortaklık linklerini, tıklama istatistiklerini ve partner bazlı ödül paylaşım oranlarını yönetin.",
       href: "/admin/partners",
       icon: Coins,
       active: true,
-      badge: "Aktif Modül • Faz 1",
+      badge: "Aktif Modül • Faz 1.5",
       badgeColor: "bg-amber-500/15 text-amber-300 border-amber-500/30",
       btnText: "Partnerleri Yönet",
       btnColor: "bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white",
+    },
+    {
+      id: "rewards",
+      title: "Ödül Cüzdanı & Hediye Çeki Merkezi",
+      description:
+        "Sarı→Yeşil Travelpayouts senkronizasyonu, parametrik Migros/Trendyol/Amazon hediye çeki eşikleri, çek kod teslim kuyruğu ve yıl sonu puan havuzu dağıtımı.",
+      href: "/admin/rewards",
+      icon: Gift,
+      active: true,
+      badge: "Yeni Modül • Cüzdan",
+      badgeColor: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+      btnText: "Cüzdanı Yönet",
+      btnColor: "bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white",
     },
     {
       id: "places",

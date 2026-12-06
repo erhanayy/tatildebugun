@@ -6,6 +6,11 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { useTranslation } from "@/lib/i18n/context";
 import { UserPointsSummary } from "@/lib/points/engine";
 import { getPaginatedPointActivitiesAction } from "@/lib/actions/points";
+import type { UserRewardWalletSummary } from "@/lib/rewards/wallet-shared";
+import {
+  RewardWalletOverviewCard,
+  RewardWalletTabPanel,
+} from "@/components/rewards/reward-wallet-section";
 import {
   Coins,
   Sparkles,
@@ -27,6 +32,7 @@ import {
   Navigation,
   UserPlus,
   CheckCircle2,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -50,6 +56,7 @@ interface RewardsViewProps {
     totalCount: number;
     totalPages: number;
   };
+  initialWallet: UserRewardWalletSummary;
   user: {
     id: string;
     fullName?: string | null;
@@ -58,9 +65,15 @@ interface RewardsViewProps {
   };
 }
 
-export function RewardsView({ initialSummary, initialLedger, user }: RewardsViewProps) {
+export function RewardsView({
+  initialSummary,
+  initialLedger,
+  initialWallet,
+  user,
+}: RewardsViewProps) {
   const { locale } = useTranslation();
-  const [activeTab, setActiveTab] = useState<"simulation" | "rules" | "ledger">("simulation");
+  const [activeTab, setActiveTab] = useState<"wallet" | "simulation" | "rules" | "ledger">("wallet");
+  const [wallet, setWallet] = useState<UserRewardWalletSummary>(initialWallet);
 
   // Simülasyon State
   const [scenarioProfit, setScenarioProfit] = useState<number>(initialSummary.estimatedNetProfit || 1000000);
@@ -241,8 +254,27 @@ export function RewardsView({ initialSummary, initialLedger, user }: RewardsView
         </div>
       </div>
 
+      {/* 1.5. Ödül & Hediye Çeki Cüzdanı Özeti (🟡 Sarı -> 🟢 Yeşil) */}
+      <RewardWalletOverviewCard
+        wallet={wallet}
+        onOpenWalletTab={() => setActiveTab("wallet")}
+      />
+
       {/* 2. Sekmeler (Tab Menü) */}
       <div className="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-hidden flex-wrap">
+        <button
+          type="button"
+          onClick={() => setActiveTab("wallet")}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer min-h-[44px] ${
+            activeTab === "wallet"
+              ? "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20 font-black"
+              : "bg-slate-900/60 hover:bg-slate-800 text-slate-300 border border-slate-800"
+          }`}
+        >
+          <Wallet className="w-4 h-4" />
+          <span>{locale === "en" ? "Reward Wallet & Gift Cards" : "Ödül Cüzdanı & Hediye Çekleri"}</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setActiveTab("simulation")}
@@ -284,6 +316,11 @@ export function RewardsView({ initialSummary, initialLedger, user }: RewardsView
       </div>
 
       {/* 3. Sekme İçerikleri */}
+      {/* SEKME 0: ÖDÜL CÜZDANI & HEDİYE ÇEKLERİ */}
+      {activeTab === "wallet" && (
+        <RewardWalletTabPanel wallet={wallet} onWalletUpdated={setWallet} />
+      )}
+
       {/* SEKME 1: KÂR PAYLAŞIM SİMÜLASYONU */}
       {activeTab === "simulation" && (
         <div className="space-y-6">

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/navigation/app-header";
 import { getUserPointsSummary } from "@/lib/points/engine";
 import { getPaginatedPointActivitiesAction } from "@/lib/actions/points";
+import { getUserRewardWalletSummary } from "@/lib/rewards/wallet";
 import { RewardsView } from "@/components/rewards/rewards-view";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +15,10 @@ export default async function RewardsPage() {
     redirect("/login");
   }
 
-  const [summary, initialLedgerRes] = await Promise.all([
+  const [summary, initialLedgerRes, initialWallet] = await Promise.all([
     getUserPointsSummary(session.user.id),
     getPaginatedPointActivitiesAction(1, 8),
+    getUserRewardWalletSummary(session.user.id),
   ]);
 
   const initialLedger =
@@ -44,6 +46,7 @@ export default async function RewardsPage() {
         <RewardsView
           initialSummary={summary}
           initialLedger={initialLedger}
+          initialWallet={initialWallet}
           user={session.user}
         />
       </main>

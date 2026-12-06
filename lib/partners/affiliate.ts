@@ -60,6 +60,11 @@ export interface PartnerMeta {
   idPlaceholder: string;
   idHelp: string;
   defaultEnabled: boolean;
+  defaultCashbackEnabled: boolean;
+  defaultUserSharePct: number;
+  defaultConfirmDays: number;
+  defaultCashbackBadgeTr: string;
+  defaultCashbackBadgeEn: string;
 }
 
 export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
@@ -73,6 +78,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Türkiye'den erişim engeli olmadan açılan eSIM partneri. Travelpayouts'tan ürettiğiniz yesim.tpo.lu/... linkini 'Özel Takip URL' kutusuna yapıştırın. Türkiye içinden gelen gezginlere otomatik Yesim sunulur.",
     defaultEnabled: true,
+    defaultCashbackEnabled: true,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 30,
+    defaultCashbackBadgeTr: "~%4,5 Hediye Çeki",
+    defaultCashbackBadgeEn: "~4.5% Gift Reward",
   },
   airalo: {
     key: "airalo",
@@ -84,6 +94,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Yurtdışından bağlanan gezginler için otomatik kullanılır (Türkiye'den bağlananlara BTK engeli nedeniyle otomatik Yesim sunulur). Travelpayouts airalo.tpo.lu/... veya Impact linkini 'Özel Takip URL' alanına yazın.",
     defaultEnabled: true,
+    defaultCashbackEnabled: true,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 45,
+    defaultCashbackBadgeTr: "~%3 Hediye Çeki",
+    defaultCashbackBadgeEn: "~3% Gift Reward",
   },
   getyourguide: {
     key: "getyourguide",
@@ -95,6 +110,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "partner.getyourguide.com hesabınızdaki Partner ID değerini girin; tüm şehir ve müze linklerine otomatik partner_id eklenir.",
     defaultEnabled: true,
+    defaultCashbackEnabled: false,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 45,
+    defaultCashbackBadgeTr: "",
+    defaultCashbackBadgeEn: "",
   },
   flights: {
     key: "flights",
@@ -107,6 +127,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Travelpayouts'tan Aviasales (veya Kiwi.com) için ürettiğiniz *.tpo.lu linkini 'Özel Takip URL' kutusuna yapıştırıp Aktif yapın.",
     defaultEnabled: false,
+    defaultCashbackEnabled: true,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 45,
+    defaultCashbackBadgeTr: "Hediye Çeki İadeli",
+    defaultCashbackBadgeEn: "Gift Card Reward",
   },
   car_rental: {
     key: "car_rental",
@@ -119,6 +144,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Travelpayouts'tan GetRentacar, Localrent veya EconomyBookings için ürettiğiniz *.tpo.lu linkini 'Özel Takip URL' kutusuna yapıştırın.",
     defaultEnabled: false,
+    defaultCashbackEnabled: true,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 60,
+    defaultCashbackBadgeTr: "~%2,5 Hediye Çeki",
+    defaultCashbackBadgeEn: "~2.5% Gift Reward",
   },
   transfer: {
     key: "transfer",
@@ -131,6 +161,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Travelpayouts'tan GetTransfer (%4-25, Web & App), Welcome Pickups veya Kiwitaxi için ürettiğiniz *.tpo.lu linkini 'Özel Takip URL' alanına yapıştırın.",
     defaultEnabled: false,
+    defaultCashbackEnabled: false,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 45,
+    defaultCashbackBadgeTr: "",
+    defaultCashbackBadgeEn: "",
   },
   luggage: {
     key: "luggage",
@@ -143,6 +178,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Otel check-out sonrası bavul bırakmak isteyen gezginler için Travelpayouts Radical Storage *.tpo.lu linkini 'Özel Takip URL' alanına yapıştırın.",
     defaultEnabled: false,
+    defaultCashbackEnabled: false,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 45,
+    defaultCashbackBadgeTr: "",
+    defaultCashbackBadgeEn: "",
   },
   flight_claim: {
     key: "flight_claim",
@@ -155,6 +195,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Geciken veya iptal edilen uçuşlarda 250-600€ tazminat başvurusu için Travelpayouts AirHelp *.tpo.lu linkini 'Özel Takip URL' alanına yapıştırın.",
     defaultEnabled: false,
+    defaultCashbackEnabled: true,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 45,
+    defaultCashbackBadgeTr: "~%4 Hediye Çeki",
+    defaultCashbackBadgeEn: "~4% Gift Reward",
   },
   booking: {
     key: "booking",
@@ -166,6 +211,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "Booking Affiliate (CJ / Awin / Travelpayouts) üzerinden aldığınız AID numarasını veya özel derin link tabanını girin.",
     defaultEnabled: true,
+    defaultCashbackEnabled: false,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 60,
+    defaultCashbackBadgeTr: "",
+    defaultCashbackBadgeEn: "",
   },
   insurance: {
     key: "insurance",
@@ -177,6 +227,11 @@ export const PARTNER_CATALOG: Record<PartnerKey, PartnerMeta> = {
     idHelp:
       "SafetyWing Ambassador panelindeki referenceID değerini girin; tüm yurtdışı rotalarda sigorta komisyonu kazanırsınız.",
     defaultEnabled: false,
+    defaultCashbackEnabled: false,
+    defaultUserSharePct: 25,
+    defaultConfirmDays: 45,
+    defaultCashbackBadgeTr: "",
+    defaultCashbackBadgeEn: "",
   },
 };
 
@@ -620,4 +675,33 @@ export function buildPartnerGoPath(params: {
   }
 
   return `/api/partners/go?${sp.toString()}`;
+}
+
+const SUB_ID_PATTERN = /^[a-zA-Z0-9_-]{4,40}$/;
+
+/**
+ * Travelpayouts kısa linkleri (*.tpo.lu, *.tp.st, *.tpx.lt, *.tp.media, *.tp.click, *.travelpayouts.com)
+ * için güvenli, sıfır-PII `sub_id` parametresi ekler. Diğer alan adlarına dokunmaz.
+ */
+export function appendSubIdToPartnerUrl(targetUrl: string, subId: string): string {
+  if (!subId || !SUB_ID_PATTERN.test(subId) || !isAllowedPartnerUrl(targetUrl)) {
+    return targetUrl;
+  }
+
+  try {
+    const parsed = new URL(targetUrl);
+    const host = parsed.hostname.toLowerCase();
+    const isTravelpayoutsHost = ALLOWED_PARTNER_DOMAIN_SUFFIXES.some(
+      (suffix) => host === suffix || host.endsWith(`.${suffix}`)
+    );
+
+    if (!isTravelpayoutsHost) {
+      return targetUrl;
+    }
+
+    parsed.searchParams.set("sub_id", subId);
+    return parsed.toString();
+  } catch {
+    return targetUrl;
+  }
 }

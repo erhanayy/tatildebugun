@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { affiliateClicks, partnerSettings } from "@/lib/db/schema";
 import {
   affiliateQuerySchema,
+  appendSubIdToPartnerUrl,
   buildPartnerTargetUrl,
   extractViewerCountryCode,
   isAllowedPartnerUrl,
@@ -13,6 +14,7 @@ import {
   resolveSmartEsimPartner,
   type PartnerKey,
 } from "@/lib/partners/affiliate";
+import { generateClickSubId } from "@/lib/rewards/wallet";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,7 @@ export async function GET(request: NextRequest) {
 
   // 1. Partner ayarını DB'den oku (eSIM için TR -> Yesim, yurtdışı -> Airalo akıllı yönlendirmesi)
   let isEnabled = PARTNER_CATALOG[effectivePartner].defaultEnabled;
+  let cashbackEnabled = PARTNER_CATALOG[effectivePartner].defaultCashbackEnabled;
   let affiliateId = "";
   let customBaseUrl = "";
 
@@ -75,10 +78,14 @@ export async function GET(request: NextRequest) {
 
       if (!resolved) {
         isEnabled = false;
+        cashbackEnabled = false;
       } else {
         effectivePartner = resolved;
         const chosen = rowMap.get(effectivePartner);
         isEnabled = chosen ? chosen.isEnabled : PARTNER_CATALOG[effectivePartner].defaultEnabled;
+        cashbackEnabled = chosen
+          ? chosen.cashbackEnabled
+          : PARTNER_CATALOG[effectivePartner].defaultCashbackEnabled;
         affiliateId = chosen?.affiliateId || "";
         customBaseUrl = chosen?.customBaseUrl || "";
       }
@@ -91,6 +98,7 @@ export async function GET(request: NextRequest) {
 
       if (row) {
         isEnabled = row.isEnabled;
+        cashbackEnabled = row.cashbackEnabled;
         affiliateId = row.affiliateId;
         customBaseUrl = row.customBaseUrl;
       }
@@ -103,7 +111,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", request.url), { status: 302 });
   }
 
-  const targetUrl = buildPartnerTargetUrl(
+  let targetUrl = buildPartnerTargetUrl(
     { ...query, partner: effectivePartner },
     { affiliateId, customBaseUrl }
   );
@@ -115,10 +123,21 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // 2. Tıklama kaydı (Sıfır PII: yalnızca opsiyonel userId + gerçek yönlendirilen partner + şehir/mekan)
+  // 2. Oturum & Sıfır-PII sub_id üretimi (yalnızca giriş yapmış kullanıcı + cashback açık 5 partner)
+  let userId: string | null = null;
+  let subId: string | null = null;
   try {
     const session = await auth();
-    const userId = session?.user?.id || null;
+    userId = session?.user?.id || null;
+
+    if (userId && cashbackEnabled && query.placement !== "admin_test") {
+      const candidateSubId = generateClickSubId();
+      const withSubId = appendSubIdToPartnerUrl(targetUrl, candidateSubId);
+      if (withSubId !== targetUrl && isAllowedPartnerUrl(withSubId)) {
+        targetUrl = withSubId;
+        subId = candidateSubId;
+      }
+    }
 
     await db.insert(affiliateClicks).values({
       userId,
@@ -128,6 +147,7 @@ export async function GET(request: NextRequest) {
       cityName: query.city || null,
       placeName: query.place || null,
       locale: query.locale,
+      subId,
     });
   } catch (err) {
     // Tıklama kaydı başarısız olsa bile kullanıcı yönlendirmesini engelleme
