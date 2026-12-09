@@ -58,7 +58,7 @@ graph TD
 ### 1.8. Mobil Mağaza Lansmanları (`v1.0.0`) — 🔥 En Yüksek Öncelik
 - [x] **Google Play Store Üretim Erişimi Onayı (2026-12-09 — ONAYLANDI! ✅):** 24 saatten kısa sürede ilk seferde Üretim Erişimi alındı!
 - [ ] **Google Play Üretim Yayını (`alltripx-v1.0.0-b4-release.aab` — 2026-12-09 20:28 İncelemeye Gönderildi ⏳):** `versionCode 4` (Samsung Galeri 3 katmanlı EXIF GPS okuyuculu) tüm ülkeler için Üretim kanalına yüklendi ve mağaza incelemesine gönderildi (`play.google.com/store/apps/details?id=com.alltripx.app`).
-- [ ] **Apple App Store `v1.0.0` Yayını (~15 Aralık 2026 sonrası):** Apple ID kurtarma **15 Aralık**'ta açıldığında hazır Xcode Cloud (Xcode 26) kitiyle (`ci_post_clone.sh`) App Store Connect derlemesi ve incelemeye gönderim.
+- [ ] **Apple App Store `v1.0.0` Yayını (2026-12-09 — Apple Developer Bireysel Üyelik Satın Alındı, Etkinleştirme Bekleniyor ⏳):** MacBook güvenilir cihaz üzerinden Apple ID şifresi yenilendi ve kendi adına Apple Developer Program (1 yıl) siparişi tamamlandı; etkinleştirme e-postası gelir gelmez hazır Xcode Cloud (Xcode 26) kitiyle (`ci_post_clone.sh`) App Store Connect derlemesi ve incelemeye gönderim yapılacak.
 
 ### 1.9. `v2.13.0` Canlıya Alım & Otomasyon *(Google Play Onayından Hemen Sonra)*
 - [ ] Local test amaçlı eklenen manuel Sarı/Yeşil ve test çek taleplerinin temizlenmesi.

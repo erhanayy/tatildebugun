@@ -5720,3 +5720,14 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   3. [components/partners/travel-deals-bar.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/partners/travel-deals-bar.tsx) (27 link) ve [components/public/place-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/place-guide-view.tsx): Tüm partner linkleri `rel="nofollow noopener noreferrer sponsored"` olarak güçlendirildi.
 - [RELEASE_v2.13_CHECKLIST.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RELEASE_v2.13_CHECKLIST.md) Faz 2'ye eski anonim bot tıklama satırlarının temizlenmesi adımı eklendi.
 - **Kalite Kapısı:** `tsc --noEmit` 0 hata, [scripts/test_affiliate_partners.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_affiliate_partners.ts) **68 / 68 PASS**.
+
+---
+
+## 133. Apple Developer Program Bireysel Üyelik Başvurusu Tamamlandı (2026-12-09 22:20)
+
+- MacBook güvenilir cihaz (Trusted Device) üzerinden Apple ID parolası anında yenilendi (15 Aralık kurtarma beklemesine gerek kalmadı).
+- App Store Connect'teki eski `Recep Duman` takımından tamamen bağımsız olarak kullanıcının kendi adına (Individual / Account Holder) **Apple Developer Program (1 yıl)** üyelik siparişi tamamlandı; etkinleştirme e-postası bekleniyor (~birkaç saat – 48 saat).
+- Etkinleştirme gelir gelmez [store/apple-app-store/LISTING_GUIDE.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/store/apple-app-store/LISTING_GUIDE.md) ve hazır **Xcode Cloud (Xcode 26)** kitiyle `com.alltripx.app` iOS `v1.0.0` incelemeye gönderilecektir.
+- **7 Dakikada Onay & Xcode Cloud 27.2 `15.0` Yaması (22:27–23:44):**
+  - Apple Developer üyeliği 7 dakikada aktif oldu (`Team ID: 2Y92U5WQ3S`, `Apple App ID: 6845211644`), EU DSA (`non-trader`) tamamlandı, `1206×2622` Dynamic Island EN/TR ekran görüntüleri üretilip App Store Connect'e yüklendi.
+  - Xcode Cloud (`Xcode 27.2`) ilk derlemesinde `ci_post_clone.sh` ve Pods kurulumu başarıyla geçti; yalnızca `IPHONEOS_DEPLOYMENT_TARGET = 14.0` nedeniyle 15 hedef uyarısı görüldü. `ios/App/Podfile` (`platform :ios, '15.0'` + `post_install` 15.0 kilidi) ve `ios/App/App.xcodeproj/project.pbxproj` (`15.0` + `DEVELOPMENT_TEAM = 2Y92U5WQ3S`) güncellenerek `main`'e (sıfır web değişikliği) ve `feature/v2.13-social-showcase` dalına pushlandı.
