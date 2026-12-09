@@ -326,7 +326,7 @@ export function TravelDealsBar({
                 key={item.key}
                 href={item.href}
                 target="_blank"
-                rel="noopener noreferrer sponsored"
+                rel="nofollow noopener noreferrer sponsored"
                 title={item.tooltip}
                 aria-label={item.tooltip}
                 className={`relative group/icon inline-flex items-center justify-center min-w-[40px] min-h-[40px] sm:min-w-[34px] sm:min-h-[34px] rounded-xl bg-slate-900/90 border border-slate-800/90 transition-all duration-150 ${item.hoverClass}`}
@@ -357,7 +357,7 @@ export function TravelDealsBar({
             <a
               href={esimHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               title={esimTitle}
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-xs font-bold transition-colors"
             >
@@ -369,7 +369,7 @@ export function TravelDealsBar({
             <a
               href={flightsHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-sky-300 text-xs font-bold transition-colors"
             >
               <Plane className="w-3.5 h-3.5 shrink-0" />
@@ -380,7 +380,7 @@ export function TravelDealsBar({
             <a
               href={gygHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-300 text-xs font-bold transition-colors"
             >
               <Ticket className="w-3.5 h-3.5 shrink-0" />
@@ -391,7 +391,7 @@ export function TravelDealsBar({
             <a
               href={bookingHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 text-blue-300 text-xs font-bold transition-colors"
             >
               <Building2 className="w-3.5 h-3.5 shrink-0" />
@@ -402,7 +402,7 @@ export function TravelDealsBar({
             <a
               href={carRentalHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 text-indigo-300 text-xs font-bold transition-colors"
             >
               <Car className="w-3.5 h-3.5 shrink-0" />
@@ -413,7 +413,7 @@ export function TravelDealsBar({
             <a
               href={transferHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/25 text-teal-300 text-xs font-bold transition-colors"
             >
               <CarTaxiFront className="w-3.5 h-3.5 shrink-0" />
@@ -424,7 +424,7 @@ export function TravelDealsBar({
             <a
               href={luggageHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-xs font-bold transition-colors"
             >
               <Luggage className="w-3.5 h-3.5 shrink-0" />
@@ -435,7 +435,7 @@ export function TravelDealsBar({
             <a
               href={flightClaimHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/25 text-orange-300 text-xs font-bold transition-colors"
             >
               <Scale className="w-3.5 h-3.5 shrink-0" />
@@ -446,7 +446,7 @@ export function TravelDealsBar({
             <a
               href={insuranceHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-purple-300 text-xs font-bold transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -471,7 +471,7 @@ export function TravelDealsBar({
             <a
               href={flightsHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-sky-600 dark:text-sky-300 text-xs font-semibold transition-colors"
             >
               <Plane className="w-3.5 h-3.5 shrink-0" />
@@ -483,7 +483,7 @@ export function TravelDealsBar({
             <a
               href={bookingHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 text-blue-600 dark:text-blue-300 text-xs font-semibold transition-colors"
             >
               <Building2 className="w-3.5 h-3.5 shrink-0" />
@@ -495,7 +495,7 @@ export function TravelDealsBar({
             <a
               href={gygHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold transition-colors"
             >
               <Ticket className="w-3.5 h-3.5 shrink-0" />
@@ -507,7 +507,7 @@ export function TravelDealsBar({
             <a
               href={esimHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               title={esimTitle}
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors"
             >
@@ -520,7 +520,7 @@ export function TravelDealsBar({
             <a
               href={transferHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/25 text-teal-700 dark:text-teal-300 text-xs font-semibold transition-colors"
             >
               <CarTaxiFront className="w-3.5 h-3.5 shrink-0" />
@@ -532,7 +532,7 @@ export function TravelDealsBar({
             <a
               href={carRentalHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition-colors"
             >
               <Car className="w-3.5 h-3.5 shrink-0" />
@@ -544,7 +544,7 @@ export function TravelDealsBar({
             <a
               href={insuranceHref}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel="nofollow noopener noreferrer sponsored"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -575,7 +575,7 @@ export function TravelDealsBar({
           <a
             href={esimHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             title={esimTitle}
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-colors"
           >
@@ -588,7 +588,7 @@ export function TravelDealsBar({
           <a
             href={flightsHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold transition-colors"
           >
             <Plane className="w-4 h-4 shrink-0" />
@@ -600,7 +600,7 @@ export function TravelDealsBar({
           <a
             href={gygHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold transition-colors"
           >
             <Ticket className="w-4 h-4 shrink-0" />
@@ -612,7 +612,7 @@ export function TravelDealsBar({
           <a
             href={bookingHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-300 text-xs font-bold transition-colors"
           >
             <Building2 className="w-4 h-4 shrink-0" />
@@ -624,7 +624,7 @@ export function TravelDealsBar({
           <a
             href={carRentalHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-bold transition-colors"
           >
             <Car className="w-4 h-4 shrink-0" />
@@ -636,7 +636,7 @@ export function TravelDealsBar({
           <a
             href={transferHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 text-teal-300 text-xs font-bold transition-colors"
           >
             <CarTaxiFront className="w-4 h-4 shrink-0" />
@@ -648,7 +648,7 @@ export function TravelDealsBar({
           <a
             href={luggageHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold transition-colors"
           >
             <Luggage className="w-4 h-4 shrink-0" />
@@ -660,7 +660,7 @@ export function TravelDealsBar({
           <a
             href={flightClaimHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-bold transition-colors"
           >
             <Scale className="w-4 h-4 shrink-0" />
@@ -672,7 +672,7 @@ export function TravelDealsBar({
           <a
             href={insuranceHref}
             target="_blank"
-            rel="noopener noreferrer sponsored"
+            rel="nofollow noopener noreferrer sponsored"
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold transition-colors"
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -717,7 +717,7 @@ export function PlaceTicketButton({
     <a
       href={href}
       target="_blank"
-      rel="noopener noreferrer sponsored"
+      rel="nofollow noopener noreferrer sponsored"
       onClick={(e) => e.stopPropagation()}
       className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[11px] font-bold transition-colors"
       title={isEn ? "Check tickets & guided tours" : "Bilet ve turları gör"}

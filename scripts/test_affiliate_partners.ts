@@ -9,6 +9,7 @@ import {
   buildPartnerTargetUrl,
   extractViewerCountryCode,
   isAllowedPartnerUrl,
+  isBotUserAgent,
   isTurkeyTimezone,
   resolveSmartEsimPartner,
 } from "../lib/partners/affiliate";
@@ -366,6 +367,38 @@ async function main() {
     ? await db.select({ id: affiliateClicks.id }).from(affiliateClicks).where(eq(affiliateClicks.id, insertedClick.id))
     : [];
   assert(afterCleanup.length === 0, "İzole test tıklama kaydı temizlendi");
+
+  // 6. Bot / Crawler Kalkanı & rel="nofollow" Doğrulaması
+  assert(isBotUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"), "Googlebot engellendi");
+  assert(isBotUserAgent("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"), "Bingbot engellendi");
+  assert(isBotUserAgent("Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 Bytespider"), "ByteSpider engellendi");
+  assert(isBotUserAgent("Mozilla/5.0 AppleWebKit/537.36 (compatible; GPTBot/1.0)"), "GPTBot engellendi");
+  assert(isBotUserAgent("curl/8.7.1"), "curl engellendi");
+  assert(isBotUserAgent(""), "Boş User-Agent engellendi");
+  assert(
+    !isBotUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"),
+    "Gerçek iPhone Safari kullanıcıya izin verildi"
+  );
+  assert(
+    !isBotUserAgent("Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"),
+    "Gerçek Android Chrome kullanıcıya izin verildi"
+  );
+
+  const goRouteSrc = fs.readFileSync(path.join(root, "app/api/partners/go/route.ts"), "utf8");
+  assert(
+    goRouteSrc.includes("isBotUserAgent") &&
+      goRouteSrc.includes("X-Robots-Tag") &&
+      goRouteSrc.includes("export async function HEAD"),
+    "/api/partners/go sunucu tarafı bot kalkanı, HEAD koruması ve X-Robots-Tag içeriyor"
+  );
+  const dealsBarSrc = fs.readFileSync(path.join(root, "components/partners/travel-deals-bar.tsx"), "utf8");
+  const placeViewSrc = fs.readFileSync(path.join(root, "components/public/place-guide-view.tsx"), "utf8");
+  assert(
+    dealsBarSrc.includes('rel="nofollow noopener noreferrer sponsored"') &&
+      !dealsBarSrc.includes('rel="noopener noreferrer sponsored"') &&
+      placeViewSrc.includes('rel="nofollow noopener noreferrer sponsored"'),
+    "Tüm partner linkleri rel=\"nofollow noopener noreferrer sponsored\" ile korunuyor"
+  );
 
   console.log(`\n========================================`);
   console.log(`TOPLAM TEST: ${total} | BAŞARILI: ${passed} | HATALI: ${total - passed}`);

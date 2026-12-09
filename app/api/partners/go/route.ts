@@ -9,6 +9,7 @@ import {
   buildPartnerTargetUrl,
   extractViewerCountryCode,
   isAllowedPartnerUrl,
+  isBotUserAgent,
   isTurkishAcceptLanguage,
   PARTNER_CATALOG,
   resolveSmartEsimPartner,
@@ -18,7 +19,38 @@ import { generateClickSubId } from "@/lib/rewards/wallet";
 
 export const dynamic = "force-dynamic";
 
+export async function HEAD() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      "X-Robots-Tag": "noindex, nofollow",
+      "Cache-Control": "no-store, max-age=0",
+    },
+  });
+}
+
 export async function GET(request: NextRequest) {
+  // 0. Bot / Crawler / Prefetch Kalkanı:
+  // Arama motoru ve scraper botlarının partner ID'lerimize sahte tıklama üretmesini kesin olarak engelle.
+  const ua = request.headers.get("user-agent");
+  const purpose = (
+    request.headers.get("sec-purpose") ||
+    request.headers.get("purpose") ||
+    ""
+  ).toLowerCase();
+  if (isBotUserAgent(ua) || purpose.includes("prefetch") || purpose.includes("prerender")) {
+    return NextResponse.json(
+      { error: "Automated crawler or prefetch requests are not redirected" },
+      {
+        status: 403,
+        headers: {
+          "X-Robots-Tag": "noindex, nofollow",
+          "Cache-Control": "no-store, max-age=0",
+        },
+      }
+    );
+  }
+
   const sp = request.nextUrl.searchParams;
   const parsed = affiliateQuerySchema.safeParse({
     partner: sp.get("partner") ?? undefined,
@@ -156,6 +188,7 @@ export async function GET(request: NextRequest) {
 
   const res = NextResponse.redirect(targetUrl, { status: 302 });
   res.headers.set("Cache-Control", "no-store, max-age=0");
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
   return res;
 }
 

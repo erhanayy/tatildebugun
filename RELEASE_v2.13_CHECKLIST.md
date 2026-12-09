@@ -31,9 +31,10 @@
 - [ ] **Tablo Varlık Teyidi (Cloud SQL `tatildebugun`):**
   - `reward_settings`, `reward_transactions`, `gift_card_requests`, `reward_sync_logs` (`scripts/create_reward_wallet.sql`)
   - `social_showcase_requests` + `display_mode`, `share_avatar`, `share_username` kolonları (`scripts/create_social_showcase.sql` & `scripts/add_social_showcase_privacy_columns.sql`)
-- [ ] **Local Test Verilerinin Temizlenmesi (ÖNEMLİ!):**
+- [ ] **Local Test & Eski Bot Kayıtlarının Temizlenmesi (ÖNEMLİ!):**
   - Local test sırasında manuel eklenen deneme `🟡 Sarı / 🟢 Yeşil` ödül satırlarını ve test hediye çeki taleplerini Cloud SQL'den temizle.
   - Deneme amaçlı oluşturulan test `social_showcase_requests` kaydı varsa kontrol et / temizle.
+  - Bot Kalkanı öncesinde crawler'ların `affiliate_clicks` tablosuna yazdığı anonim bot satırlarını (`WHERE user_id IS NULL`) temizle ki `/admin/partners` yalnızca gerçek insan tıklamalarını göstersin.
 - [ ] **Veritabanı Yedeği (Kural 8):** Deploy öncesi Cloud SQL otomatik/manuel snapshot durumunu kontrol et.
 
 ---

@@ -705,3 +705,16 @@ export function appendSubIdToPartnerUrl(targetUrl: string, subId: string): strin
     return targetUrl;
   }
 }
+
+const BOT_USER_AGENT_REGEX =
+  /(bot|crawler|spider|slurp|bingpreview|bytespider|ahrefs|semrush|mj12bot|dotbot|petalbot|gptbot|claudebot|oai-searchbot|perplexity|anthropic-ai|ccbot|facebookexternalhit|facebot|twitterbot|whatsapp|telegrambot|discordbot|linkedinbot|pinterest|applebot|yandex|baiduspider|duckduckbot|sogou|exabot|ia_archiver|headlesschrome|phantomjs|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|curl\/|wget\/|python-requests|python-urllib|aiohttp|httpx|go-http-client|java\/|okhttp|axios\/|node-fetch|undici|scrapy|libwww-perl|apache-httpclient|postmanruntime)/i;
+
+/**
+ * Arama motoru örümceklerini, SEO/AI tarayıcılarını ve otomatik HTTP istemcilerini tespit eder.
+ * Gerçek tarayıcılar (Chrome, Safari, Firefox, Edge, Samsung Internet, Capacitor WebView) false döner.
+ */
+export function isBotUserAgent(userAgent: string | null | undefined): boolean {
+  const ua = (userAgent || "").trim();
+  if (ua.length < 12) return true;
+  return BOT_USER_AGENT_REGEX.test(ua);
+}

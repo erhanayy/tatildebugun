@@ -5708,3 +5708,15 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   - **Elenenler:** `incident`, `arson`, `riot`, `courthouse`, `adliye`, `tramvayı`, `sınır kapısı`, `border crossing`, `gümrük kapısı`, `police directorate`, `emniyet müdürlüğü` ve müze olmayan ticari/merkez bankaları.
   - **Özellikle Korunan Gerçek Turistik Noktalar:** `Shoes on the Danube Bank`, `Museum of the National Bank of Belgium`, `Tarihî Sinop Cezaevi`, `Bastille Hapishanesi`, `Oslo Police Museum`, `Karaçomak Barajı`, `Samsun Meydan`, `Bakü`.
 - [scripts/test_seo_enrichment.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_enrichment.ts) içine 9 yeni pozitif/negatif filtre testi eklendi (**28/28 PASS** + **54/54** `test_seo_destinations.ts` PASS, `tsc` 0 hata).
+
+---
+
+## 132. Affiliate Partner Bot / Crawler Kalkanı & `rel="nofollow"` Koruması (`feature/v2.13-social-showcase`, 2026-12-09)
+
+- **Kök Neden:** Kullanıcının `/admin/partners` ekranında yakaladığı `4.976` GetYourGuide tıklamasının (`4.710` `place_card`, `171` `tatildeyim_banner`, yalnız `3` giriş yapmış üye) `robots.txt` kurallarına uymayan web tarayıcı botlarının 4.930 mekan ve 169 şehir sayfasındaki `/api/partners/go` linklerini takip etmesinden kaynaklandığı doğrulandı.
+- **3 Katmanlı Bot Kalkanı:**
+  1. [lib/partners/affiliate.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/partners/affiliate.ts): `isBotUserAgent()` tespit motoru (Googlebot, Bingbot, ByteSpider, GPTBot, Ahrefs, Semrush, curl, Python, headless, boş UA engelli; gerçek iOS Safari, Android Chrome, Capacitor WebView izinli).
+  2. [app/api/partners/go/route.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/api/partners/go/route.ts): Bot veya tarayıcı `prefetch/prerender` isteklerinde `affiliate_clicks` yazmadan ve partner sitesine yönlendirmeden `403` + `X-Robots-Tag: noindex, nofollow` döner; `HEAD` istekleri için `204` koruması eklendi.
+  3. [components/partners/travel-deals-bar.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/partners/travel-deals-bar.tsx) (27 link) ve [components/public/place-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/place-guide-view.tsx): Tüm partner linkleri `rel="nofollow noopener noreferrer sponsored"` olarak güçlendirildi.
+- [RELEASE_v2.13_CHECKLIST.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RELEASE_v2.13_CHECKLIST.md) Faz 2'ye eski anonim bot tıklama satırlarının temizlenmesi adımı eklendi.
+- **Kalite Kapısı:** `tsc --noEmit` 0 hata, [scripts/test_affiliate_partners.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_affiliate_partners.ts) **68 / 68 PASS**.

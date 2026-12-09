@@ -228,7 +228,7 @@ export function PlaceGuideView({ data }: PlaceGuideViewProps) {
               <a
                 href={ticketHref}
                 target="_blank"
-                rel="noopener noreferrer sponsored"
+                rel="nofollow noopener noreferrer sponsored"
                 className="inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all"
               >
                 <Ticket className="w-4 h-4 shrink-0" />
