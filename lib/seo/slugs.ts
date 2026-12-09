@@ -169,7 +169,10 @@ const NON_TOURIST_PLACE_KEYWORDS = [
   "deprem",
   "yangın",
   "yangin",
-  // İdari / altyapı / eğitim gürültüsü
+  "incident",
+  "arson",
+  "riot",
+  // İdari / altyapı / eğitim / banka / gümrük gürültüsü
   "governorate",
   "municipality",
   "vilayet",
@@ -177,6 +180,16 @@ const NON_TOURIST_PLACE_KEYWORDS = [
   "belediye başkan",
   "kaymakamlığ",
   "valiliği",
+  "courthouse",
+  "adliye",
+  "tramvayı",
+  "tramvayi",
+  "sınır kapısı",
+  "sinir kapisi",
+  "border crossing",
+  "gümrük kapısı",
+  "police directorate",
+  "emniyet müdürlüğü",
   "ilkokulu",
   "ortaokulu",
   "anadolu lisesi",
@@ -227,6 +240,16 @@ export function isQualitySeoPlace(placeName: string, cityName?: string): boolean
     return false;
   }
   if (NON_TOURIST_PLACE_KEYWORDS.some((kw) => lower.includes(kw))) return false;
+  // Ticari / merkez bankası binalarını ele, ancak nehir kıyısı ("Danube Bank") ve müzeleri ("Bank Museum") koru
+  const isBankInstitution =
+    /\b(central bank|national bank|savings bank|drummonds bank|commercial bank|reserve bank)\b/i.test(
+      lower
+    ) ||
+    lower.includes("bankası") ||
+    lower.includes("bankasi");
+  if (isBankInstitution && !lower.includes("museum") && !lower.includes("müze") && !lower.includes("muze")) {
+    return false;
+  }
   if (
     lower.endsWith(" station") ||
     lower.endsWith(" istasyonu") ||

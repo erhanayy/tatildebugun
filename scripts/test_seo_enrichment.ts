@@ -9,7 +9,7 @@ import {
   formatCoordinates,
   formatDistanceWithWalk,
 } from "../lib/seo/place-enrichment";
-import { buildPlaceJsonLd } from "../lib/seo/slugs";
+import { buildPlaceJsonLd, isQualitySeoPlace } from "../lib/seo/slugs";
 import { getPublicCityGuide, getPublicPlaceGuide } from "../lib/seo/destinations";
 
 let passed = 0;
@@ -202,6 +202,26 @@ async function run() {
   assert(
     sitemapSrc.includes("todayUtc"),
     "sitemap.ts sabit gün başı UTC lastModified kullanıyor"
+  );
+
+  // 9. Sıkılaştırılmış Turistik Olmayan Wikipedia Gürültü Filtresi (0 Yanlış Pozitif)
+  assert(!isQualitySeoPlace("Ikedaya incident", "Kyoto"), "Olay kaydı (Ikedaya incident) elendi");
+  assert(!isQualitySeoPlace("Drummonds Bank", "London"), "Banka kaydı (Drummonds Bank) elendi");
+  assert(!isQualitySeoPlace("İtalya Bankası", "Rome"), "Merkez bankası (İtalya Bankası) elendi");
+  assert(!isQualitySeoPlace("Tweed Courthouse", "New York"), "Adliye binası (Tweed Courthouse) elendi");
+  assert(!isQualitySeoPlace("Öncüpınar Sınır Kapısı", "Kilis"), "Sınır kapısı elendi");
+  assert(!isQualitySeoPlace("Marfin bank arson", "Athens"), "Kundaklama olayı elendi");
+  assert(
+    isQualitySeoPlace("Shoes on the Danube Bank", "Budapest"),
+    "Gerçek turistik anıt (Shoes on the Danube Bank) korundu"
+  );
+  assert(
+    isQualitySeoPlace("Museum of the National Bank of Belgium", "Brussels"),
+    "Gerçek müze (Museum of the National Bank of Belgium) korundu"
+  );
+  assert(
+    isQualitySeoPlace("Tarihî Sinop Cezaevi", "Sinop"),
+    "Gerçek tarihi müze (Tarihî Sinop Cezaevi) korundu"
   );
 
   console.log(`\n📊 Sonuç: ${passed} PASS / ${failed} FAIL`);

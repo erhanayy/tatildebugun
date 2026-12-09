@@ -5698,3 +5698,13 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
 - **Mobil Web Akıllı Uygulama Şeridi ([components/shared/smart-app-banner.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/shared/smart-app-banner.tsx)):** [public-header.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/public-header.tsx) ve [landing-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/landing/landing-view.tsx) üstüne eklendi; yalnızca mobil tarayıcıda görünür, 7 gün kapatılabilir, iOS'ta yalnızca `NEXT_PUBLIC_IOS_APP_STORE_URL` aktif olduğunda açılır ve Capacitor native uygulama içindeyken gizlenir.
 - **Canlıya Çıkış Rehberi ([RELEASE_v2.13_CHECKLIST.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RELEASE_v2.13_CHECKLIST.md)):** Google Play *"Yayında"* olduğunda `v2.13.0` kapsamındaki 7 paketin eksiksiz canlıya alınması için 7 fazlı uçtan uca kontrol listesi oluşturuldu.
 - **Kalite Kapısı:** `tsc --noEmit` 0 hata, **21/21** `test_app_store_badges.ts` + **19/19** `test_seo_enrichment.ts` + **54/54** `test_seo_destinations.ts` PASS, `npm run build` 0 hata (20/20 statik sayfa + `/manifest.webmanifest`).
+
+---
+
+## 131. Search Console Verisiyle SEO Turistik Kalite Filtresi Sıkılaştırması (`feature/v2.13-social-showcase`, 2026-12-09)
+
+- Google Search Console sorgu incelemesinde tespit edilen alakasız Wikipedia/Wikidata gürültüleri (`Ikedaya incident`, `Drummonds Bank`, `Tweed Courthouse`, `Öncüpınar Sınır Kapısı`, `Marfin bank arson`, `Adliye (Gaziantep Tramvayı)`, merkez bankaları vb.) canlı DB'de tek tek doğrulandı.
+- [lib/seo/slugs.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/slugs.ts) içindeki `isQualitySeoPlace()` filtresi sıfır yanlış pozitif (false-positive) ile sıkılaştırıldı:
+  - **Elenenler:** `incident`, `arson`, `riot`, `courthouse`, `adliye`, `tramvayı`, `sınır kapısı`, `border crossing`, `gümrük kapısı`, `police directorate`, `emniyet müdürlüğü` ve müze olmayan ticari/merkez bankaları.
+  - **Özellikle Korunan Gerçek Turistik Noktalar:** `Shoes on the Danube Bank`, `Museum of the National Bank of Belgium`, `Tarihî Sinop Cezaevi`, `Bastille Hapishanesi`, `Oslo Police Museum`, `Karaçomak Barajı`, `Samsun Meydan`, `Bakü`.
+- [scripts/test_seo_enrichment.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_enrichment.ts) içine 9 yeni pozitif/negatif filtre testi eklendi (**28/28 PASS** + **54/54** `test_seo_destinations.ts` PASS, `tsc` 0 hata).
