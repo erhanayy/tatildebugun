@@ -45,7 +45,7 @@
   - `REWARD_SYNC_CRON_SECRET` *(en az 32 karakterlik rastgele gizli anahtar)*
   - `USD_TO_TRY_DISPLAY_RATE="35"` *(veya güncel kur)*
   - `NEXT_PUBLIC_ANDROID_STORE_URL="https://play.google.com/store/apps/details?id=com.alltripx.app"`
-  - `NEXT_PUBLIC_IOS_APP_STORE_URL=""` *(Apple ~15 Aralık sonrası onaylanınca doldurulacak)*
+  - `NEXT_PUBLIC_IOS_APP_STORE_URL="https://apps.apple.com/app/id6845211644"` *(Apple App Review onaylandığı an doldurulacak — boşken zarif "Yakında" görünür)*
 - [ ] **Google Cloud Scheduler (Ücretsiz 3 Job Kotası İçi):**
   - Ad: `alltripx-sync-rewards-6h`
   - Zamanlama: `0 */6 * * *` (her 6 saatte bir)
