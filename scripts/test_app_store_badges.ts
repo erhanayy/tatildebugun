@@ -125,6 +125,30 @@ function run() {
     assert(src.includes("AppStoreBadges"), `AppStoreBadges entegre edildi: ${rel}`);
   }
 
+  // 7. SmartAppBanner, PWA Manifest, HD OpenGraph & Release Checklist Doğrulaması
+  const smartBannerSrc = fs.readFileSync(
+    path.join(root, "components/shared/smart-app-banner.tsx"),
+    "utf8"
+  );
+  assert(
+    smartBannerSrc.includes("isCapacitorNativeEnvironment") &&
+      smartBannerSrc.includes("md:hidden"),
+    "SmartAppBanner yalnızca mobil webde görünür ve Capacitor native içinde gizlenir"
+  );
+  assert(
+    fs.existsSync(path.join(root, "app/manifest.ts")),
+    "PWA Web App Manifest (app/manifest.ts) mevcut"
+  );
+  const layoutSrc = fs.readFileSync(path.join(root, "app/layout.tsx"), "utf8");
+  assert(
+    layoutSrc.includes('url: "/opengraph-image"') && layoutSrc.includes("1200"),
+    "app/layout.tsx HD 1200x630 /opengraph-image kartını kullanıyor"
+  );
+  assert(
+    fs.existsSync(path.join(root, "RELEASE_v2.13_CHECKLIST.md")),
+    "Canlıya çıkış kontrol listesi (RELEASE_v2.13_CHECKLIST.md) mevcut"
+  );
+
   console.log(`\n📊 Sonuç: ${passed} PASS / ${failed} FAIL`);
   if (failed > 0) process.exit(1);
 }

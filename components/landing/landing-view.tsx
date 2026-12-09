@@ -26,6 +26,7 @@ import { useTranslation } from "@/lib/i18n/context";
 import { TravelDealsBar } from "@/components/partners/travel-deals-bar";
 import { OfficialSocialLinks } from "@/components/social/official-social-links";
 import { AppStoreBadges } from "@/components/shared/app-store-badges";
+import { SmartAppBanner } from "@/components/shared/smart-app-banner";
 import { FeaturedTravelersStrip } from "@/components/landing/featured-travelers-strip";
 import type { PublicDestinationCard } from "@/lib/seo/destinations";
 import type { HomepageFeaturedTravelerDTO } from "@/lib/constants/social";
@@ -159,6 +160,9 @@ export function LandingView({ cities = [], featuredTravelers = [] }: LandingView
     <main className="min-h-screen flex flex-col bg-slate-950 text-white relative overflow-x-hidden selection:bg-cyan-500 selection:text-slate-950">
       {/* Arka Plan Ambient Işıklar */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[460px] bg-gradient-to-b from-cyan-600/15 via-teal-500/10 to-transparent blur-[130px] pointer-events-none" />
+
+      {/* Mobil Web Üst Uygulama Şeridi (Yalnızca Mobil Tarayıcı · Native App İçinde Gizli) */}
+      <SmartAppBanner isEn={isEn} />
 
       {/* Üst Menü / Navbar (Mobilde Tek Satır, Taşmasız — Kural 13) */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">

@@ -194,6 +194,15 @@ async function run() {
       !cityViewSrc.includes("overflow-x-scroll"),
     "Şehir ve mekan rehberlerinde yatay kaydırma yok (Kural 13)"
   );
+  assert(
+    placeViewSrc.includes("ShareGuideButton") && cityViewSrc.includes("ShareGuideButton"),
+    "Şehir ve mekan rehberlerinde tek tık Paylaş butonu entegre"
+  );
+  const sitemapSrc = fs.readFileSync(path.join(root, "app/sitemap.ts"), "utf8");
+  assert(
+    sitemapSrc.includes("todayUtc"),
+    "sitemap.ts sabit gün başı UTC lastModified kullanıyor"
+  );
 
   console.log(`\n📊 Sonuç: ${passed} PASS / ${failed} FAIL`);
   if (failed > 0) process.exit(1);

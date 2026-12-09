@@ -136,8 +136,19 @@ function scorePlace(p: {
 
 /**
  * Herkese açık /destinations dizini için tüm kaliteli şehir rehberlerini listeler.
+ * 10 dakikalık bellek içi önbellek ile Googlebot taramalarında Cloud SQL yükünü minimize eder.
  */
+const SEO_CACHE_TTL_MS = 10 * 60 * 1000;
+const CITY_CACHE_MAX_ENTRIES = 300;
+let cachedIndexData: { expiresAt: number; cards: PublicDestinationCard[] } | null = null;
+const cachedCityGuides = new Map<string, { expiresAt: number; data: PublicCityGuideData }>();
+
 export async function getPublicDestinationsIndex(): Promise<PublicDestinationCard[]> {
+  const now = Date.now();
+  if (cachedIndexData && cachedIndexData.expiresAt > now) {
+    return cachedIndexData.cards;
+  }
+
   const rows = await db
     .select({
       cityName: placesOfInterest.cityName,
@@ -233,20 +244,12 @@ export async function getPublicDestinationsIndex(): Promise<PublicDestinationCar
       b.placeCount - a.placeCount ||
       a.cityName.localeCompare(b.cityName, "tr")
   );
+  cachedIndexData = { expiresAt: Date.now() + SEO_CACHE_TTL_MS, cards };
   return cards;
 }
 
-const NEARBY_CITY_CACHE_TTL_MS = 10 * 60 * 1000;
-let cachedIndexData: { expiresAt: number; cards: PublicDestinationCard[] } | null = null;
-
 async function getCachedDestinationsIndex(): Promise<PublicDestinationCard[]> {
-  const now = Date.now();
-  if (cachedIndexData && cachedIndexData.expiresAt > now) {
-    return cachedIndexData.cards;
-  }
-  const cards = await getPublicDestinationsIndex();
-  cachedIndexData = { expiresAt: now + NEARBY_CITY_CACHE_TTL_MS, cards };
-  return cards;
+  return getPublicDestinationsIndex();
 }
 
 /**
@@ -298,6 +301,12 @@ async function computeNearbyCities(params: {
 export async function getPublicCityGuide(citySlug: string): Promise<PublicCityGuideData | null> {
   const cleanSlug = citySlug.trim().toLowerCase();
   if (!cleanSlug || cleanSlug.length > 120) return null;
+
+  const now = Date.now();
+  const cached = cachedCityGuides.get(cleanSlug);
+  if (cached && cached.expiresAt > now) {
+    return cached.data;
+  }
 
   // 1. Önce city_slug indeksinden ara; yoksa fallback olarak uyumlu satırları kontrol et
   let rows = await db
@@ -407,7 +416,7 @@ export async function getPublicCityGuide(citySlug: string): Promise<PublicCityGu
     limit: 6,
   });
 
-  return {
+  const result: PublicCityGuideData = {
     citySlug: cleanSlug,
     cityName: primaryCityName,
     countryCode,
@@ -418,6 +427,13 @@ export async function getPublicCityGuide(citySlug: string): Promise<PublicCityGu
     itineraries,
     nearbyCities,
   };
+
+  if (cachedCityGuides.size >= CITY_CACHE_MAX_ENTRIES) {
+    const oldestKey = cachedCityGuides.keys().next().value;
+    if (oldestKey) cachedCityGuides.delete(oldestKey);
+  }
+  cachedCityGuides.set(cleanSlug, { expiresAt: Date.now() + SEO_CACHE_TTL_MS, data: result });
+  return result;
 }
 
 /**

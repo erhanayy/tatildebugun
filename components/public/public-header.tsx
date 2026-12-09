@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Compass, Palmtree } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/context";
+import { SmartAppBanner } from "@/components/shared/smart-app-banner";
 
 interface PublicHeaderProps {
   activePath?: "destinations" | "profile";
@@ -13,7 +14,9 @@ export function PublicHeader({ activePath }: PublicHeaderProps) {
   const isEn = locale === "en";
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
+    <>
+      <SmartAppBanner isEn={isEn} />
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
           <Link href="/" className="flex items-center gap-2 group min-h-[44px]">
@@ -96,6 +99,7 @@ export function PublicHeader({ activePath }: PublicHeaderProps) {
         </div>
       </div>
     </header>
+    </>
   );
 }
 

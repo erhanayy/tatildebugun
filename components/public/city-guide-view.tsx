@@ -19,6 +19,7 @@ import type { PublicCityGuideData } from "@/lib/seo/destinations";
 import { PublicHeader } from "./public-header";
 import { OfficialSocialLinks } from "@/components/social/official-social-links";
 import { AppStoreBadges } from "@/components/shared/app-store-badges";
+import { ShareGuideButton } from "./share-guide-button";
 
 interface CityGuideViewProps {
   guide: PublicCityGuideData;
@@ -73,18 +74,30 @@ export function CityGuideView({ guide }: CityGuideViewProps) {
       <PublicHeader activePath="destinations" />
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10 space-y-8">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-          <Link href="/" className="hover:text-cyan-300 py-1">
-            AllTripX
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-          <Link href="/destinations" className="hover:text-cyan-300 py-1">
-            {isEn ? "City Guides" : "Şehir Rehberleri"}
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-          <span className="text-slate-200 font-semibold">{guide.cityName}</span>
-        </nav>
+        {/* Breadcrumb + Tek Tık Paylaş */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+            <Link href="/" className="hover:text-cyan-300 py-1">
+              AllTripX
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+            <Link href="/destinations" className="hover:text-cyan-300 py-1">
+              {isEn ? "City Guides" : "Şehir Rehberleri"}
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+            <span className="text-slate-200 font-semibold">{guide.cityName}</span>
+          </nav>
+          <ShareGuideButton
+            title={isEn ? `${guide.cityName} Travel Guide — AllTripX` : `${guide.cityName} Gezi Rehberi — AllTripX`}
+            text={
+              isEn
+                ? `Explore ${guide.places.length} top sights & smart walking routes in ${guide.cityName} on AllTripX!`
+                : `${guide.cityName} için ${guide.places.length} mekan ve hazır yürüyüş rotaları AllTripX'te!`
+            }
+            url={`https://alltripx.com/destinations/${guide.citySlug}`}
+            isEn={isEn}
+          />
+        </div>
 
         {/* Hero Kartı */}
         <section className="relative rounded-3xl overflow-hidden border border-slate-800 bg-slate-900/90">

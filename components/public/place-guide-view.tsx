@@ -27,6 +27,7 @@ import {
 import { PublicHeader } from "./public-header";
 import { OfficialSocialLinks } from "@/components/social/official-social-links";
 import { AppStoreBadges } from "@/components/shared/app-store-badges";
+import { ShareGuideButton } from "./share-guide-button";
 
 interface PlaceGuideViewProps {
   data: PublicPlaceGuideData;
@@ -256,6 +257,18 @@ export function PlaceGuideView({ data }: PlaceGuideViewProps) {
                   {isEn ? `All ${data.cityName} Places` : `Tüm ${data.cityName} Mekanları`}
                 </span>
               </Link>
+
+              <ShareGuideButton
+                title={`${place.name}, ${data.cityName} — AllTripX`}
+                text={
+                  isEn
+                    ? `${place.name} in ${data.cityName}: visit guide, walking distance & nearby sights on AllTripX.`
+                    : `${place.name} (${data.cityName}) gezi rehberi, ziyaret süresi ve yakındaki mekanlar AllTripX'te.`
+                }
+                url={`https://alltripx.com/destinations/${data.citySlug}/${place.placeSlug}`}
+                isEn={isEn}
+                className="min-h-[46px]"
+              />
             </div>
           </div>
         </article>

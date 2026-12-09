@@ -5686,3 +5686,15 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   - [scripts/test_seo_destinations.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_destinations.ts): **54 / 54 PASS**
   - [scripts/test_app_store_badges.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_app_store_badges.ts): **17 / 17 PASS**
   - `DATABASE_URL="" npm run build`: **0 hata**.
+
+---
+
+## 130. SEO Hız, PWA Manifest, Büyük OpenGraph Kartı, Tek Tık Paylaşım, Smart App Banner & `RELEASE_v2.13_CHECKLIST.md` (`feature/v2.13-social-showcase`, 2026-12-09)
+
+- **Büyük Sosyal Paylaşım Kartı ([app/layout.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/layout.tsx)):** `openGraph.images` ve `twitter.images` alanları `180×180` `/apple-icon.png` yerine HD `1200×630` `/opengraph-image` görseline bağlandı.
+- **PWA Web App Manifest ([app/manifest.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/manifest.ts)):** Next.js `MetadataRoute.Manifest` (`standalone`, `#020617`, `/icon.svg`, `/apple-icon.png`) eklendi.
+- **10 Dk Bellek İçi SEO Önbelleği ([lib/seo/destinations.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/destinations.ts)) & Temiz Sitemap ([app/sitemap.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/sitemap.ts)):** `getPublicDestinationsIndex()` ve `getPublicCityGuide()` (maks. 300 şehir kapasiteli) 10 dk bellek önbelleğine alındı; `sitemap.xml` gün başı sabit UTC `lastModified` üretir hale getirildi.
+- **Tek Tık Rehber Paylaşımı ([components/public/share-guide-button.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/share-guide-button.tsx)):** Şehir ([city-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/city-guide-view.tsx)) ve mekan ([place-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/place-guide-view.tsx)) sayfalarına mobil `navigator.share` + masaüstü pano kopyalama butonu (`min-h-[44px]`) eklendi.
+- **Mobil Web Akıllı Uygulama Şeridi ([components/shared/smart-app-banner.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/shared/smart-app-banner.tsx)):** [public-header.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/public-header.tsx) ve [landing-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/landing/landing-view.tsx) üstüne eklendi; yalnızca mobil tarayıcıda görünür, 7 gün kapatılabilir, iOS'ta yalnızca `NEXT_PUBLIC_IOS_APP_STORE_URL` aktif olduğunda açılır ve Capacitor native uygulama içindeyken gizlenir.
+- **Canlıya Çıkış Rehberi ([RELEASE_v2.13_CHECKLIST.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RELEASE_v2.13_CHECKLIST.md)):** Google Play *"Yayında"* olduğunda `v2.13.0` kapsamındaki 7 paketin eksiksiz canlıya alınması için 7 fazlı uçtan uca kontrol listesi oluşturuldu.
+- **Kalite Kapısı:** `tsc --noEmit` 0 hata, **21/21** `test_app_store_badges.ts` + **19/19** `test_seo_enrichment.ts` + **54/54** `test_seo_destinations.ts` PASS, `npm run build` 0 hata (20/20 statik sayfa + `/manifest.webmanifest`).
