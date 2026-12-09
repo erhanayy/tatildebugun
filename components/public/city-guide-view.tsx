@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clock,
   Footprints,
+  Globe2,
   Landmark,
   MapPin,
   Search,
@@ -327,6 +328,73 @@ export function CityGuideView({ guide }: CityGuideViewProps) {
             })}
           </div>
         </section>
+
+        {/* Komşu & İlgili Şehir Rehberleri (Google İç Linkleme Ağı) */}
+        {guide.nearbyCities.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                <Globe2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                <span>
+                  {isEn
+                    ? `Nearby City Guides Around ${guide.cityName}`
+                    : `${guide.cityName} Yakınındaki Şehir Rehberleri`}
+                </span>
+              </h2>
+              <Link
+                href="/destinations"
+                className="text-xs font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 min-h-[36px]"
+              >
+                <span>{isEn ? "All 169 Cities" : "Tüm 169 Şehir"}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {guide.nearbyCities.map((nc) => (
+                <Link
+                  key={nc.citySlug}
+                  href={`/destinations/${nc.citySlug}`}
+                  className="group rounded-2xl overflow-hidden bg-slate-900/80 border border-slate-800 hover:border-cyan-500/45 transition-all flex flex-col"
+                >
+                  <div className="relative h-24 sm:h-28 bg-slate-950 overflow-hidden">
+                    {nc.heroImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={nc.heroImageUrl}
+                        alt={`${nc.cityName} — ${isEn ? nc.countryNameEn : nc.countryNameTr}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <MapPin className="w-6 h-6 text-slate-700" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                    {nc.distanceKm !== null && (
+                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-slate-950/85 border border-white/15 text-[10px] font-bold text-emerald-300">
+                        {nc.distanceKm} km
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3 flex items-center justify-between gap-2 min-h-[48px]">
+                    <div className="min-w-0">
+                      <div className="text-sm font-extrabold text-white group-hover:text-cyan-300 truncate">
+                        {nc.cityName}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        {isEn ? nc.countryNameEn : nc.countryNameTr} · {nc.placeCount}{" "}
+                        {isEn ? "sights" : "mekan"}
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-cyan-400 shrink-0" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Alt CTA */}
         <section className="rounded-3xl bg-gradient-to-tr from-cyan-950/70 via-slate-900 to-slate-950 border border-cyan-500/30 p-6 sm:p-10 text-center space-y-3">

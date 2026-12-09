@@ -444,7 +444,7 @@ export function buildCityJsonLd(params: {
 }
 
 /**
- * Schema.org JSON-LD: Mekan / Müze Detay Sayfası (TouristAttraction + BreadcrumbList)
+ * Schema.org JSON-LD: Mekan / Müze Detay Sayfası (TouristAttraction + BreadcrumbList + opsiyonel FAQPage)
  */
 export function buildPlaceJsonLd(params: {
   placeName: string;
@@ -456,48 +456,77 @@ export function buildPlaceJsonLd(params: {
   imageUrl?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  estimatedDurationLabel?: string | null;
+  faqItems?: Array<{ question: string; answer: string }>;
 }) {
   const cityUrl = `${SITE_URL}/destinations/${params.citySlug}`;
   const placeUrl = `${cityUrl}/${params.placeSlug}`;
+  const graph: Array<Record<string, unknown>> = [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "AllTripX", item: SITE_URL },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Destinations",
+          item: `${SITE_URL}/destinations`,
+        },
+        { "@type": "ListItem", position: 3, name: params.cityName, item: cityUrl },
+        { "@type": "ListItem", position: 4, name: params.placeName, item: placeUrl },
+      ],
+    },
+    {
+      "@type": "TouristAttraction",
+      name: params.placeName,
+      description: params.description,
+      url: placeUrl,
+      ...(params.imageUrl ? { image: params.imageUrl } : {}),
+      ...(typeof params.latitude === "number" && typeof params.longitude === "number"
+        ? {
+            geo: {
+              "@type": "GeoCoordinates",
+              latitude: params.latitude,
+              longitude: params.longitude,
+            },
+          }
+        : {}),
+      ...(params.estimatedDurationLabel
+        ? {
+            additionalProperty: [
+              {
+                "@type": "PropertyValue",
+                name: "Estimated Visit Duration",
+                value: params.estimatedDurationLabel,
+              },
+            ],
+          }
+        : {}),
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: params.cityName,
+        addressCountry: params.countryName,
+      },
+    },
+  ];
+
+  if (Array.isArray(params.faqItems) && params.faqItems.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: params.faqItems.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    });
+  }
+
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "AllTripX", item: SITE_URL },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Destinations",
-            item: `${SITE_URL}/destinations`,
-          },
-          { "@type": "ListItem", position: 3, name: params.cityName, item: cityUrl },
-          { "@type": "ListItem", position: 4, name: params.placeName, item: placeUrl },
-        ],
-      },
-      {
-        "@type": "TouristAttraction",
-        name: params.placeName,
-        description: params.description,
-        url: placeUrl,
-        ...(params.imageUrl ? { image: params.imageUrl } : {}),
-        ...(typeof params.latitude === "number" && typeof params.longitude === "number"
-          ? {
-              geo: {
-                "@type": "GeoCoordinates",
-                latitude: params.latitude,
-                longitude: params.longitude,
-              },
-            }
-          : {}),
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: params.cityName,
-          addressCountry: params.countryName,
-        },
-      },
-    ],
+    "@graph": graph,
   };
 }
 

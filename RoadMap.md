@@ -74,9 +74,9 @@ graph TD
 - [ ] Mevcut **Rota Radarı** & **Arkadaş Sistemi** üzerine 2+ arkadaşla paylaşımlı grup rotası.
 - [ ] Grup üyelerinin gidilecek duraklara `👍 / ❤️ / ❌` oyu vererek ortak gün planını 2 dakikada kesinleştirmesi.
 
-### 1.12. SEO İçerik Zenginleştirme (1.373 Bekleyen Sayfa) *(SWOT / Search Console)*
-- [ ] `"Tarandı - şu anda dizine eklenmiş değil"` durumundaki 1.373 mekan sayfasına sıfır AI maliyetle mevcut DB koordinatlarından **"Yakındaki 5 Mekan (mesafeli) · Tahmini Ziyaret Süresi · En İyi Ziyaret Saati · Harita & Rota Bağlantısı"** bloğu eklenmesi.
-- [ ] Şehir sayfaları arası komşu şehir iç bağlantıları (*"Roma'ya gidenler Floransa ve Venedik'i de inceledi"*).
+### 1.12. SEO İçerik Zenginleştirme (1.373 Bekleyen Sayfa) *(SWOT / Search Console)* — ✅ Hazır (`feature/v2.13-social-showcase`)
+- [x] `"Tarandı - şu anda dizine eklenmiş değil"` durumundaki 1.373 mekan sayfasına sıfır AI maliyetle mevcut DB koordinatlarından **"Ziyaret Özeti (Tahmini Süre · En İyi Saat · En Yakın Durak Yürüyüş Dakikası · GPS) · Akıllı Rota Eşleşmesi · 4 Benzersiz SSS (`FAQPage` JSON-LD) · Benzersiz Meta Description"** bloğu eklendi ([lib/seo/place-enrichment.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/place-enrichment.ts)).
+- [x] Şehir ve mekan sayfalarına coğrafi mesafeli **6 komşu şehir iç bağlantısı** (`nearbyCities`, örn. Roma → Napoli, Floransa, Bologna, Venedik, Milano, Split) eklendi.
 
 ### 1.13. Düşük Pil Tüketimli Mobil Geofencing ("Sarı ➔ Yeşil" Ziyaret Önerisi) *(Mobil `v1.1+`)*
 - [ ] Capacitor iOS/Android arka plan mekan yakınlığı tespiti → akşam tek tıkla **"📍 Bugün uğradığın 4 mekanı onayla"** kartı.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicPlaceGuide } from "@/lib/seo/destinations";
+import { buildRichPlaceMetaDescription } from "@/lib/seo/place-enrichment";
 import { buildPlaceJsonLd, SITE_URL } from "@/lib/seo/slugs";
 import { PlaceGuideView } from "@/components/public/place-guide-view";
 
@@ -17,11 +18,18 @@ export async function generateMetadata({ params }: PlacePageProps): Promise<Meta
     return { title: "Mekan Bulunamadı" };
   }
 
-  const summary =
-    data.place.summaryTr ||
-    data.place.summaryEn ||
-    data.place.description ||
-    `${data.place.name} (${data.cityName}, ${data.countryNameTr}) gezi rehberi, konum, yakındaki mekanlar ve bilet seçenekleri. Travel guide, map & tickets for ${data.place.name} in ${data.cityName}.`;
+  const summary = buildRichPlaceMetaDescription({
+    placeName: data.place.name,
+    cityName: data.cityName,
+    countryNameTr: data.countryNameTr,
+    existingSummary:
+      data.place.summaryTr || data.place.summaryEn || data.place.description || null,
+    essentials: data.visitEssentials,
+    nearestPlace: data.nearbyPlaces[0]
+      ? { name: data.nearbyPlaces[0].name, distanceKm: data.nearbyPlaces[0].distanceKm }
+      : null,
+    totalCityPlaces: data.totalCityPlaces,
+  });
 
   const title = `${data.place.name}, ${data.cityName} — Gezi Rehberi, Rota & Bilet`;
   const canonical = `${SITE_URL}/destinations/${data.citySlug}/${data.place.placeSlug}`;
@@ -80,10 +88,25 @@ export default async function PlaceGuidePage({ params }: PlacePageProps) {
       data.place.summaryEn ||
       data.place.summaryTr ||
       data.place.description ||
-      `${data.place.name} in ${data.cityName}, ${data.countryNameEn}.`,
+      buildRichPlaceMetaDescription({
+        placeName: data.place.name,
+        cityName: data.cityName,
+        countryNameTr: data.countryNameTr,
+        existingSummary: null,
+        essentials: data.visitEssentials,
+        nearestPlace: data.nearbyPlaces[0]
+          ? { name: data.nearbyPlaces[0].name, distanceKm: data.nearbyPlaces[0].distanceKm }
+          : null,
+        totalCityPlaces: data.totalCityPlaces,
+      }),
     imageUrl: data.place.imageUrl,
     latitude: data.place.latitude,
     longitude: data.place.longitude,
+    estimatedDurationLabel: data.visitEssentials.durationLabelEn,
+    faqItems: data.faqItems.map((f) => ({
+      question: f.questionTr,
+      answer: f.answerTr,
+    })),
   });
 
   return (

@@ -5663,3 +5663,26 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   - [scripts/test_app_store_badges.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_app_store_badges.ts): **17 / 17 PASS**
   - [scripts/test_seo_destinations.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_destinations.ts): **54 / 54 PASS**
   - `DATABASE_URL="" npm run build`: **0 hata** (tam prodüksiyon derlemesi başarılı).
+
+---
+
+## 129. Sıfır AI Maliyetli SEO İçerik Zenginleştirme & Komşu Şehir İç Link Ağı (`feature/v2.13-social-showcase`, 2026-12-09)
+
+- **%100 Deterministik Motor — Sıfır AI / Sıfır Ek Maliyet ([lib/seo/place-enrichment.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/place-enrichment.ts)):**
+  - Google Search Console'da *"Tarandı - dizine eklenmiş değil"* bekleyen 1.373 mekan sayfasını ince içerikten (thin content) kurtarmak için hiçbir harici API veya AI çağrısı yapmadan mevcut PostgreSQL (`places_of_interest` + `city_itineraries`) verilerinden benzersiz ziyaret içeriği üretir:
+  - **Ziyaret Özeti (`buildPlaceVisitEssentials`):** Kategori ve rota `estimatedMinutes` bazlı tahmini ziyaret süresi, en iyi ziyaret saati ve pratik gezgin ipucu.
+  - **Yürüme Süresi (`formatDistanceWithWalk`):** Yakındaki mekanlara gerçek Haversine mesafesi + ~4.5 km/s yürüyüş dakikası (`450 m · ~6 dk yürüyüş`).
+  - **Akıllı Yürüyüş Rotası Eşleşmesi (`findPlaceRouteMatch`):** Mekanın şehrin hazır rotasında hangi günün kaçıncı durağı olduğunu ve `Önceki Durak → Bu Mekan → Sonraki Durak` zincirini çıkarır.
+  - **4 Benzersiz SSS & Benzersiz Meta Description (`buildPlaceFaqItems`, `buildRichPlaceMetaDescription`):** Gerçek GPS koordinatı, yakındaki 3 mekan, yürüme süresi ve rota bağlantısıyla her mekan sayfasına özel 4 TR/EN Soru-Cevap ve ≤160 karakter benzersiz meta açıklaması üretir.
+- **Komşu Şehirler İç Bağlantı Ağı ([lib/seo/destinations.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/destinations.ts)):**
+  - 10 dk bellek içi önbellekli şehir merkez koordinatlarıyla Haversine tabanlı en yakın 6 komşu/aynı ülke şehir rehberi (`nearbyCities`, örn. Roma → *Naples, Florence, Bologna, Venice, Milan, Split*) hesaplanarak 169 şehir ve 5.174 mekan birbirine bağlandı.
+- **Arayüz & Schema.org `FAQPage` Güncellemeleri (Kural 13 Mobil-First):**
+  - [components/public/place-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/place-guide-view.tsx): 4'lü Ziyaret Özeti kartı, Gezgin İpucu & Yürüyüş Rotası şeridi, yürüme dakikalı yakın mekanlar, 4 sorulu SSS bölümü ve komşu şehir bağlantıları eklendi.
+  - [components/public/city-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/city-guide-view.tsx): 6'lı *"Yakınındaki Şehir Rehberleri"* kart ızgarası (`grid-cols-2 sm:grid-cols-3`, sıfır yatay kaydırma) eklendi.
+  - [lib/seo/slugs.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/slugs.ts) & [app/destinations/[citySlug]/[placeSlug]/page.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/app/destinations/%5BcitySlug%5D/%5BplaceSlug%5D/page.tsx): `buildPlaceJsonLd()` grafına Schema.org **`FAQPage`** + `Estimated Visit Duration` ve benzersiz `generateMetadata` eklendi.
+- **Kalite Kapısı (Kural 12):**
+  - `npx tsc --noEmit`: **0 hata**
+  - [scripts/test_seo_enrichment.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_enrichment.ts): **17 / 17 PASS** (sıfır AI/fetch doğrulaması + canlı DB Roma testi dahil)
+  - [scripts/test_seo_destinations.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_destinations.ts): **54 / 54 PASS**
+  - [scripts/test_app_store_badges.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_app_store_badges.ts): **17 / 17 PASS**
+  - `DATABASE_URL="" npm run build`: **0 hata**.

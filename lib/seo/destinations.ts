@@ -9,6 +9,14 @@ import {
   isQualitySeoCity,
   isQualitySeoPlace,
 } from "./slugs";
+import {
+  buildPlaceFaqItems,
+  buildPlaceVisitEssentials,
+  findPlaceRouteMatch,
+  type PlaceFaqItem,
+  type PlaceRouteMatch,
+  type PlaceVisitEssentials,
+} from "./place-enrichment";
 
 export interface PublicDestinationCard {
   citySlug: string;
@@ -59,6 +67,17 @@ export interface PublicItineraryDay {
   }>;
 }
 
+export interface NearbyCityLink {
+  citySlug: string;
+  cityName: string;
+  countryCode: string;
+  countryNameTr: string;
+  countryNameEn: string;
+  placeCount: number;
+  heroImageUrl: string | null;
+  distanceKm: number | null;
+}
+
 export interface PublicCityGuideData {
   citySlug: string;
   cityName: string;
@@ -68,6 +87,7 @@ export interface PublicCityGuideData {
   heroImageUrl: string | null;
   places: PublicPlaceItem[];
   itineraries: PublicItineraryDay[];
+  nearbyCities: NearbyCityLink[];
 }
 
 export interface PublicPlaceGuideData {
@@ -76,8 +96,14 @@ export interface PublicPlaceGuideData {
   countryCode: string;
   countryNameTr: string;
   countryNameEn: string;
+  totalCityPlaces: number;
+  totalItineraryDays: number;
   place: PublicPlaceItem;
+  visitEssentials: PlaceVisitEssentials;
+  itineraryMatch: PlaceRouteMatch | null;
+  faqItems: PlaceFaqItem[];
   nearbyPlaces: Array<PublicPlaceItem & { distanceKm: number | null }>;
+  nearbyCities: NearbyCityLink[];
 }
 
 function resolveCountryNames(countryCode: string): { tr: string; en: string } {
@@ -210,6 +236,62 @@ export async function getPublicDestinationsIndex(): Promise<PublicDestinationCar
   return cards;
 }
 
+const NEARBY_CITY_CACHE_TTL_MS = 10 * 60 * 1000;
+let cachedIndexData: { expiresAt: number; cards: PublicDestinationCard[] } | null = null;
+
+async function getCachedDestinationsIndex(): Promise<PublicDestinationCard[]> {
+  const now = Date.now();
+  if (cachedIndexData && cachedIndexData.expiresAt > now) {
+    return cachedIndexData.cards;
+  }
+  const cards = await getPublicDestinationsIndex();
+  cachedIndexData = { expiresAt: now + NEARBY_CITY_CACHE_TTL_MS, cards };
+  return cards;
+}
+
+/**
+ * Verilen şehir için mevcut DB koordinatlarından (0 AI / 0 dış çağrı) en yakın 6 komşu/ilgili şehir rehberini döner.
+ */
+async function computeNearbyCities(params: {
+  citySlug: string;
+  countryCode: string;
+  latitude: number | null;
+  longitude: number | null;
+  limit?: number;
+}): Promise<NearbyCityLink[]> {
+  const allCities = await getCachedDestinationsIndex();
+  const limit = params.limit ?? 6;
+  const others = allCities.filter((c) => c.citySlug !== params.citySlug);
+
+  const ranked = others.map((c) => {
+    const distanceKm =
+      typeof params.latitude === "number" &&
+      typeof params.longitude === "number" &&
+      typeof c.latitude === "number" &&
+      typeof c.longitude === "number"
+        ? Math.round(haversineKm(params.latitude, params.longitude, c.latitude, c.longitude))
+        : null;
+    const sameCountry = c.countryCode === params.countryCode;
+    // Coğrafi mesafe öncelikli; aynı ülkedeki şehirlere küçük bonus (örn. Roma -> Floransa/Napoli/Venedik)
+    const effectiveScore =
+      distanceKm !== null ? distanceKm * (sameCountry ? 0.72 : 1) : sameCountry ? 5000 : 15000;
+    return {
+      citySlug: c.citySlug,
+      cityName: c.cityName,
+      countryCode: c.countryCode,
+      countryNameTr: c.countryNameTr,
+      countryNameEn: c.countryNameEn,
+      placeCount: c.placeCount,
+      heroImageUrl: c.heroImageUrl,
+      distanceKm,
+      _rank: effectiveScore,
+    };
+  });
+
+  ranked.sort((a, b) => a._rank - b._rank || b.placeCount - a.placeCount);
+  return ranked.slice(0, limit).map(({ _rank: _unused, ...item }) => item);
+}
+
 /**
  * Belirli bir şehir slug'ı için tüm mekanları ve günlük yürüyüş rotalarını getirir.
  */
@@ -314,6 +396,16 @@ export async function getPublicCityGuide(citySlug: string): Promise<PublicCityGu
 
   const country = resolveCountryNames(countryCode);
   const heroImageUrl = places.find((p) => Boolean(p.imageUrl))?.imageUrl || null;
+  const centroidPlace = places.find(
+    (p) => typeof p.latitude === "number" && typeof p.longitude === "number"
+  );
+  const nearbyCities = await computeNearbyCities({
+    citySlug: cleanSlug,
+    countryCode,
+    latitude: centroidPlace?.latitude ?? null,
+    longitude: centroidPlace?.longitude ?? null,
+    limit: 6,
+  });
 
   return {
     citySlug: cleanSlug,
@@ -324,11 +416,13 @@ export async function getPublicCityGuide(citySlug: string): Promise<PublicCityGu
     heroImageUrl,
     places,
     itineraries,
+    nearbyCities,
   };
 }
 
 /**
- * Tekil mekan/müze SEO sayfası (/destinations/[citySlug]/[placeSlug]) için veri + en yakın 6 mekanı getirir.
+ * Tekil mekan/müze SEO sayfası (/destinations/[citySlug]/[placeSlug]) için veri,
+ * ziyaret özeti, yürüyüş rotası eşleşmesi, SSS soruları, en yakın 6 mekan ve komşu şehirleri getirir.
  */
 export async function getPublicPlaceGuide(
   citySlug: string,
@@ -361,14 +455,39 @@ export async function getPublicPlaceGuide(
     })
     .slice(0, 6);
 
+  const itineraryMatch = findPlaceRouteMatch(place.name, place.id, city.itineraries);
+  const visitEssentials = buildPlaceVisitEssentials(
+    place.category,
+    itineraryMatch?.estimatedMinutes ?? null
+  );
+  const faqItems = buildPlaceFaqItems({
+    placeName: place.name,
+    cityName: city.cityName,
+    countryNameTr: city.countryNameTr,
+    countryNameEn: city.countryNameEn,
+    latitude: place.latitude,
+    longitude: place.longitude,
+    totalCityPlaces: city.places.length,
+    totalItineraryDays: city.itineraries.length,
+    essentials: visitEssentials,
+    routeMatch: itineraryMatch,
+    nearbyPlaces: nearbyPlaces.map((np) => ({ name: np.name, distanceKm: np.distanceKm })),
+  });
+
   return {
     citySlug: city.citySlug,
     cityName: city.cityName,
     countryCode: city.countryCode,
     countryNameTr: city.countryNameTr,
     countryNameEn: city.countryNameEn,
+    totalCityPlaces: city.places.length,
+    totalItineraryDays: city.itineraries.length,
     place,
+    visitEssentials,
+    itineraryMatch,
+    faqItems,
     nearbyPlaces,
+    nearbyCities: city.nearbyCities,
   };
 }
 
