@@ -52,3 +52,10 @@ android/keystore/
 *.ipa
 *.aab
 *.apk
+
+# Pazarlama Video Render Çıktıları (Kaynak SVG, HTML sahneleri, scriptler ve takvim Git'te korunur)
+marketing/videos/**/*.mp4
+marketing/videos/**/preview-*/
+marketing/videos/**/_tmp_*/
+marketing/videos/studio/encode_mp4
+marketing/mascots/*.png

@@ -17,6 +17,7 @@ import { PlaceTicketButton, TravelDealsBar } from "@/components/partners/travel-
 import type { PublicCityGuideData } from "@/lib/seo/destinations";
 import { PublicHeader } from "./public-header";
 import { OfficialSocialLinks } from "@/components/social/official-social-links";
+import { AppStoreBadges } from "@/components/shared/app-store-badges";
 
 interface CityGuideViewProps {
   guide: PublicCityGuideData;
@@ -355,6 +356,8 @@ export function CityGuideView({ guide }: CityGuideViewProps) {
             </Link>
           </div>
         </section>
+
+        <AppStoreBadges isEn={isEn} variant="banner" />
 
         <div className="pt-2">
           <OfficialSocialLinks isEn={isEn} variant="footer" />

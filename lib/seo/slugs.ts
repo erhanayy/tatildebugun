@@ -4,6 +4,7 @@
  */
 
 import { ALLTRIPX_SOCIAL_SAME_AS } from "@/lib/constants/social";
+import { getAppStoreConfig } from "@/lib/constants/app-stores";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://alltripx.com").replace(/\/+$/, "");
 
@@ -334,9 +335,15 @@ export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: numb
 }
 
 /**
- * Schema.org JSON-LD: Ana Sayfa (Organization + WebSite + SearchAction)
+ * Schema.org JSON-LD: Ana Sayfa (Organization + WebSite + SearchAction + MobileApplication)
  */
 export function buildWebsiteJsonLd() {
+  const stores = getAppStoreConfig();
+  const isIosLive = stores.ios.status === "live" && Boolean(stores.ios.url);
+  const installUrls = isIosLive && stores.ios.url
+    ? [stores.android.url, stores.ios.url]
+    : [stores.android.url];
+
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -361,6 +368,20 @@ export function buildWebsiteJsonLd() {
           "@type": "SearchAction",
           target: `${SITE_URL}/destinations?q={search_term_string}`,
           "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "MobileApplication",
+        name: "AllTripX",
+        operatingSystem: isIosLive ? "Android, iOS" : "Android",
+        applicationCategory: "TravelApplication",
+        url: SITE_URL,
+        downloadUrl: stores.android.url,
+        installUrl: installUrls.length === 1 ? installUrls[0] : installUrls,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
         },
       },
     ],

@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" width="800" height="900">
+  <defs>
+    <!-- AllTripX Marka Gradyanları -->
+    <linearGradient id="atx-grad-f2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="50%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="atx-sleeve-f2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="hair-f2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="55%" stop-color="#1e3a8a" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="palm-accent-f2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="skin-f2" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#fde0c8" />
+      <stop offset="65%" stop-color="#f3c8a5" />
+      <stop offset="100%" stop-color="#e3af87" />
+    </linearGradient>
+    <linearGradient id="pants-f2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <radialGradient id="shadow-f2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#020617" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+    </radialGradient>
+    <filter id="glow-f2" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Zemin Gölgesi -->
+  <ellipse cx="400" cy="842" rx="150" ry="22" fill="url(#shadow-f2)" />
+
+  <!-- Arka Uzun Dalgalı Saç & Palmiye-Kıvrımlı Yüksek At Kuyruğu -->
+  <g id="back-hair-f2">
+    <!-- Şık yüksek at kuyruğu (Sağ arkadan akıcı 3 kıvrım) -->
+    <path d="M452 118 C530 104 590 162 574 252 C564 304 530 326 502 312 C522 276 524 222 478 188 Z" fill="url(#hair-f2)" />
+    <path d="M470 124 C534 116 572 162 560 226 C546 196 520 176 476 168 Z" fill="url(#palm-accent-f2)" opacity="0.88" />
+    <path d="M318 182 C304 254 310 318 334 352 L466 352 C490 318 496 254 482 182 Z" fill="url(#hair-f2)" />
+  </g>
+
+  <!-- Sırt Çantası: YALNIZCA ARKADAN HAFİFÇE GÖRÜNÜR (Önü %100 temiz) -->
+  <g id="backpack-behind-f2">
+    <path d="M492 346 L526 354 C548 362 556 392 550 454 L542 504 C538 522 518 530 496 526 Z" fill="#f59e0b" stroke="#92400e" stroke-width="4" />
+    <path d="M510 388 L540 394 L536 446 L508 442 Z" fill="#fef3c7" opacity="0.4" />
+  </g>
+
+  <!-- Bacaklar (Yetişkin Fit Yüksek Bel Pantolon) -->
+  <g id="legs-f2">
+    <path d="M336 550 L394 550 L386 786 C386 796 346 796 344 786 Z" fill="url(#pants-f2)" />
+    <path d="M406 550 L464 550 L456 786 C454 796 414 796 414 786 Z" fill="url(#pants-f2)" />
+    <path d="M350 568 L356 770" stroke="#334155" stroke-width="5.5" stroke-linecap="round" opacity="0.45" />
+    <path d="M448 568 L442 770" stroke="#334155" stroke-width="5.5" stroke-linecap="round" opacity="0.45" />
+
+    <!-- Sol Modern Sneaker (Zümrüt-Turkuaz) -->
+    <g transform="translate(314, 782)">
+      <path d="M24 26 C28 8 52 2 74 10 L82 30 C86 40 80 48 68 48 L18 48 C8 48 6 36 24 26 Z" fill="url(#palm-accent-f2)" />
+      <path d="M8 42 L82 42 C84 52 78 56 68 56 L16 56 C8 56 6 50 8 42 Z" fill="#ffffff" />
+      <line x1="36" y1="22" x2="56" y2="20" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Sağ Modern Sneaker -->
+    <g transform="translate(408, 782)">
+      <path d="M12 30 L20 10 C42 2 66 8 70 26 C88 36 86 48 76 48 L26 48 C14 48 8 40 12 30 Z" fill="url(#palm-accent-f2)" />
+      <path d="M12 42 L86 42 C88 50 86 56 78 56 L26 56 C16 56 10 52 12 42 Z" fill="#ffffff" />
+      <line x1="38" y1="22" x2="58" y2="20" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <!-- Sol Kol (AllTripX Haritalı Akıllı Telefon Tutuyor) -->
+  <g id="left-arm-f2">
+    <path d="M310 350 C260 384 226 370 198 318" fill="none" stroke="url(#atx-sleeve-f2)" stroke-width="38" stroke-linecap="round" />
+    <ellipse cx="210" cy="338" rx="18" ry="9" transform="rotate(-28 210 338)" fill="#e0f2fe" />
+    <!-- Akıllı Telefon (Canlı Harita Ekranı) -->
+    <g transform="translate(132, 200) rotate(-12 44 68)" filter="url(#glow-f2)">
+      <rect x="0" y="0" width="88" height="142" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4.5" />
+      <rect x="8" y="13" width="72" height="116" rx="11" fill="#0c4a6e" />
+      <path d="M18 94 Q44 60 70 40" fill="none" stroke="#34d399" stroke-width="4.5" stroke-dasharray="6 5" stroke-linecap="round" />
+      <circle cx="20" cy="92" r="6.5" fill="#22d3ee" stroke="#ffffff" stroke-width="2.5" />
+      <circle cx="46" cy="62" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="2" />
+      <circle cx="68" cy="42" r="7.5" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+      <rect x="30" y="5" width="28" height="3.5" rx="2" fill="#334155" />
+    </g>
+    <!-- Sol El -->
+    <circle cx="194" cy="310" r="20" fill="url(#skin-f2)" />
+  </g>
+
+  <!-- Gövde: Şık, Fit Yetişkin Gezgin Ceketi + Temiz Ön Yüzey -->
+  <g id="torso-f2">
+    <path d="M308 340 C312 312 352 298 400 298 C448 298 488 312 492 340 L470 554 C468 566 458 574 446 574 L354 574 C342 574 332 566 330 554 Z" fill="url(#atx-grad-f2)" />
+
+    <!-- Zarif Beyaz İç Bluz & V-Yaka -->
+    <path d="M366 300 L400 370 L434 300 Z" fill="#ffffff" />
+    <path d="M360 302 L400 378 L440 302" fill="none" stroke="#bae6fd" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="400" y1="378" x2="400" y2="572" stroke="#0c4a6e" stroke-width="3.5" opacity="0.3" />
+
+    <!-- Omuz Kenarında Çok İnce Çanta Kayışı -->
+    <path d="M328 314 C320 350 318 386 322 426" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" opacity="0.92" />
+    <path d="M472 314 C480 350 482 386 478 426" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" opacity="0.92" />
+
+    <!-- Sol Göğüste Resmi AllTripX Palmiye Rozeti (Birebir icon.svg!) -->
+    <g transform="translate(418, 376)">
+      <rect x="0" y="0" width="44" height="44" rx="12" fill="#0f172a" fill-opacity="0.3" stroke="#ffffff" stroke-width="2" stroke-opacity="0.65" />
+      <g transform="translate(7.5, 7.5) scale(1.2)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4" />
+        <path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3" />
+        <path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35" />
+        <path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14" />
+      </g>
+    </g>
+
+    <!-- İnce Bel Kemeri -->
+    <rect x="330" y="544" width="140" height="18" rx="7" fill="#0f172a" opacity="0.4" />
+    <rect x="388" y="546" width="24" height="14" rx="4" fill="#fbbf24" />
+  </g>
+
+  <!-- Sağ Kol (Rahat, Belde / Zarif Poz) -->
+  <g id="right-arm-f2">
+    <path d="M490 350 C534 388 544 452 522 508 C514 528 492 538 470 532" fill="none" stroke="url(#atx-sleeve-f2)" stroke-width="38" stroke-linecap="round" />
+    <circle cx="468" cy="530" r="19" fill="url(#skin-f2)" />
+  </g>
+
+  <!-- İnce Zarif Boyun -->
+  <path d="M378 260 L422 260 L426 314 C414 326 386 326 374 314 Z" fill="#e3af87" />
+
+  <!-- Yetişkin Kadın Gezgin Kafası (26-30 yaş, zarif oval yüz, şık bakış, palmiye-esintili saç tokası!) -->
+  <g id="head-f2">
+    <!-- Kulaklar & Zarif Altın-Turkuaz Küpeler -->
+    <ellipse cx="326" cy="202" rx="12" ry="18" fill="url(#skin-f2)" />
+    <ellipse cx="474" cy="202" rx="12" ry="18" fill="url(#skin-f2)" />
+    <circle cx="324" cy="222" r="5.5" fill="#22d3ee" stroke="#ffffff" stroke-width="2" />
+    <circle cx="476" cy="222" r="5.5" fill="#22d3ee" stroke="#ffffff" stroke-width="2" />
+
+    <!-- Zarif Oval Yetişkin Yüz -->
+    <path d="M330 176 C330 122 360 98 400 98 C440 98 470 122 470 176 L466 216 C462 250 434 280 400 280 C366 280 338 250 334 216 Z" fill="url(#skin-f2)" />
+
+    <!-- Modern Yan Ayrılmış Yetişkin Saç + Zarif 3 Yapraklı AllTripX Palmiye Tokası! -->
+    <g id="hair-f2-front">
+      <path d="M324 190 C322 126 356 86 402 86 C448 86 478 126 476 190 C464 156 446 136 418 134 C386 132 362 152 324 190 Z" fill="url(#hair-f2)" />
+      <!-- Şık turkuaz ışık tutamı -->
+      <path d="M356 128 C382 110 426 112 454 134" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.65" />
+
+      <!-- Zarif Yetişkin 3 Yapraklı AllTripX Palmiye Tokası (Sağ üstte saç aksesuarı!) -->
+      <g transform="translate(454, 114) rotate(14)">
+        <path d="M0 0 C-10 -24 -36 -30 -54 -14 C-38 -12 -22 -4 0 0 Z" fill="url(#palm-accent-f2)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+        <path d="M2 0 C12 -26 40 -28 56 -10 C40 -8 24 -2 2 0 Z" fill="#22d3ee" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+        <path d="M0 -2 C2 -28 20 -42 36 -38 C28 -22 18 -10 2 0 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+        <circle cx="0" cy="0" r="7.5" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5" />
+      </g>
+    </g>
+
+    <!-- Zarif İnce Kaşlar -->
+    <path d="M350 172 Q368 162 386 170" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+    <path d="M414 170 Q432 162 450 172" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+
+    <!-- Yetişkin İfadeli Gözler + Zarif Eyeliner / Kirpik -->
+    <g id="eyes-f2">
+      <!-- Sol Göz -->
+      <path d="M354 192 Q368 182 382 192" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M354 192 L346 186" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+      <ellipse cx="368" cy="197" rx="11" ry="12.5" fill="#0f172a" />
+      <circle cx="372" cy="192" r="4.2" fill="#ffffff" />
+      <circle cx="364" cy="201" r="2" fill="#38bdf8" />
+
+      <!-- Sağ Göz -->
+      <path d="M418 192 Q432 182 446 192" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M446 192 L454 186" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+      <ellipse cx="432" cy="197" rx="11" ry="12.5" fill="#0f172a" />
+      <circle cx="436" cy="192" r="4.2" fill="#ffffff" />
+      <circle cx="428" cy="201" r="2" fill="#38bdf8" />
+    </g>
+
+    <!-- Hafif Doğal Allık -->
+    <ellipse cx="348" cy="220" rx="14" ry="7" fill="#fb7185" opacity="0.25" />
+    <ellipse cx="452" cy="220" rx="14" ry="7" fill="#fb7185" opacity="0.25" />
+
+    <!-- Zarif Burun -->
+    <path d="M400 188 L397 213 Q400 218 406 214" fill="none" stroke="#cc936b" stroke-width="3.5" stroke-linecap="round" />
+
+    <!-- Sıcak Yetişkin Gülümseme (Hafif mercan dudak tonu) -->
+    <path d="M376 235 Q400 255 424 235" fill="none" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round" />
+    <path d="M381 237 Q400 247 419 237" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  </g>
+</svg>
+

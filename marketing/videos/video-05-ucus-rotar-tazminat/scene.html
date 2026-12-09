@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, canvas { width: 1080px; height: 1920px; overflow: hidden; display: block; background: #060d1b; }
+</style>
+<script src="../studio/reel-kit.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const K = window.ReelKit;
+const LANG = K.getLang();
+const isEn = LANG === "en";
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const ASSETS = { logo: null, male: null, female: null };
+
+const TIERS = [
+  {
+    amount: "€250",
+    dist: isEn ? "Under 1,500 km" : "1.500 km altı",
+    ex: isEn ? "Short-haul · e.g. Rome → Paris" : "Kısa mesafe · örn. İstanbul → Atina",
+    color: "#38bdf8",
+    bg: "rgba(12, 34, 64, 0.92)",
+    t: 6.4,
+  },
+  {
+    amount: "€400",
+    dist: isEn ? "1,500 – 3,500 km" : "1.500 – 3.500 km",
+    ex: isEn ? "Mid-haul · e.g. Istanbul → Paris" : "Orta mesafe · örn. İstanbul → Paris",
+    color: "#fbbf24",
+    bg: "rgba(56, 38, 12, 0.92)",
+    t: 7.8,
+    featured: true,
+  },
+  {
+    amount: "€600",
+    dist: isEn ? "Over 3,500 km" : "3.500 km üzeri",
+    ex: isEn ? "Long-haul · e.g. Europe → NYC / Tokyo" : "Uzun mesafe · örn. Avrupa → ABD / Tokyo",
+    color: "#34d399",
+    bg: "rgba(6, 56, 48, 0.94)",
+    t: 9.2,
+  },
+];
+
+const DIALOGUES = isEn
+  ? [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["My Paris flight is delayed 3.5 hours,", "I'm stuck at the gate! 😤✈️"] },
+      { start: 3.2, end: 6.2, speaker: "celine", lines: ["Wait Alex — a 3+ hour flight delay", "can qualify for up to €600! 💶"] },
+      { start: 6.2, end: 9.4, speaker: "alex", lines: ["Seriously?! How much can you claim?", "Nobody tells you this at the airport! 😮"] },
+      { start: 9.4, end: 12.8, speaker: "celine", lines: ["€250, €400 or €600 by distance —", "even flights from the past 3 years! ✨"] },
+      { start: 12.8, end: 15.4, speaker: "alex", lines: ["Just checked on AllTripX in 1 min —", "I'm eligible for €400! No way! 🎉"] },
+      { start: 15.4, end: 18.0, speaker: "celine", lines: ["Send this to a friend who flies a lot! ✈️", "Check yours free at alltripx.com 🔖"] },
+    ]
+  : [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["Paris uçağım 3.5 saat rötar yaptı,", "havalimanında mahsur kaldım! 😤✈️"] },
+      { start: 3.2, end: 6.2, speaker: "celine", lines: ["Üzülme Alex — 3+ saat rötarlarda", "600€'ya kadar tazminat hakkın var! 💶"] },
+      { start: 6.2, end: 9.4, speaker: "alex", lines: ["Gerçekten mi?! Ne kadar alınabiliyor,", "havalimanında kimse söylemiyor ki! 😮"] },
+      { start: 9.4, end: 12.8, speaker: "celine", lines: ["Mesafeye göre 250€, 400€ veya 600€!", "Son 3 yılın uçuşları bile dahil! ✨"] },
+      { start: 12.8, end: 15.4, speaker: "alex", lines: ["AllTripX'ten 1 dakikada kontrol ettim,", "400€ hakkım çıktı — şaka gibi! 🎉"] },
+      { start: 15.4, end: 18.0, speaker: "celine", lines: ["Çok uçan arkadaşına hemen GÖNDER! ✈️", "Ücretsiz kontrol 👉 alltripx.com 🔖"] },
+    ];
+
+window.__REEL_CHIMES = [
+  { t: 3.6, kind: "point" },
+  { t: 6.4, kind: "point" },
+  { t: 7.8, kind: "point" },
+  { t: 9.2, kind: "point" },
+  { t: 12.8, kind: "star" },
+];
+
+function drawFlightStage(box, t) {
+  ctx.save();
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.clip();
+
+  const bg = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+  bg.addColorStop(0, "#091326");
+  bg.addColorStop(0.55, "#0d1b36");
+  bg.addColorStop(1, "#060d1b");
+  ctx.fillStyle = bg;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+
+  // Subtle radar rings
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.07)";
+  ctx.lineWidth = 2;
+  for (let r = 140; r <= 540; r += 130) {
+    ctx.beginPath();
+    ctx.arc(box.x + box.w / 2, box.y + 180, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 1) ÜST BÖLÜM: Havalimanı Uçuş Panosu (Departure Board)
+  const bx = box.x + 28;
+  const by = box.y + 26;
+  const bw = box.w - 56;
+  const bh = 232;
+  const eligible = t >= 6.0;
+
+  K.roundRectPath(ctx, bx, by, bw, bh, 28);
+  ctx.fillStyle = "rgba(10, 18, 34, 0.96)";
+  ctx.fill();
+  ctx.strokeStyle = eligible ? "#34d399" : "rgba(248, 113, 113, 0.65)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Üst pano başlığı
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 22px -apple-system, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText(isEn ? "DEPARTURE BOARD · FLIGHT AF 1391" : "UÇUŞ PANOSU · SEFER AF 1391", bx + 28, by + 34);
+
+  // Sağ durum rozeti (Kırmızı RÖTAR → Yeşil TAZMİNAT HAKKI)
+  const badgeText = eligible
+    ? isEn
+      ? "✅ €400 ELIGIBLE"
+      : "✅ 400€ HAK KAZANDI"
+    : isEn
+    ? "⚠️ DELAYED +3h 25m"
+    : "⚠️ RÖTAR +3s 25dk";
+  const pulse = !eligible ? 0.85 + 0.15 * Math.sin(t * 9) : 1;
+  ctx.save();
+  ctx.globalAlpha = pulse;
+  K.roundRectPath(ctx, bx + bw - 314, by + 16, 288, 42, 16);
+  ctx.fillStyle = eligible ? "rgba(16, 185, 129, 0.22)" : "rgba(239, 68, 68, 0.22)";
+  ctx.fill();
+  ctx.strokeStyle = eligible ? "#34d399" : "#f87171";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.font = "900 21px -apple-system, sans-serif";
+  ctx.fillStyle = eligible ? "#6ee7b7" : "#fca5a5";
+  ctx.fillText(badgeText, bx + bw - 170, by + 37);
+  ctx.restore();
+
+  // IST ----✈️----> CDG rotası
+  ctx.textAlign = "left";
+  ctx.font = "900 66px -apple-system, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("IST", bx + 36, by + 124);
+  ctx.font = "700 22px -apple-system, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText("İstanbul", bx + 38, by + 172);
+
+  ctx.textAlign = "right";
+  ctx.font = "900 66px -apple-system, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("CDG", bx + bw - 36, by + 124);
+  ctx.font = "700 22px -apple-system, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText("Paris", bx + bw - 38, by + 172);
+
+  // Uçuş yayı + animasyonlu uçak
+  const arcX1 = bx + 190;
+  const arcX2 = bx + bw - 190;
+  const arcY = by + 126;
+  ctx.save();
+  ctx.strokeStyle = eligible ? "#34d399" : "#38bdf8";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([12, 10]);
+  ctx.lineDashOffset = -t * 36;
+  ctx.beginPath();
+  ctx.moveTo(arcX1, arcY);
+  ctx.quadraticCurveTo((arcX1 + arcX2) / 2, arcY - 62, arcX2, arcY);
+  ctx.stroke();
+  ctx.restore();
+
+  const planeU = (t * 0.14) % 1;
+  const px = (1 - planeU) * (1 - planeU) * arcX1 + 2 * (1 - planeU) * planeU * ((arcX1 + arcX2) / 2) + planeU * planeU * arcX2;
+  const py = (1 - planeU) * (1 - planeU) * arcY + 2 * (1 - planeU) * planeU * (arcY - 62) + planeU * planeU * arcY;
+  ctx.textAlign = "center";
+  ctx.font = "40px -apple-system, sans-serif";
+  ctx.fillText("✈️", px, py - 4);
+
+  // Mesafe bilgisi ortada
+  ctx.font = "800 21px -apple-system, sans-serif";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText(isEn ? "2,250 km · EU EC261 / SHY" : "2.250 km · AB EC261 / SHY-Yolcu", bx + bw / 2, by + 180);
+
+  // 2) ORTA BÖLÜM: 3 Tazminat Kademesi Kartları (€250 / €400 / €600)
+  const cardsStartY = by + bh + 26;
+  const cardH = 114;
+  const cardGap = 18;
+
+  for (let i = 0; i < TIERS.length; i++) {
+    const tier = TIERS[i];
+    const cy = cardsStartY + i * (cardH + cardGap);
+    const unlocked = t >= tier.t;
+    const dt = t - tier.t;
+    const sc = unlocked ? K.easeOutBack(K.clamp(dt / 0.32)) : 0.96;
+    const isAlexWin = tier.featured && t >= 12.8;
+
+    ctx.save();
+    ctx.globalAlpha = unlocked ? 1 : 0.34;
+    ctx.translate(bx + bw / 2, cy + cardH / 2);
+    ctx.scale(sc, sc);
+    ctx.translate(-(bx + bw / 2), -(cy + cardH / 2));
+
+    K.roundRectPath(ctx, bx, cy, bw, cardH, 26);
+    ctx.fillStyle = unlocked ? tier.bg : "rgba(15, 23, 42, 0.72)";
+    if (isAlexWin) {
+      ctx.shadowColor = "rgba(251, 191, 36, 0.55)";
+      ctx.shadowBlur = 28;
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = isAlexWin ? "#fde047" : unlocked ? tier.color : "rgba(148, 163, 184, 0.2)";
+    ctx.lineWidth = isAlexWin ? 4.5 : 2.8;
+    ctx.stroke();
+
+    // Sol büyük tutar kutusu
+    K.roundRectPath(ctx, bx + 18, cy + 16, 186, 82, 20);
+    ctx.fillStyle = unlocked ? tier.color : "#1e293b";
+    ctx.fill();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "900 46px -apple-system, sans-serif";
+    ctx.fillStyle = unlocked ? "#041320" : "#64748b";
+    ctx.fillText(tier.amount, bx + 111, cy + 58);
+
+    // Sağ açıklama
+    ctx.textAlign = "left";
+    ctx.font = "900 30px -apple-system, sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(tier.dist, bx + 228, cy + 40);
+
+    ctx.font = "700 22px -apple-system, sans-serif";
+    ctx.fillStyle = unlocked ? "#cbd5e1" : "#64748b";
+    ctx.fillText(tier.ex, bx + 228, cy + 78);
+
+    // Sağ üst rozet (Alex'in kazandığı kademe vurgusu!)
+    if (isAlexWin) {
+      K.roundRectPath(ctx, bx + bw - 208, cy + 32, 186, 48, 18);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.font = "900 21px -apple-system, sans-serif";
+      ctx.fillStyle = "#041320";
+      ctx.fillText(isEn ? "🎉 ALEX'S FLIGHT" : "🎉 ALEX'İN UÇUŞU", bx + bw - 115, cy + 56);
+    }
+
+    ctx.restore();
+  }
+
+  // 3) ALT ÖZET 3 HAP (3+ Saat · Son 3 Yıl · 1 Dk Kontrol)
+  const pillY = cardsStartY + 3 * (cardH + cardGap) + 6;
+  const pills = isEn
+    ? ["⏱️ 3h+ Delay / Cancel", "📅 Past 3 Years", "⚡ 1-Min Check"]
+    : ["⏱️ 3+ Saat Rötar / İptal", "📅 Son 3 Yıl Dahil", "⚡ 1 Dk Kontrol"];
+  const pw = (bw - 28) / 3;
+
+  for (let i = 0; i < pills.length; i++) {
+    const px0 = bx + i * (pw + 14);
+    K.roundRectPath(ctx, px0, pillY, pw, 62, 20);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "800 21px -apple-system, sans-serif";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillText(pills[i], px0 + pw / 2, pillY + 31);
+  }
+
+  // Alt ince kaynak notu
+  ctx.textAlign = "center";
+  ctx.font = "700 19px -apple-system, sans-serif";
+  ctx.fillStyle = "#64748b";
+  ctx.fillText(
+    isEn ? "AllTripX Travel Tools · EU Regulation EC 261/2004" : "AllTripX Seyahat Araçları · AB EC 261 & SHY-Yolcu Hakları",
+    box.x + box.w / 2,
+    box.y + box.h - 24
+  );
+
+  ctx.restore();
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.4)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+window.renderFrame = function renderFrame(t) {
+  K.drawBackdrop(ctx, "rgba(251, 191, 36, 0.2)");
+  const activeDlg = DIALOGUES.find((d) => t >= d.start && t < d.end) || null;
+  const stageBox = { x: 44, y: 326, w: K.W - 88, h: 820 };
+
+  if (t < 15.9) drawFlightStage(stageBox, t);
+
+  K.drawOutroCard(
+    ctx,
+    t,
+    15.5,
+    ASSETS.logo,
+    isEn ? "Flight Delayed 3+ Hours? Claim Up to €600" : "Uçuşun 3+ Saat Rötar Yaptıysa 600€ Hakkın!",
+    isEn ? "Check Past 3 Years of Flights in 1 Min ✈️" : "Son 3 Yılın Uçuşlarını 1 Dakikada Kontrol Et ✈️",
+    isEn ? "✈️ Send to a friend who flies! · alltripx.com" : "✈️ Çok uçan arkadaşına gönder! · alltripx.com"
+  );
+
+  K.drawTopHUD(
+    ctx,
+    ASSETS.logo,
+    isEn ? "✈️ Up to €600 Claim" : "✈️ 600€'ya Kadar Hak",
+    "#fbbf24"
+  );
+
+  const h1 =
+    t >= 15.5
+      ? isEn
+        ? "SAVE & SHARE THIS TIP! ✈️"
+        : "KAYDET & ARKADAŞINA GÖNDER! ✈️"
+      : isEn
+      ? "FLIGHT DELAYED 3+ HOURS? ✈️"
+      : "3 SAAT RÖTAR = 600€ HAKKIN! ✈️";
+  const h2 =
+    t >= 15.5
+      ? isEn
+        ? "CHECK ELIGIBILITY IN 1 MINUTE"
+        : "1 DAKİKADA HAKKINI SORGULA"
+      : isEn
+      ? "YOU COULD CLAIM UP TO €600! 💶"
+      : "UÇUŞ RÖTAR TAZMİNATINI BİLİYOR MUSUN? 💶";
+
+  K.drawHeadline(ctx, h1, h2, "#fbbf24");
+  K.drawMascots(
+    ctx,
+    t,
+    ASSETS,
+    activeDlg,
+    t >= 12.8 && t < 15.5,
+    isEn ? "✈️ Flight Claim · 🗺️ Travel Map · 169 Free City Guides" : "✈️ Uçuş Tazminatı · 🗺️ Gezi Haritası · 169 Şehir Rehberi"
+  );
+  K.drawDialogueBubble(ctx, t, activeDlg);
+};
+
+async function init() {
+  const [logo, male, female] = await Promise.all([
+    K.loadImg("/public/icon.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-male-v2.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-female-v2.svg"),
+  ]);
+  ASSETS.logo = logo;
+  ASSETS.male = male;
+  ASSETS.female = female;
+  window.renderFrame(0);
+  window.__REEL_READY = true;
+}
+init();
+</script>
+</body>
+</html>

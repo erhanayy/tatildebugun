@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, canvas { width: 1080px; height: 1920px; overflow: hidden; display: block; background: #060d1b; }
+</style>
+<script src="../studio/reel-kit.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const K = window.ReelKit;
+const LANG = K.getLang();
+const isEn = LANG === "en";
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const ASSETS = { polygons: null, logo: null, male: null, female: null };
+
+// Türkiye'nin 8 ikonik bölgesi / şehri (gerçek koordinatlarla)
+const CITIES = [
+  { name: "İstanbul", lat: 41.01, lng: 28.97, t: 3.6, pts: 10 },
+  { name: "İzmir", lat: 38.42, lng: 27.14, t: 4.8, pts: 10 },
+  { name: "Antalya", lat: 36.89, lng: 30.71, t: 6.0, pts: 10 },
+  { name: isEn ? "Cappadocia" : "Kapadokya", lat: 38.64, lng: 34.83, t: 7.2, pts: 10 },
+  { name: "Ankara", lat: 39.93, lng: 32.86, t: 8.4, pts: 10 },
+  { name: "Trabzon", lat: 41.00, lng: 39.72, t: 9.6, pts: 10 },
+  { name: "Gaziantep", lat: 37.07, lng: 37.38, t: 10.8, pts: 10 },
+  { name: "Mardin", lat: 37.31, lng: 40.73, t: 12.0, pts: 10 },
+];
+
+const DIALOGUES = isEn
+  ? [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["I've visited 14 cities in Turkey,", "pretty solid, right? 🇹🇷"] },
+      { start: 3.2, end: 6.4, speaker: "celine", lines: ["Nice start — that's 17% of Turkey's", "81 provinces! Watch my map light up ✨"] },
+      { start: 6.4, end: 9.8, speaker: "alex", lines: ["Cappadocia, Antalya, Trabzon...", "It calculates your exact % too?! 😮"] },
+      { start: 9.8, end: 13.4, speaker: "celine", lines: ["Yes! 34 / 81 provinces (42%) —", "plus a shareable 9:16 Story Card! 📸"] },
+      { start: 13.4, end: 15.6, speaker: "alex", lines: ["Challenge accepted! I'm mapping", "my Turkey travels right now! 🚀"] },
+      { start: 15.6, end: 18.0, speaker: "celine", lines: ["How many of Turkey's 81 cities", "have YOU visited? Comment below! 👇"] },
+    ]
+  : [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["Türkiye'de 14 il gezdim,", "sence nasıl Celine? 🇹🇷"] },
+      { start: 3.2, end: 6.4, speaker: "celine", lines: ["Güzel başlangıç — 81 ilin %17'si!", "Bak AllTripX'te benim haritama! ✨"] },
+      { start: 6.4, end: 9.8, speaker: "alex", lines: ["Kapadokya, Antalya, Trabzon, Mardin...", "Yüzdelik oranı da mı hesaplıyor?! 😮"] },
+      { start: 9.8, end: 13.4, speaker: "celine", lines: ["Evet! 34 / 81 İl (%42) — üstelik tek", "tıkla Instagram Hikaye Kartı hazır! 📸"] },
+      { start: 13.4, end: 15.6, speaker: "alex", lines: ["İddia kabul edildi! Hemen 81 il", "haritamı çıkarıyorum! 🚀"] },
+      { start: 15.6, end: 18.0, speaker: "celine", lines: ["Peki SEN Türkiye'nin 81 ilinden", "kaçını gezdin? Yorumda yaz! 👇"] },
+    ];
+
+window.__REEL_CHIMES = [
+  { t: 3.6, kind: "point" },
+  { t: 6.0, kind: "point" },
+  { t: 7.2, kind: "point" },
+  { t: 9.6, kind: "point" },
+  { t: 12.0, kind: "point" },
+  { t: 13.4, kind: "star" },
+];
+
+function projectTurkey(lat, lng, box) {
+  // Türkiye ana karası: lng 25.4..45.2, lat 35.5..42.4 (cos(39°)=0.777)
+  const minLng = 25.0, maxLng = 45.4;
+  const centerLat = 38.95;
+  const spanLng = maxLng - minLng;
+  const cosLat = Math.cos((centerLat * Math.PI) / 180);
+  const spanLat = spanLng * cosLat * (box.h / box.w);
+  const x = box.x + ((lng - minLng) / spanLng) * box.w;
+  const y = box.y + ((centerLat + spanLat / 2 - lat) / spanLat) * box.h;
+  return { x, y };
+}
+
+function drawTurkeyStage(box, t, countVal, pctVal) {
+  ctx.save();
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.clip();
+
+  const ocean = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+  ocean.addColorStop(0, "#081426");
+  ocean.addColorStop(0.55, "#0b223d");
+  ocean.addColorStop(1, "#071122");
+  ctx.fillStyle = ocean;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+
+  // Subtle grid
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+  ctx.lineWidth = 1.5;
+  for (let gx = box.x; gx < box.x + box.w; gx += 72) {
+    ctx.beginPath(); ctx.moveTo(gx, box.y); ctx.lineTo(gx, box.y + box.h); ctx.stroke();
+  }
+  for (let gy = box.y; gy < box.y + box.h; gy += 72) {
+    ctx.beginPath(); ctx.moveTo(box.x, gy); ctx.lineTo(box.x + box.w, gy); ctx.stroke();
+  }
+
+  // Komşu ülkeler (soluk) + Türkiye (parlayan zümrüt-turkuaz!)
+  if (ASSETS.polygons) {
+    const neighbors = ["GR", "BG", "GE", "AM", "AZ", "IR", "IQ", "SY", "CY", "KKTC"];
+    for (const iso of neighbors) {
+      const rings = ASSETS.polygons[iso];
+      if (!rings) continue;
+      for (const ring of rings) {
+        ctx.beginPath();
+        for (let i = 0; i < ring.length; i++) {
+          const pt = projectTurkey(ring[i][1], ring[i][0], box);
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "#112038";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148,163,184,0.18)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+
+    const trRings = ASSETS.polygons["TR"] || [];
+    for (const ring of trRings) {
+      ctx.beginPath();
+      for (let i = 0; i < ring.length; i++) {
+        const pt = projectTurkey(ring[i][1], ring[i][0], box);
+        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath();
+      const trGrad = ctx.createLinearGradient(box.x, box.y + 180, box.x + box.w, box.y + 520);
+      trGrad.addColorStop(0, "#06b6d4");
+      trGrad.addColorStop(0.55, "#0d9488");
+      trGrad.addColorStop(1, "#10b981");
+      ctx.fillStyle = trGrad;
+      ctx.shadowColor = "rgba(16, 185, 129, 0.35)";
+      ctx.shadowBlur = 24;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#a7f3d0";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  }
+
+  // Şehirler arası parlak rota çizgisi
+  const unlockedCities = CITIES.filter((c) => t >= c.t);
+  if (unlockedCities.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 4.5;
+    ctx.setLineDash([12, 10]);
+    ctx.lineDashOffset = -t * 42;
+    ctx.beginPath();
+    unlockedCities.forEach((c, idx) => {
+      const pt = projectTurkey(c.lat, c.lng, box);
+      if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Şehir pinleri
+  for (let i = 0; i < CITIES.length; i++) {
+    const c = CITIES[i];
+    if (t < c.t) continue;
+    const dt = t - c.t;
+    const pt = projectTurkey(c.lat, c.lng, box);
+    const sc = K.easeOutBack(K.clamp(dt / 0.35));
+
+    if (dt < 1.1) {
+      const p = dt / 1.1;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 12 + p * 64, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${1 - p})`;
+      ctx.lineWidth = 5 * (1 - p);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.scale(sc, sc);
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    ctx.font = "800 20px -apple-system, sans-serif";
+    const tw = ctx.measureText(c.name).width;
+    const dy = i % 2 === 0 ? -42 : 20;
+    K.roundRectPath(ctx, -tw / 2 - 12, dy, tw + 24, 32, 16);
+    ctx.fillStyle = "rgba(6, 13, 27, 0.92)";
+    ctx.fill();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(c.name, 0, dy + 16);
+    ctx.restore();
+  }
+
+  // Alt büyük "34 / 81 İL · %42" canlı ilerleme kartı (harita kutusunun alt bandında!)
+  K.roundRectPath(ctx, box.x + 28, box.y + box.h - 156, box.w - 56, 130, 28);
+  ctx.fillStyle = "rgba(6, 13, 27, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(52, 211, 153, 0.5)";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 42px -apple-system, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(
+    isEn ? `🇹🇷 ${countVal} / 81 Provinces` : `🇹🇷 ${countVal} / 81 İl Keşfedildi`,
+    box.x + 56,
+    box.y + box.h - 110
+  );
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#34d399";
+  ctx.fillText(isEn ? `${pctVal}%` : `%${pctVal}`, box.x + box.w - 56, box.y + box.h - 110);
+
+  // Progress bar
+  const barX = box.x + 56;
+  const barY = box.y + box.h - 68;
+  const barW = box.w - 112;
+  K.roundRectPath(ctx, barX, barY, barW, 24, 12);
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  const fillW = Math.max(24, barW * (pctVal / 100));
+  K.roundRectPath(ctx, barX, barY, fillW, 24, 12);
+  const pg = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+  pg.addColorStop(0, "#06b6d4");
+  pg.addColorStop(1, "#34d399");
+  ctx.fillStyle = pg;
+  ctx.fill();
+
+  ctx.restore();
+
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+window.renderFrame = function renderFrame(t) {
+  K.drawBackdrop(ctx, "rgba(16, 185, 129, 0.22)");
+
+  const prog = K.clamp((t - 3.2) / 9.5);
+  const countVal = Math.round(K.lerp(14, 34, K.easeOutCubic(prog)));
+  const pctVal = Math.round((countVal / 81) * 100);
+  const activeDlg = DIALOGUES.find((d) => t >= d.start && t < d.end) || null;
+
+  const mapBox = { x: 44, y: 326, w: K.W - 88, h: 820 };
+  if (t < 15.9) {
+    drawTurkeyStage(mapBox, t, countVal, pctVal);
+  }
+
+  K.drawOutroCard(
+    ctx,
+    t,
+    15.5,
+    ASSETS.logo,
+    isEn ? "Map All 81 Provinces of Turkey" : "Türkiye'nin 81 İlini Haritana İşle",
+    isEn ? "Free 9:16 Story Card & QR Passport" : "Tek Tıkla 9:16 Hikaye Kartı & QR Pasaport",
+    isEn ? "🔗 Link in bio · Drop your /81 score!" : "🔗 Link biyografide · Sayını yoruma yaz!"
+  );
+
+  K.drawTopHUD(
+    ctx,
+    ASSETS.logo,
+    isEn ? `🇹🇷 ${countVal}/81 (${pctVal}%)` : `🇹🇷 ${countVal}/81 İl (%${pctVal})`,
+    "#34d399"
+  );
+
+  const h1 =
+    t >= 15.5
+      ? isEn
+        ? "HOW MANY / 81 FOR YOU? 👇"
+        : "SEN KAÇ İL GEZDİN? 👇"
+      : isEn
+      ? "TURKEY 81-CITY CHALLENGE 🇹🇷"
+      : "TÜRKİYE'DE KAÇ İL GEZDİN? 🇹🇷";
+  const h2 =
+    t >= 15.5
+      ? isEn
+        ? "COMMENT YOUR SCORE (E.G. 27/81)"
+        : "YORUMDA YAZ (ÖRN: 27/81)"
+      : isEn
+      ? "HOW MUCH OF TURKEY HAVE YOU SEEN?"
+      : "81 İLİN YÜZDE KAÇINI GEZDİN?";
+
+  K.drawHeadline(ctx, h1, h2, "#34d399");
+  K.drawMascots(
+    ctx,
+    t,
+    ASSETS,
+    activeDlg,
+    t >= 13.4 && t < 15.6,
+    isEn ? "🗺️ 81 Provinces · 169 City Guides · Free Story Card" : "🗺️ 81 İl Haritası · 169 Şehir Rehberi · Ücretsiz Kart"
+  );
+  K.drawDialogueBubble(ctx, t, activeDlg);
+};
+
+async function init() {
+  const [polyRes, logo, male, female] = await Promise.all([
+    fetch("/public/data/world-countries-simple.json").then((r) => r.json()),
+    K.loadImg("/public/icon.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-male-v2.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-female-v2.svg"),
+  ]);
+  ASSETS.polygons = polyRes;
+  ASSETS.logo = logo;
+  ASSETS.male = male;
+  ASSETS.female = female;
+  window.renderFrame(0);
+  window.__REEL_READY = true;
+}
+init();
+</script>
+</body>
+</html>

@@ -25,6 +25,7 @@ import {
 import { useTranslation } from "@/lib/i18n/context";
 import { TravelDealsBar } from "@/components/partners/travel-deals-bar";
 import { OfficialSocialLinks } from "@/components/social/official-social-links";
+import { AppStoreBadges } from "@/components/shared/app-store-badges";
 import { FeaturedTravelersStrip } from "@/components/landing/featured-travelers-strip";
 import type { PublicDestinationCard } from "@/lib/seo/destinations";
 import type { HomepageFeaturedTravelerDTO } from "@/lib/constants/social";
@@ -792,13 +793,16 @@ export function LandingView({ cities = [], featuredTravelers = [] }: LandingView
               <span>{isEn ? "Browse All Guides" : "Tüm Rehberleri Gör"}</span>
             </Link>
           </div>
+          <div className="pt-3 border-t border-white/10">
+            <AppStoreBadges isEn={isEn} variant="compact" align="center" />
+          </div>
         </div>
       </section>
 
       {/* Footer (Apple & Google Mağaza zorunlu yasal linkleri eksiksiz korunur) */}
       <footer className="relative z-10 border-t border-white/10 bg-slate-950 py-8 px-4 sm:px-6 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto space-y-5">
-          {/* Resmi @alltripx Sosyal Medya Kanalları */}
+          {/* Resmi @alltripx Sosyal Medya Kanalları & Mobil Uygulama */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-4 border-b border-white/5">
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-white text-sm">
@@ -809,6 +813,8 @@ export function LandingView({ cities = [], featuredTravelers = [] }: LandingView
             </div>
             <OfficialSocialLinks isEn={isEn} variant="footer" />
           </div>
+
+          <AppStoreBadges isEn={isEn} variant="compact" align="center" />
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-400">
             <button

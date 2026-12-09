@@ -90,3 +90,4 @@
 Herhangi bir ekip üyesi projeden ayrıldığında **aynı gün içinde**:
 1. GitHub Collaborator, GCP IAM, Google Search Console, Looker Studio, Google Play Console, App Store Connect, GoDaddy Delegate Access, YouTube Studio, Facebook Sayfa ve AllTripX `admin` yetkileri kaldırılır.
 2. Paylaşımlı parola kasasındaki mecraların (Instagram, X, Travelpayouts, ImprovMX, `.env` gizli anahtarları) parolaları yenilenir.
+

@@ -5604,3 +5604,62 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
 
 - Kullanıcının talebiyle kök dizinde **[NewEmployee.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/NewEmployee.md)** oluşturuldu: GitHub, GCP (Cloud Run/SQL/Logging/Scheduler), Google Search Console, Looker Studio (Google Data Studio), GA4/AdSense, Google Play Console, Apple App Store Connect, GoDaddy (Delegate Access), ImprovMX, Resend, Travelpayouts, GetYourGuide, AllTripX `/admin` ve tüm `@alltripx` sosyal kanalları için en az yetki prensipli güvenli paylaşım + onboarding & offboarding kontrol listeleri işlendi (Kural 7 gereği sıfır plaintext şifre).
 - **[RoadMap.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/RoadMap.md)** `2. İş Geliştirme` altına **Faz 2.5 (Ekip Genişletme, Güvenli Yetkilendirme & Looker Studio Canlı Pano)** eklendi.
+
+---
+
+## 124. Resmi AllTripX Maskotları (`Alex & Celine`) ve Yerel Video Stüdyosu (`marketing/videos/`, 2026-12-07)
+
+- **Resmi Maskot İkilisi (`marketing/mascots/`):** `public/icon.svg` palmiye geometrisi ve `#06b6d4 → #2563eb` marka gradyanı ile yetişkin gezgin oranlarında 60fps animasyon dostu 2D vektör maskotlar oluşturuldu ve kullanıcı onaylandı: **Alex** (`alltripx-mascot-male-v2.svg`) ve **Celine** (`alltripx-mascot-female-v2.svg`).
+- **AllTripX Yerel Video Stüdyosu (`marketing/videos/studio/`):**
+  - `encode_mp4.swift` (Apple Silicon AVFoundation donanım hızlandırmalı H.264 `1080×1920` + AAC MP4 kodlayıcı) ve `render_reel.mjs` (Headless Chrome CDP deterministik 30fps kare yakalayıcı + telifsiz tropikal-marimba müzik ve puan/yıldız efekt sentezleyici).
+- **Bölüm #1 — "Kaç Ülke Gezdin?" / "How Many Countries?" (`marketing/videos/video-01-kac-ulke-gezdin/`):**
+  - Türkçe: `alltripx-reel-01-alex-celine-tr.mp4` (`1080×1920`, 20 sn, 30fps, 17.1 MB)
+  - İngilizce: `alltripx-reel-01-alex-celine-en.mp4` (`1080×1920`, 20 sn, 30fps, 17.2 MB)
+  - İçerik: Alex & Celine interaktif kuyruklu konuşma baloncukları, gerçek 175-ülke Natural Earth haritası, İstanbul→Roma→Paris→Barselona→Atina→Londra rotası (`+50 P`), 5 canlı şehir check-in (`+100 P`) + mekan (`+2 P`), Celine canlı sayacı (`560 P / 5 Ülke`) ve `⭐ 1. Yıldız` konfetili kutlama.
+
+---
+
+## 125. Google Play Store Üretim Erişimi Başvurusu Gönderildi (2026-12-08 21:15)
+
+- 12+ kapalı testçinin 14/14 kesintisiz gün şartı tamamlanarak **2026-12-08 21:15** itibarıyla Google Play Console üzerinden **Üretim Erişimi (Production Access)** başvurusu gönderildi (`versionCode 4` test bulguları, `Adult 18+ / Not directed at children` hedef kitle, `0–10 bin` gerçekçi indirme beklentisi ve somut Samsung EXIF / mobil header / Esri harita / TR-EN çeviri iyileştirmeleri ile).
+- İnceleme süresi Google tarafından `≤ 7 gün` (çoğunlukla 1–3 gün) olarak belirtildi. Onay gelene kadar canlı `main` (`v2.12.1`) sürümü temiz tutulacaktır; onay gelir gelmez `alltripx-v1.0.0-b4-release.aab` Üretim kanalında yayınlanıp ardından `v2.13.0` (Ödül Cüzdanı + 4 Modlu QR Hikaye Kartı + Resmi `@alltripx` Sosyal Vitrin) canlıya alınacaktır.
+
+---
+
+## 126. Alex & Celine 4 Günlük Çift Dilli (TR + EN) Reel/Shorts Video Paketi (8 MP4, 2026-12-08)
+
+- Kullanıcının talebiyle (`"Sen Alex ve Celine 'in için 4 günlük İngilizce ve Türkçe farklı senaryolarla videolar hazırla onlar hazır olsun"`) ortak yayın kiti (`marketing/videos/studio/reel-kit.js`) ve çakışmasız paralel render altyapısı (`render_reel.mjs` dinamik serbest port tahsisi) üzerinden **4 farklı viral senaryo × 2 dil (TR `-tr.mp4` + EN `-en.mp4` = 8 adet `1080×1920` H.264/AAC MP4, 18 sn @ 24fps, %100 telifsiz özgün müzik & ses efektli)** üretildi ve tüm bölümlerin önizleme kareleri görsel kontrolden geçirildi:
+  1. **1. Gün — Türkiye 81 İl Meydan Okuması (`video-02-turkiye-81-il`):** Gerçek Türkiye haritası, 8 ikonik şehir pini, `34 / 81 İl (%42)` canlı ilerleme çubuğu (`alltripx-reel-02-turkiye-81-il-tr.mp4` & `-en.mp4`).
+  2. **2. Gün — Roma 2 Günlük Akıllı Yürüyüş Rotası (`video-03-roma-2-gun-rota`):** Geri dönmeden 1. Gün (Kolezyum→Forum→Trevi→Pantheon) & 2. Gün (Vatikan→Aziz Petrus→Sant'Angelo→Navona) haritası + adım sayacı + SS alınabilir zaman çizelgesi (`alltripx-reel-03-roma-rota-tr.mp4` & `-en.mp4`).
+  3. **3. Gün — Eski Fotoğraflardan 10 Saniyede Dünya Haritası (`video-04-fotograf-gps-harita`):** Canlı lazer EXIF GPS tarayıcısı, `%100 Cihazında Okunur · Sunucuya Yüklenmez 🔒` gizlilik kalkanı ve gerçek vektör dünya haritası (`alltripx-reel-04-foto-gps-tr.mp4` & `-en.mp4`).
+  4. **4. Gün — Uçuşun 3 Saat Rötar Yaptıysa 600€ Tazminat Hakkı (`video-05-ucus-rotar-tazminat`):** IST→CDG uçuş panosu, `€250 / €400 / €600` EC261 kademe kartları ve son 3 yıl kontrol hatırlatması (`alltripx-reel-05-rotar-tazminat-tr.mp4` & `-en.mp4`).
+- Tüm 8 video için YouTube Shorts başlıkları, Instagram/Facebook Reels açıklamaları, X link-siz ana tweet + yanıt linki ve kapak karesi saniyelerini içeren kopyala-yapıştır rehberi **[marketing/videos/PUBLISH_CALENDAR.md](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/marketing/videos/PUBLISH_CALENDAR.md)** dosyasına işlendi.
+
+---
+
+## 127. Google Play Store Üretim Erişimi Onayı ve `versionCode 4` Üretim Yayını Gönderimi (2026-12-09 20:28)
+
+- **Üretim Erişimi Onayı:** 2026-12-08 21:15'te gönderilen Google Play Üretim Erişimi (Production Access) başvurusu **24 saatten kısa sürede ilk seferde onaylandı** (`Tebrikler! Uygulamanıza Google Play üretim erişimi verildi`).
+- **Üretim Sürümü Yüklemesi:** Kapalı testteki eski `Sürüm 3 (23 Kas)` yerine kasadaki en güncel Samsung Galeri 3 katmanlı EXIF GPS okuyuculu **`alltripx-v1.0.0-b4-release.aab` (`versionCode 4`, 25 Kas)** doğrudan **Üretim (Production)** kanalına tüm ülkeler için `tr-TR` ve `en-US` sürüm notlarıyla yüklenerek mağaza incelemesine gönderildi (`com.alltripx.app`).
+- **Sıradaki Adım:** Google Play mağaza durumu **"Yayında (Available on Google Play)"** olduğunda (`https://play.google.com/store/apps/details?id=com.alltripx.app`) canlı `alltripx.com` `v2.13.0` sürümüne yükseltilecek ve mağaza indirme linki tüm web/sosyal kanallara eklenecektir.
+
+---
+
+## 128. Google Play & Apple App Store (Yakında → Env ile Anında Aktif) Mağaza İndirme Rozetleri (`feature/v2.13-social-showcase`, 2026-12-09)
+
+- **Merkezi Konfigürasyon ([lib/constants/app-stores.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/constants/app-stores.ts)):**
+  - Google Play varsayılan olarak resmi `com.alltripx.app` (`https://play.google.com/store/apps/details?id=com.alltripx.app`) bağlantısıyla aktif; `NEXT_PUBLIC_ANDROID_STORE_URL` ile yönetilebilir.
+  - Apple App Store (`NEXT_PUBLIC_IOS_APP_STORE_URL`) boşken zarif `Yakında / Coming Soon` durumunda görünür (kırık link yerine Safari "Ana Ekrana Ekle" bilgi kartı açar); ~15 Aralık sonrası Apple onayı geldiğinde yalnızca env değişkeni girilerek kod değişikliği gerektirmeden aktif indirme linkine dönüşür.
+  - Resmi alan adı ve HTTPS doğrulaması (`sanitizeStoreUrl` — `play.google.com` / `apps.apple.com` dışı ve XSS protokolleri reddedilir).
+  - **Apple App Store Guideline 2.3.10 Koruması:** `isCapacitorNativeEnvironment()` algılamasıyla uygulama Android/iOS native kabuk içinden açıldığında dış mağaza rozetleri otomatik gizlenir (`return null`).
+- **Çift Dilli (TR/EN) & Kural 13 Uyumlu Bileşen ([components/shared/app-store-badges.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/shared/app-store-badges.tsx)):**
+  - `compact` ve `banner` varyantları, harici CDN bağımlılığı olmayan yerel Google Play + Apple SVG ikonları, `flex-wrap`, sıfır yatay kaydırma, min `48px` dokunma hedefi.
+  - 4 yüksek dönüşümlü herkese açık sayfaya entegre edildi: [components/landing/landing-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/landing/landing-view.tsx) (alt CTA + footer), [components/public/city-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/city-guide-view.tsx), [components/public/place-guide-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/place-guide-view.tsx) ve [components/public/public-traveler-profile-view.tsx](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/components/public/public-traveler-profile-view.tsx).
+- **SEO & Çevre Değişkeni Disiplini (Kural 9):**
+  - [.env.example](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/.env.example) içine `NEXT_PUBLIC_ANDROID_STORE_URL` ve `NEXT_PUBLIC_IOS_APP_STORE_URL` şablonları eklendi.
+  - [lib/seo/slugs.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/lib/seo/slugs.ts) içindeki `buildWebsiteJsonLd()` grafına Schema.org `MobileApplication` düğümü (`TravelApplication`, ücretsiz `price: "0"`, `downloadUrl` / `installUrl`, iOS onaylandığında otomatik `Android, iOS`) eklendi.
+- **Kalite Kapısı (Kural 12):**
+  - `npx tsc --noEmit`: **0 hata**
+  - [scripts/test_app_store_badges.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_app_store_badges.ts): **17 / 17 PASS**
+  - [scripts/test_seo_destinations.ts](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/scripts/test_seo_destinations.ts): **54 / 54 PASS**
+  - `DATABASE_URL="" npm run build`: **0 hata** (tam prodüksiyon derlemesi başarılı).

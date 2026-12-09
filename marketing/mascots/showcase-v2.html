@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1600px;
+    height: 960px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 25% 20%, rgba(6, 182, 212, 0.2), transparent 46%),
+                radial-gradient(circle at 75% 25%, rgba(37, 99, 235, 0.22), transparent 48%),
+                radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14), transparent 50%),
+                #060d1b;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 34px 56px 28px;
+    position: relative;
+  }
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand img {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(6, 182, 212, 0.35);
+  }
+  .brand-text h1 {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .brand-text h1 span { color: #22d3ee; }
+  .brand-text p {
+    font-size: 14px;
+    color: #94a3b8;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 10px 18px;
+    border-radius: 999px;
+  }
+  .swatch-label { font-size: 12px; font-weight: 700; color: #cbd5e1; margin-right: 4px; }
+  .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.65);
+  }
+  .stage {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: center;
+    margin: 18px 0;
+  }
+  .card {
+    height: 100%;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.45) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.26);
+    border-radius: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px 22px;
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: -110px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.18), transparent 65%);
+    pointer-events: none;
+  }
+  .card img {
+    width: 620px;
+    height: 660px;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    margin-top: -10px;
+  }
+  .badge-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: -8px;
+  }
+  .name-pill {
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #06b6d4, #2563eb);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.35);
+  }
+  .role-pill {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+  }
+  .footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+  .footer strong { color: #38bdf8; }
+</style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="header">
+    <div class="brand">
+      <img src="../../public/icon.svg" alt="AllTripX Logo" />
+      <div class="brand-text">
+        <h1>All<span>TripX</span> — Resmi Maskot İkilisi (Taslak v2 · Yetişkin Stil)</h1>
+        <p>Yetişkin gezgin oranları · Temiz ön ceket (çanta arkada) · Palmiye kıvrımlı saç &amp; #06b6d4 → #2563eb marka DNA'sı</p>
+      </div>
+    </div>
+    <div class="swatches">
+      <span class="swatch-label">Marka Paleti:</span>
+      <span class="dot" style="background:#06b6d4"></span>
+      <span class="dot" style="background:#2563eb"></span>
+      <span class="dot" style="background:#10b981"></span>
+      <span class="dot" style="background:#f59e0b"></span>
+      <span class="dot" style="background:#ffffff"></span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="card">
+      <img src="./alltripx-mascot-male-v2.svg" alt="Alex — AllTripX Gezgin Maskotu" />
+      <div class="badge-row">
+        <span class="name-pill">🌴 Alex</span>
+        <span class="role-pill">Yetişkin Oran · Temiz Ceket · Harita Pini</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="./alltripx-mascot-female-v2.svg" alt="Celine — AllTripX Gezgin Maskotu" />
+      <div class="badge-row">
+        <span class="name-pill">🌴 Celine</span>
+        <span class="role-pill">Yetişkin Oran · Palmiye Toka · Canlı Harita</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span><strong>v2 Güncellemesi:</strong> Daha olgun/yetişkin yüz &amp; vücut oranları, arkaya alınmış çanta ve sadeleşmiş göğüs logosu</span>
+    <span>alltripx.com · @alltripx</span>
+  </div>
+</body>
+</html>
+

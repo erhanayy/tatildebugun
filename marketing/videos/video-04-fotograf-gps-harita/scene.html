@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, canvas { width: 1080px; height: 1920px; overflow: hidden; display: block; background: #060d1b; }
+</style>
+<script src="../studio/reel-kit.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const K = window.ReelKit;
+const LANG = K.getLang();
+const isEn = LANG === "en";
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const ASSETS = { polygons: null, logo: null, male: null, female: null };
+
+const PHOTOS = [
+  { iso: "IT", flag: "🇮🇹", city: isEn ? "Rome" : "Roma", icon: "🏛️", gps: "41.89°N, 12.49°E", lat: 41.90, lng: 12.50, t: 3.5, grad: ["#f59e0b", "#b45309"] },
+  { iso: "FR", flag: "🇫🇷", city: "Paris", icon: "🗼", gps: "48.85°N, 2.29°E", lat: 48.86, lng: 2.35, t: 5.1, grad: ["#38bdf8", "#1d4ed8"] },
+  { iso: "TR", flag: "🇹🇷", city: isEn ? "Cappadocia" : "Kapadokya", icon: "🎈", gps: "38.64°N, 34.83°E", lat: 38.64, lng: 34.83, t: 6.7, grad: ["#f97316", "#be123c"] },
+  { iso: "JP", flag: "🇯🇵", city: "Tokyo", icon: "⛩️", gps: "35.67°N, 139.65°E", lat: 35.68, lng: 139.69, t: 8.3, grad: ["#ec4899", "#7e22ce"] },
+  { iso: "GB", flag: "🇬🇧", city: isEn ? "London" : "Londra", icon: "🎡", gps: "51.50°N, 0.12°W", lat: 51.51, lng: -0.13, t: 9.9, grad: ["#10b981", "#0f766e"] },
+];
+
+const DIALOGUES = isEn
+  ? [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["I have hundreds of old travel photos —", "logging them one by one takes forever! 😩"] },
+      { start: 3.2, end: 6.4, speaker: "celine", lines: ["AllTripX reads your photos' EXIF GPS", "and builds your world map in 10s! ✨"] },
+      { start: 6.4, end: 9.6, speaker: "alex", lines: ["Wait — does it upload my private", "gallery photos to a server?! 🤔"] },
+      { start: 9.6, end: 13.0, speaker: "celine", lines: ["NEVER! 100% scanned on your device —", "zero photos ever leave your phone! 🔒"] },
+      { start: 13.0, end: 15.5, speaker: "alex", lines: ["5 countries mapped in 10 seconds,", "totally private & super fast! 🙌"] },
+      { start: 15.5, end: 18.0, speaker: "celine", lines: ["Select your old vacation photos &", "see your world map! 👉 alltripx.com"] },
+    ]
+  : [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["Telefonumda yüzlerce tatil fotoğrafı var,", "tek tek haritaya işlemek çok zor! 😩"] },
+      { start: 3.2, end: 6.4, speaker: "celine", lines: ["AllTripX fotoğrafların GPS verisini", "10 saniyede okuyup haritanı çıkarıyor! ✨"] },
+      { start: 6.4, end: 9.6, speaker: "alex", lines: ["Bekle — özel fotoğraflarımı", "sunucuya mı yüklüyor yani? 🤔"] },
+      { start: 9.6, end: 13.0, speaker: "celine", lines: ["ASLA! %100 telefonunun içinde okunur,", "tek kare bile sunucuya gitmez! 🔒"] },
+      { start: 13.0, end: 15.5, speaker: "alex", lines: ["5 ülke 10 saniyede haritamda —", "hem pratik hem tamamen güvenli! 🙌"] },
+      { start: 15.5, end: 18.0, speaker: "celine", lines: ["Eski tatil fotoğraflarını seç,", "dünya haritanı hemen gör! 👉 alltripx.com"] },
+    ];
+
+window.__REEL_CHIMES = [
+  { t: 3.5, kind: "point" },
+  { t: 5.1, kind: "point" },
+  { t: 6.7, kind: "point" },
+  { t: 8.3, kind: "point" },
+  { t: 9.9, kind: "point" },
+  { t: 12.2, kind: "star" },
+];
+
+function projectWorld(lat, lng, box) {
+  // Focused Eurasia + Atlantic + East Asia view (-20..155 lng, 10..68 lat)
+  const minLng = -18, maxLng = 152;
+  const minLat = 8, maxLat = 68;
+  const x = box.x + ((lng - minLng) / (maxLng - minLng)) * box.w;
+  const y = box.y + ((maxLat - lat) / (maxLat - minLat)) * box.h;
+  return { x, y };
+}
+
+function drawPhotoGpsStage(box, t) {
+  ctx.save();
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.clip();
+
+  const bg = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+  bg.addColorStop(0, "#081426");
+  bg.addColorStop(0.55, "#0b1e38");
+  bg.addColorStop(1, "#06101f");
+  ctx.fillStyle = bg;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+
+  // 1) ÜST BÖLÜM: Galeri Fotoğraf Kartları + Lazer EXIF Tarayıcı
+  const stripX = box.x + 26;
+  const stripY = box.y + 24;
+  const stripW = box.w - 52;
+  const stripH = 266;
+
+  K.roundRectPath(ctx, stripX, stripY, stripW, stripH, 28);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Galeri başlık satırı
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 24px -apple-system, sans-serif";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(isEn ? "📱 Camera Roll · EXIF GPS Scan" : "📱 Galeri · EXIF GPS Tarayıcı", stripX + 24, stripY + 32);
+
+  const scannedCount = PHOTOS.filter((p) => t >= p.t).length;
+  ctx.textAlign = "right";
+  ctx.fillStyle = scannedCount > 0 ? "#34d399" : "#38bdf8";
+  ctx.fillText(
+    isEn ? `${scannedCount} / 5 GPS Found` : `${scannedCount} / 5 GPS Bulundu`,
+    stripX + stripW - 24,
+    stripY + 32
+  );
+
+  // 5 Fotoğraf kartı
+  const gap = 14;
+  const cardW = (stripW - 48 - gap * 4) / 5;
+  const cardY = stripY + 62;
+  const cardH = 184;
+
+  for (let i = 0; i < PHOTOS.length; i++) {
+    const p = PHOTOS[i];
+    const cx = stripX + 24 + i * (cardW + gap);
+    const scanned = t >= p.t;
+    const dt = t - p.t;
+    const pop = scanned ? K.easeOutBack(K.clamp(dt / 0.3)) : 1;
+
+    ctx.save();
+    ctx.translate(cx + cardW / 2, cardY + cardH / 2);
+    if (scanned && dt < 0.4) {
+      const s = 1 + (pop - 1) * 0.14;
+      ctx.scale(s, s);
+    }
+    ctx.translate(-(cx + cardW / 2), -(cardY + cardH / 2));
+
+    K.roundRectPath(ctx, cx, cardY, cardW, cardH, 20);
+    const cg = ctx.createLinearGradient(cx, cardY, cx, cardY + cardH);
+    cg.addColorStop(0, scanned ? p.grad[0] : "#1e293b");
+    cg.addColorStop(1, scanned ? p.grad[1] : "#0f172a");
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.strokeStyle = scanned ? "#34d399" : "rgba(148, 163, 184, 0.25)";
+    ctx.lineWidth = scanned ? 3.5 : 2;
+    ctx.stroke();
+
+    // Foto ikonu
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "58px -apple-system, sans-serif";
+    ctx.fillText(p.icon, cx + cardW / 2, cardY + 64);
+
+    // Şehir adı
+    ctx.font = "900 21px -apple-system, sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(`${p.flag} ${p.city}`, cx + cardW / 2, cardY + 124);
+
+    // Alt GPS hapı
+    K.roundRectPath(ctx, cx + 8, cardY + 144, cardW - 16, 30, 10);
+    ctx.fillStyle = scanned ? "rgba(4, 47, 46, 0.92)" : "rgba(2, 6, 23, 0.72)";
+    ctx.fill();
+    ctx.font = "800 14px -apple-system, sans-serif";
+    ctx.fillStyle = scanned ? "#6ee7b7" : "#64748b";
+    ctx.fillText(scanned ? `✓ ${p.gps}` : "EXIF •••", cx + cardW / 2, cardY + 159);
+
+    ctx.restore();
+  }
+
+  // Canlı Lazer Tarama Çizgisi (t=3.0..11.0 arası kartlar üstünde gezer)
+  if (t >= 2.8 && t <= 11.2) {
+    const scanProg = K.clamp((t - 2.8) / 8.0);
+    const lx = K.lerp(stripX + 24, stripX + stripW - 24, scanProg);
+    ctx.save();
+    const lg = ctx.createLinearGradient(lx - 44, 0, lx + 44, 0);
+    lg.addColorStop(0, "rgba(34, 211, 238, 0)");
+    lg.addColorStop(0.5, "rgba(34, 211, 238, 0.45)");
+    lg.addColorStop(1, "rgba(34, 211, 238, 0)");
+    ctx.fillStyle = lg;
+    ctx.fillRect(lx - 44, cardY - 6, 88, cardH + 12);
+
+    ctx.strokeStyle = "#22d3ee";
+    ctx.lineWidth = 4;
+    ctx.shadowColor = "#22d3ee";
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.moveTo(lx, cardY - 6);
+    ctx.lineTo(lx, cardY + cardH + 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 2) ORTA GİZLİLİK KALKANI BANDI (100% On-Device)
+  const shieldY = stripY + stripH + 18;
+  const shieldHighlight = t >= 9.6 ? 1 : 0;
+  K.roundRectPath(ctx, stripX, shieldY, stripW, 56, 20);
+  ctx.fillStyle = shieldHighlight ? "rgba(6, 78, 59, 0.92)" : "rgba(15, 23, 42, 0.9)";
+  ctx.fill();
+  ctx.strokeStyle = shieldHighlight ? "#34d399" : "rgba(52, 211, 153, 0.45)";
+  ctx.lineWidth = shieldHighlight ? 3.5 : 2;
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 24px -apple-system, sans-serif";
+  ctx.fillStyle = "#6ee7b7";
+  ctx.fillText(
+    isEn
+      ? "🔒 100% On-Device EXIF Reader · Photos NEVER Uploaded"
+      : "🔒 %100 Cihazında Okunur · Fotoğraflar Sunucuya YÜKLENMEZ",
+    box.x + box.w / 2,
+    shieldY + 28
+  );
+
+  // 3) ALT BÖLÜM: Gerçek Vektör Dünya Haritası (Otomatik Boyanan Ülkeler!)
+  const mapBox = { x: stripX, y: shieldY + 72, w: stripW, h: box.y + box.h - (shieldY + 72) - 24 };
+  ctx.save();
+  K.roundRectPath(ctx, mapBox.x, mapBox.y, mapBox.w, mapBox.h, 28);
+  ctx.clip();
+
+  ctx.fillStyle = "#071324";
+  ctx.fillRect(mapBox.x, mapBox.y, mapBox.w, mapBox.h);
+
+  // Grid
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+  ctx.lineWidth = 1.2;
+  for (let gx = mapBox.x; gx < mapBox.x + mapBox.w; gx += 68) {
+    ctx.beginPath(); ctx.moveTo(gx, mapBox.y); ctx.lineTo(gx, mapBox.y + mapBox.h); ctx.stroke();
+  }
+  for (let gy = mapBox.y; gy < mapBox.y + mapBox.h; gy += 68) {
+    ctx.beginPath(); ctx.moveTo(mapBox.x, gy); ctx.lineTo(mapBox.x + mapBox.w, gy); ctx.stroke();
+  }
+
+  const unlockedMap = new Set(PHOTOS.filter((p) => t >= p.t).map((p) => p.iso));
+
+  if (ASSETS.polygons) {
+    for (const [iso, rings] of Object.entries(ASSETS.polygons)) {
+      const isUnlocked = unlockedMap.has(iso);
+      for (const ring of rings) {
+        ctx.beginPath();
+        let anyIn = false;
+        for (let i = 0; i < ring.length; i++) {
+          const pt = projectWorld(ring[i][1], ring[i][0], mapBox);
+          if (pt.x >= mapBox.x - 120 && pt.x <= mapBox.x + mapBox.w + 120 && pt.y >= mapBox.y - 120 && pt.y <= mapBox.y + mapBox.h + 120) {
+            anyIn = true;
+          }
+          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        if (!anyIn) continue;
+        ctx.closePath();
+        if (isUnlocked) {
+          ctx.fillStyle = "#10b981";
+          ctx.shadowColor = "rgba(16, 185, 129, 0.55)";
+          ctx.shadowBlur = 16;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#a7f3d0";
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#152742";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // Harita üzerinde pinler + ışın bağlantıları
+  const activePhotos = PHOTOS.filter((p) => t >= p.t);
+  if (activePhotos.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(34, 211, 238, 0.7)";
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -t * 36;
+    ctx.beginPath();
+    activePhotos.forEach((p, idx) => {
+      const pt = projectWorld(p.lat, p.lng, mapBox);
+      if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  for (let i = 0; i < PHOTOS.length; i++) {
+    const p = PHOTOS[i];
+    if (t < p.t) continue;
+    const dt = t - p.t;
+    const pt = projectWorld(p.lat, p.lng, mapBox);
+    const sc = K.easeOutBack(K.clamp(dt / 0.35));
+
+    if (dt < 1.1) {
+      const rp = dt / 1.1;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 10 + rp * 54, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(52, 211, 153, ${1 - rp})`;
+      ctx.lineWidth = 4 * (1 - rp);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.scale(sc, sc);
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    const lbl = `${p.flag} ${p.city}`;
+    ctx.font = "800 18px -apple-system, sans-serif";
+    const tw = ctx.measureText(lbl).width;
+    const dy = p.iso === "FR" ? -14 : p.iso === "IT" ? 18 : p.iso === "GB" ? -42 : 18;
+    const dx = p.iso === "GB" ? -32 : p.iso === "FR" ? 66 : p.iso === "JP" ? -30 : 0;
+    K.roundRectPath(ctx, dx - tw / 2 - 10, dy, tw + 20, 28, 14);
+    ctx.fillStyle = "rgba(6, 13, 27, 0.94)";
+    ctx.fill();
+    ctx.strokeStyle = "#34d399";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(lbl, dx, dy + 14);
+    ctx.restore();
+  }
+
+  ctx.restore();
+  K.roundRectPath(ctx, mapBox.x, mapBox.y, mapBox.w, mapBox.h, 28);
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.3)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.restore();
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+window.renderFrame = function renderFrame(t) {
+  K.drawBackdrop(ctx, "rgba(6, 182, 212, 0.24)");
+  const activeDlg = DIALOGUES.find((d) => t >= d.start && t < d.end) || null;
+  const scannedCount = PHOTOS.filter((p) => t >= p.t).length;
+  const stageBox = { x: 44, y: 326, w: K.W - 88, h: 820 };
+
+  if (t < 15.9) drawPhotoGpsStage(stageBox, t);
+
+  K.drawOutroCard(
+    ctx,
+    t,
+    15.5,
+    ASSETS.logo,
+    isEn ? "Turn Old Photos Into a World Map" : "Eski Fotoğraflardan Dünya Haritanı Çıkar",
+    isEn ? "100% On-Device EXIF · Zero Uploads 🔒" : "%100 Cihazında Okunur · Sunucuya Yüklenmez 🔒",
+    isEn ? "🔗 Try free at alltripx.com · Link in bio!" : "🔗 Ücretsiz dene · Link biyografide!"
+  );
+
+  K.drawTopHUD(
+    ctx,
+    ASSETS.logo,
+    isEn ? `🔒 ${scannedCount}/5 Mapped · Private` : `🔒 ${scannedCount}/5 Ülke · Gizli`,
+    "#22d3ee"
+  );
+
+  const h1 =
+    t >= 15.5
+      ? isEn
+        ? "MAP YOUR PHOTOS IN 10s! 📸"
+        : "10 SANİYEDE HARİTANI ÇIKAR! 📸"
+      : isEn
+      ? "PHOTOS → WORLD MAP IN 10s 📸"
+      : "FOTOĞRAFTAN DÜNYA HARİTASI 📸";
+  const h2 =
+    t >= 15.5
+      ? isEn
+        ? "100% ON-DEVICE · ZERO UPLOADS 🔒"
+        : "%100 CİHAZINDA · SUNUCUYA GİTMEZ 🔒"
+      : isEn
+      ? "EXIF GPS MAGIC · 100% PRIVATE 🔒"
+      : "EXIF GPS SİHRİ · %100 GİZLİ 🔒";
+
+  K.drawHeadline(ctx, h1, h2, "#22d3ee");
+  K.drawMascots(
+    ctx,
+    t,
+    ASSETS,
+    activeDlg,
+    t >= 13.0 && t < 15.5,
+    isEn ? "📸 Instant EXIF Map · 🔒 Zero Server Uploads · Free" : "📸 Anında EXIF Harita · 🔒 Sunucuya Yüklenmez · Ücretsiz"
+  );
+  K.drawDialogueBubble(ctx, t, activeDlg);
+};
+
+async function init() {
+  const [polyRes, logo, male, female] = await Promise.all([
+    fetch("/public/data/world-countries-simple.json").then((r) => r.json()),
+    K.loadImg("/public/icon.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-male-v2.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-female-v2.svg"),
+  ]);
+  ASSETS.polygons = polyRes;
+  ASSETS.logo = logo;
+  ASSETS.male = male;
+  ASSETS.female = female;
+  window.renderFrame(0);
+  window.__REEL_READY = true;
+}
+init();
+</script>
+</body>
+</html>
+

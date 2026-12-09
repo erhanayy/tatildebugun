@@ -16,6 +16,7 @@ import {
 import { useTranslation } from "@/lib/i18n/context";
 import type { PublicTravelerProfileData } from "@/lib/seo/public-profile";
 import { PublicHeader } from "./public-header";
+import { AppStoreBadges } from "@/components/shared/app-store-badges";
 
 const PublicTravelerMap = dynamic(
   () => import("./public-traveler-map").then((m) => m.PublicTravelerMap),
@@ -267,6 +268,9 @@ export function PublicTravelerProfileView({ profile }: PublicTravelerProfileView
               <Compass className="w-4 h-4 text-cyan-400" />
               <span>{isEn ? "Browse City Guides" : "Şehir Rehberlerini Keşfet"}</span>
             </Link>
+          </div>
+          <div className="pt-3 border-t border-white/10">
+            <AppStoreBadges isEn={isEn} variant="compact" align="center" />
           </div>
         </section>
       </main>

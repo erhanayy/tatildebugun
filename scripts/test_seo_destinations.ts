@@ -101,10 +101,11 @@ async function main() {
 
   const webLd = buildWebsiteJsonLd();
   assert(
-    webLd["@graph"].length === 2 &&
+    webLd["@graph"].length === 3 &&
       webLd["@graph"][0]["@type"] === "Organization" &&
-      webLd["@graph"][1]["@type"] === "WebSite",
-    "Ana sayfa JSON-LD Organization + WebSite (+ SearchAction) şemasını üretiyor"
+      webLd["@graph"][1]["@type"] === "WebSite" &&
+      webLd["@graph"][2]["@type"] === "MobileApplication",
+    "Ana sayfa JSON-LD Organization + WebSite (+ SearchAction) + MobileApplication şemasını üretiyor"
   );
 
   // 4. Kullanıcı Adı Normalizasyonu & Wave 1 Katalog Kontrolü

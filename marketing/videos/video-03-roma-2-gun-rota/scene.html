@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, canvas { width: 1080px; height: 1920px; overflow: hidden; display: block; background: #060d1b; }
+</style>
+<script src="../studio/reel-kit.js"></script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const K = window.ReelKit;
+const LANG = K.getLang();
+const isEn = LANG === "en";
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const ASSETS = { logo: null, male: null, female: null };
+
+// Roma 2 Günlük Akıllı Yürüyüş Rotası (Gerçek yürüyüş sırası — sıfır geri dönüş!)
+const DAY1 = [
+  { num: 1, name: isEn ? "Colosseum" : "Kolezyum", time: "09:00", icon: "🏛️", x: 0.80, y: 0.72, lblPos: "bottom", t: 3.6 },
+  { num: 2, name: isEn ? "Roman Forum" : "Roma Forumu", time: "11:00", icon: "🏺", x: 0.56, y: 0.60, lblPos: "bottom", t: 4.9 },
+  { num: 3, name: isEn ? "Trevi Fountain" : "Trevi Çeşmesi", time: "14:00", icon: "⛲", x: 0.50, y: 0.24, lblPos: "top", t: 6.2 },
+  { num: 4, name: "Pantheon", time: "16:30", icon: "🕍", x: 0.20, y: 0.48, lblPos: "bottom", t: 7.5 },
+];
+
+const DAY2 = [
+  { num: 1, name: isEn ? "Vatican Museums" : "Vatikan Müzeleri", time: "09:00", icon: "🎨", x: 0.20, y: 0.26, lblPos: "top", t: 9.4 },
+  { num: 2, name: isEn ? "St. Peter's" : "Aziz Petrus", time: "11:30", icon: "⛪", x: 0.26, y: 0.64, lblPos: "bottom", t: 10.6 },
+  { num: 3, name: "Castel Sant'Angelo", time: "14:00", icon: "🏰", x: 0.56, y: 0.28, lblPos: "top", t: 11.8 },
+  { num: 4, name: "Piazza Navona", time: "16:30", icon: "🍝", x: 0.78, y: 0.64, lblPos: "bottom", t: 13.0 },
+];
+
+const DIALOGUES = isEn
+  ? [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["I have 2 days in Rome and I'm lost", "on the map — where do I start? 😵"] },
+      { start: 3.2, end: 6.4, speaker: "celine", lines: ["Don't backtrack! Day 1 in AllTripX:", "Colosseum → Forum → Trevi → Pantheon! 🚶"] },
+      { start: 6.4, end: 9.2, speaker: "alex", lines: ["All in one straight walking loop —", "16,500 steps with zero wasted time! 🔥"] },
+      { start: 9.2, end: 12.8, speaker: "celine", lines: ["And Day 2: Vatican → St. Peter's →", "Sant'Angelo → Piazza Navona! 🇮🇹✨"] },
+      { start: 12.8, end: 15.4, speaker: "alex", lines: ["8 iconic sights in 2 days — saved!", "And it's completely free?! 🙌"] },
+      { start: 15.4, end: 18.0, speaker: "celine", lines: ["Save this for your Rome trip! 🔖", "169 free city routes on AllTripX!"] },
+    ]
+  : [
+      { start: 0.3, end: 3.2, speaker: "alex", lines: ["Roma'ya 2 günlüğüne gidiyorum ama", "nereden başlayacağım, kayboldum! 😵"] },
+      { start: 3.2, end: 6.4, speaker: "celine", lines: ["Hiç yorulma! 1. Gün tek çizgi rota:", "Kolezyum → Forum → Trevi → Pantheon! 🚶"] },
+      { start: 6.4, end: 9.2, speaker: "alex", lines: ["Geri dönmeden 16.500 adımda", "Antik Roma bitiyor mu?! Müthiş! 🔥"] },
+      { start: 9.2, end: 12.8, speaker: "celine", lines: ["2. Gün de hazır: Vatikan → Aziz Petrus", "→ Sant'Angelo → Piazza Navona! 🇮🇹✨"] },
+      { start: 12.8, end: 15.4, speaker: "alex", lines: ["2 günde 8 ikonik mekan — kaydettim!", "Üstelik tamamen ücretsiz mi?! 🙌"] },
+      { start: 15.4, end: 18.0, speaker: "celine", lines: ["Roma'ya giderken lazım olur, KAYDET! 🔖", "169 şehir rotası AllTripX'te!"] },
+    ];
+
+window.__REEL_CHIMES = [
+  { t: 3.6, kind: "point" },
+  { t: 6.2, kind: "point" },
+  { t: 9.4, kind: "point" },
+  { t: 13.0, kind: "star" },
+];
+
+function drawRomeStage(box, t) {
+  const isDay2 = t >= 9.0;
+  const stops = isDay2 ? DAY2 : DAY1;
+  const accent = isDay2 ? "#38bdf8" : "#34d399";
+
+  ctx.save();
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.clip();
+
+  // Koyu şehir haritası arka planı
+  const bg = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+  bg.addColorStop(0, "#0b1526");
+  bg.addColorStop(1, "#07101f");
+  ctx.fillStyle = bg;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+
+  // Stilize Roma sokakları & Tiber Nehri kıvrımı
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 14; i++) {
+    ctx.beginPath();
+    ctx.moveTo(box.x + i * 85 - 80, box.y);
+    ctx.lineTo(box.x + i * 85 + 140, box.y + box.h);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(box.x, box.y + i * 70);
+    ctx.lineTo(box.x + box.w, box.y + i * 70 - 60);
+    ctx.stroke();
+  }
+
+  // Tiber Nehri (yumuşak koyu mavi kıvrım)
+  ctx.save();
+  ctx.strokeStyle = "rgba(14, 165, 233, 0.24)";
+  ctx.lineWidth = 34;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(box.x + box.w * 0.44, box.y - 20);
+  ctx.bezierCurveTo(
+    box.x + box.w * 0.34, box.y + box.h * 0.28,
+    box.x + box.w * 0.48, box.y + box.h * 0.56,
+    box.x + box.w * 0.28, box.y + box.h + 20
+  );
+  ctx.stroke();
+  ctx.restore();
+
+  // Üst Gün Sekmeleri (1. Gün / 2. Gün)
+  const tabY = box.y + 24;
+  K.roundRectPath(ctx, box.x + 28, tabY, 330, 56, 20);
+  ctx.fillStyle = !isDay2 ? "#10b981" : "rgba(15, 23, 42, 0.85)";
+  ctx.fill();
+  ctx.font = "900 24px -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = !isDay2 ? "#022c22" : "#94a3b8";
+  ctx.fillText(isEn ? "DAY 1 · Ancient Rome" : "1. GÜN · Antik Roma", box.x + 193, tabY + 28);
+
+  K.roundRectPath(ctx, box.x + 374, tabY, 330, 56, 20);
+  ctx.fillStyle = isDay2 ? "#38bdf8" : "rgba(15, 23, 42, 0.85)";
+  ctx.fill();
+  ctx.fillStyle = isDay2 ? "#041320" : "#94a3b8";
+  ctx.fillText(isEn ? "DAY 2 · Vatican" : "2. GÜN · Vatikan", box.x + 539, tabY + 28);
+
+  // Adım sayacı rozeti
+  K.roundRectPath(ctx, box.x + box.w - 246, tabY, 218, 56, 20);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "900 23px -apple-system, sans-serif";
+  ctx.fillText(isDay2 ? "👣 15.2k" : "👣 16.5k", box.x + box.w - 137, tabY + 28);
+
+  // Yürüyüş rotası çizgisi
+  const mapArea = { x: box.x + 36, y: box.y + 106, w: box.w - 72, h: 430 };
+  const visibleStops = stops.filter((s) => t >= s.t);
+  if (visibleStops.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 7;
+    ctx.setLineDash([16, 12]);
+    ctx.lineDashOffset = -t * 40;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    visibleStops.forEach((s, idx) => {
+      const sx = mapArea.x + s.x * mapArea.w;
+      const sy = mapArea.y + s.y * mapArea.h;
+      if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Durak balonları (harita üstü)
+  for (const s of stops) {
+    if (t < s.t) continue;
+    const dt = t - s.t;
+    const sc = K.easeOutBack(K.clamp(dt / 0.35));
+    const sx = mapArea.x + s.x * mapArea.w;
+    const sy = mapArea.y + s.y * mapArea.h;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(sc, sc);
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 18;
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.font = "900 26px -apple-system, sans-serif";
+    ctx.fillStyle = "#041320";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(s.num), 0, 1);
+
+    ctx.font = "800 22px -apple-system, sans-serif";
+    const lbl = `${s.icon} ${s.name}`;
+    const tw = ctx.measureText(lbl).width;
+    const ly = s.lblPos === "top" ? -70 : 34;
+    K.roundRectPath(ctx, -tw / 2 - 14, ly, tw + 28, 36, 18);
+    ctx.fillStyle = "rgba(6, 13, 27, 0.94)";
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(lbl, 0, ly + 18);
+    ctx.restore();
+  }
+
+  // Alt Zaman Çizelgesi Kartları (4 durak — izleyici SS alıp kaydedebilir!)
+  const listY = box.y + box.h - 246;
+  for (let i = 0; i < stops.length; i++) {
+    const s = stops[i];
+    const active = t >= s.t;
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const cw = (box.w - 84) / 2;
+    const cx = box.x + 28 + col * (cw + 28);
+    const cy = listY + row * 112;
+
+    K.roundRectPath(ctx, cx, cy, cw, 96, 22);
+    ctx.fillStyle = active ? "rgba(15, 23, 42, 0.95)" : "rgba(15, 23, 42, 0.5)";
+    ctx.fill();
+    ctx.strokeStyle = active ? accent : "rgba(148,163,184,0.18)";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "900 26px -apple-system, sans-serif";
+    ctx.fillStyle = active ? "#ffffff" : "#64748b";
+    ctx.fillText(`${s.num}. ${s.icon} ${s.name}`, cx + 22, cy + 34);
+
+    ctx.font = "700 21px -apple-system, sans-serif";
+    ctx.fillStyle = active ? "#94a3b8" : "#475569";
+    ctx.fillText(`🕒 ${s.time}`, cx + 22, cy + 68);
+
+    ctx.textAlign = "right";
+    ctx.font = "900 22px -apple-system, sans-serif";
+    ctx.fillStyle = active ? "#fbbf24" : "#475569";
+    ctx.fillText(isEn ? "+2 PTS" : "+2 P", cx + cw - 22, cy + 68);
+  }
+
+  ctx.restore();
+  K.roundRectPath(ctx, box.x, box.y, box.w, box.h, 38);
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+window.renderFrame = function renderFrame(t) {
+  K.drawBackdrop(ctx, "rgba(56, 189, 248, 0.22)");
+  const activeDlg = DIALOGUES.find((d) => t >= d.start && t < d.end) || null;
+  const mapBox = { x: 44, y: 326, w: K.W - 88, h: 820 };
+
+  if (t < 15.9) drawRomeStage(mapBox, t);
+
+  K.drawOutroCard(
+    ctx,
+    t,
+    15.5,
+    ASSETS.logo,
+    isEn ? "169 Free Smart Walking City Guides" : "169 Şehirde Ücretsiz Yürüyüş Rotaları",
+    isEn ? "Rome · Paris · London · Tokyo · Istanbul" : "Roma · Paris · Londra · Tokyo · İstanbul",
+    isEn ? "🔖 Save this video · Free at alltripx.com" : "🔖 Kaydet, Roma'ya giderken lazım olur!"
+  );
+
+  K.drawTopHUD(
+    ctx,
+    ASSETS.logo,
+    isEn ? "🇮🇹 Rome · 2-Day Route" : "🇮🇹 Roma · 2 Günlük Rota",
+    "#38bdf8"
+  );
+
+  const h1 =
+    t >= 15.5
+      ? isEn
+        ? "SAVE THIS ROME GUIDE! 🔖"
+        : "ROMA'YA GİDERKEN KAYDET! 🔖"
+      : isEn
+      ? "BEST 2-DAY ROME ROUTE 🇮🇹"
+      : "ROMA 2 GÜNLÜK ROTA 🇮🇹";
+  const h2 =
+    t >= 15.5
+      ? isEn
+        ? "169 FREE WALKING ITINERARIES"
+        : "169 ŞEHİR ROTASI ÜCRETSİZ!"
+      : isEn
+      ? "8 ICONIC SIGHTS · ZERO BACKTRACKING"
+      : "GERİ DÖNMEDEN 8 İKONİK MEKAN";
+
+  K.drawHeadline(ctx, h1, h2, "#38bdf8");
+  K.drawMascots(
+    ctx,
+    t,
+    ASSETS,
+    activeDlg,
+    t >= 13.0 && t < 15.5,
+    isEn ? "🚶 Smart 1–5 Day Routes · 169 Cities · Free" : "🚶 1–5 Günlük Akıllı Rotalar · 169 Şehir · Ücretsiz"
+  );
+  K.drawDialogueBubble(ctx, t, activeDlg);
+};
+
+async function init() {
+  const [logo, male, female] = await Promise.all([
+    K.loadImg("/public/icon.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-male-v2.svg"),
+    K.loadImg("/marketing/mascots/alltripx-mascot-female-v2.svg"),
+  ]);
+  ASSETS.logo = logo;
+  ASSETS.male = male;
+  ASSETS.female = female;
+  window.renderFrame(0);
+  window.__REEL_READY = true;
+}
+init();
+</script>
+</body>
+</html>
+

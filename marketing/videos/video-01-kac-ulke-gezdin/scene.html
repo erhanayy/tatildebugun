@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #060d1b;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+  }
+  canvas {
+    width: 1080px;
+    height: 1920px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const W = 1080;
+const H = 1920;
+
+const ASSETS = {
+  polygons: null,
+  logo: null,
+  male: null,   // Alex
+  female: null, // Celine
+};
+
+function loadImg(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+// Celine'in 5 Avrupa ülkesi: Rota (+50 P) + 5 Canlı Check-in (+100 P) + 5 Mekan (+2 P) = 560 P & 1 Yıldız!
+const HOME = { name: "İstanbul", country: "TR", flag: "🇹🇷", lat: 41.01, lng: 28.97 };
+const STOPS = [
+  { code: "IT", countryTr: "İtalya", city: "Roma", flag: "🇮🇹", lat: 41.90, lng: 12.49, place: "Kolezyum", tCheckin: 7.4 },
+  { code: "FR", countryTr: "Fransa", city: "Paris", flag: "🇫🇷", lat: 48.86, lng: 2.35, place: "Eyfel Kulesi", tCheckin: 8.8 },
+  { code: "ES", countryTr: "İspanya", city: "Barselona", flag: "🇪🇸", lat: 41.39, lng: 2.17, place: "Sagrada Familia", tCheckin: 10.2 },
+  { code: "GR", countryTr: "Yunanistan", city: "Atina", flag: "🇬🇷", lat: 37.98, lng: 23.73, place: "Akropolis", tCheckin: 11.6 },
+  { code: "GB", countryTr: "İngiltere", city: "Londra", flag: "🇬🇧", lat: 51.51, lng: -0.13, place: "Big Ben", tCheckin: 13.0 },
+];
+
+// Alex & Celine İnteraktif Konuşma Baloncukları (20 sn boyunca)
+const DIALOGUES = [
+  {
+    start: 0.3, end: 3.1, speaker: "celine",
+    lines: ["Alex, bugüne kadar kaç ülke gezdin? 🌍"],
+  },
+  {
+    start: 3.1, end: 5.4, speaker: "alex",
+    lines: ["4 ülke gezdim! İtalya, Fransa,", "İspanya ve Yunanistan... ✈️"],
+  },
+  {
+    start: 5.4, end: 8.8, speaker: "celine",
+    lines: ["Gezdikçe puan ve ödül kazanabileceğin", "AllTripX'i biliyor musun? ✨"],
+  },
+  {
+    start: 8.8, end: 11.4, speaker: "alex",
+    lines: ["Nasıl yani? Gezdiğim ülkelerden", "puan ve kazanç mı alıyorum? 😮"],
+  },
+  {
+    start: 11.4, end: 14.6, speaker: "celine",
+    lines: ["Bak haritama! Rota +50 P, Check-in +100 P!", "5 ülkede ⭐ 1. Yıldızım açıldı!"],
+  },
+  {
+    start: 14.6, end: 17.2, speaker: "alex",
+    lines: ["Harika! Hemen ben de 4 ülkemi", "ekleyip puan toplamaya başlıyorum! 🚀"],
+  },
+  {
+    start: 17.2, end: 20.0, speaker: "celine",
+    lines: ["Peki SEN kaç ülke gezdin?", "Yorumda sayını yaz! 👇"],
+  },
+];
+
+// Ses efekt zamanlamaları (render_reel.mjs tarafından okunur)
+window.__REEL_CHIMES = [
+  { t: 6.0, kind: "point" },  // +50 P Rota
+  { t: 7.4, kind: "point" },  // +100 P Roma
+  { t: 8.8, kind: "point" },  // +100 P Paris
+  { t: 10.2, kind: "point" }, // +100 P Barselona
+  { t: 11.6, kind: "point" }, // +100 P Atina
+  { t: 13.0, kind: "point" }, // +100 P Londra
+  { t: 14.4, kind: "star" },  // ⭐ 5 Ülke = 1 Yıldız!
+];
+
+const CONFETTI = Array.from({ length: 75 }, (_, i) => {
+  const s = (n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1;
+  const colors = ["#22d3ee", "#34d399", "#fbbf24", "#f472b6", "#60a5fa", "#ffffff"];
+  return {
+    x: s(1) * W,
+    y0: -60 - s(2) * 350,
+    vx: (s(3) - 0.5) * 180,
+    vy: 260 + s(4) * 380,
+    rot0: s(5) * Math.PI * 2,
+    vrot: (s(6) - 0.5) * 8,
+    w: 12 + s(7) * 14,
+    h: 8 + s(8) * 10,
+    color: colors[i % colors.length],
+  };
+});
+
+function clamp(v, min = 0, max = 1) { return Math.max(min, Math.min(max, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function easeOutCubic(t) { return 1 - Math.pow(1 - clamp(t), 3); }
+function easeOutBack(t) {
+  const c1 = 1.70158, c3 = c1 + 1;
+  const x = clamp(t);
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+function roundRectPath(x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function projectEurope(lat, lng, box, zoom = 1, centerLat = 45.2, centerLng = 11.5) {
+  const cosLat = Math.cos((centerLat * Math.PI) / 180);
+  const spanLng = 47 / zoom;
+  const spanLat = spanLng * cosLat * (box.h / box.w);
+  const x = box.x + ((lng - (centerLng - spanLng / 2)) / spanLng) * box.w;
+  const y = box.y + ((centerLat + spanLat / 2 - lat) / spanLat) * box.h;
+  return { x, y };
+}
+
+function drawWorldMap(box, t, visitedCodes, zoom, centerLat, centerLng) {
+  ctx.save();
+  roundRectPath(box.x, box.y, box.w, box.h, 38);
+  ctx.clip();
+
+  const ocean = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+  ocean.addColorStop(0, "#081426");
+  ocean.addColorStop(0.55, "#0a1c36");
+  ocean.addColorStop(1, "#071122");
+  ctx.fillStyle = ocean;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+
+  // Subtle grid
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+  ctx.lineWidth = 1.5;
+  for (let lat = 25; lat <= 65; lat += 5) {
+    const p1 = projectEurope(lat, -25, box, zoom, centerLat, centerLng);
+    const p2 = projectEurope(lat, 50, box, zoom, centerLat, centerLng);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  }
+  for (let lng = -15; lng <= 45; lng += 5) {
+    const p1 = projectEurope(25, lng, box, zoom, centerLat, centerLng);
+    const p2 = projectEurope(65, lng, box, zoom, centerLat, centerLng);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  }
+
+  // Natural Earth 175 Ülke Poligonları
+  if (ASSETS.polygons) {
+    for (const [iso, rings] of Object.entries(ASSETS.polygons)) {
+      const isVisited = visitedCodes.has(iso);
+      const isHome = iso === "TR";
+
+      for (const ring of rings) {
+        if (iso === "FR" && ring.length > 0 && ring[0][0] < -10) continue;
+
+        ctx.beginPath();
+        for (let i = 0; i < ring.length; i++) {
+          const [lng, lat] = ring[i];
+          const pt = projectEurope(lat, lng, box, zoom, centerLat, centerLng);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+
+        if (isVisited) {
+          const g = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+          g.addColorStop(0, "#10b981");
+          g.addColorStop(1, "#06b6d4");
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.strokeStyle = "#a7f3d0";
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        } else if (isHome) {
+          ctx.fillStyle = "rgba(14, 165, 233, 0.34)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#14243d";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // Harita Sol Üst Mini Etiket ("Celine'in Canlı Haritası")
+  roundRectPath(box.x + 22, box.y + 20, 316, 46, 23);
+  ctx.fillStyle = "rgba(6, 13, 27, 0.84)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.font = "800 22px -apple-system, sans-serif";
+  ctx.fillStyle = "#bae6fd";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText("🗺️ Celine'in Gezi Haritası", box.x + 42, box.y + 43);
+
+  // Rota Yayları (t >= 3.5)
+  if (t >= 3.5) {
+    const waypoints = [HOME, ...STOPS];
+    const routeTotalProgress = clamp((t - 3.5) / 2.6);
+    const totalSegs = waypoints.length - 1;
+    const activeSegFloat = routeTotalProgress * totalSegs;
+
+    for (let s = 0; s < totalSegs; s++) {
+      const segProg = clamp(activeSegFloat - s);
+      if (segProg <= 0) continue;
+
+      const a = projectEurope(waypoints[s].lat, waypoints[s].lng, box, zoom, centerLat, centerLng);
+      const b = projectEurope(waypoints[s + 1].lat, waypoints[s + 1].lng, box, zoom, centerLat, centerLng);
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 - Math.hypot(b.x - a.x, b.y - a.y) * 0.22;
+
+      ctx.save();
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = "round";
+      ctx.setLineDash([14, 12]);
+      ctx.lineDashOffset = -t * 45;
+      ctx.shadowColor = "#06b6d4";
+      ctx.shadowBlur = 16;
+
+      ctx.beginPath();
+      const steps = 28;
+      for (let i = 0; i <= Math.floor(steps * segProg); i++) {
+        const u = i / steps;
+        const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * mx + u * u * b.x;
+        const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * my + u * u * b.y;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (segProg > 0 && segProg < 1) {
+        const u = segProg;
+        const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * mx + u * u * b.x;
+        const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * my + u * u * b.y;
+        ctx.save();
+        ctx.font = "36px Apple Color Emoji, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("✈️", px, py);
+        ctx.restore();
+      }
+    }
+
+    const hPt = projectEurope(HOME.lat, HOME.lng, box, zoom, centerLat, centerLng);
+    ctx.beginPath();
+    ctx.arc(hPt.x, hPt.y, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    for (let i = 0; i < STOPS.length; i++) {
+      const stop = STOPS[i];
+      const pt = projectEurope(stop.lat, stop.lng, box, zoom, centerLat, centerLng);
+      const checkedIn = t >= stop.tCheckin;
+      const dtCheck = t - stop.tCheckin;
+
+      if (checkedIn && dtCheck < 1.35) {
+        const p = dtCheck / 1.35;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 16 + p * 82, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(52, 211, 153, ${1 - p})`;
+        ctx.lineWidth = 6 * (1 - p);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const appear = clamp((t - (3.8 + i * 0.45)) / 0.35);
+      if (appear > 0) {
+        const sc = easeOutBack(appear);
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.scale(sc, sc);
+        ctx.beginPath();
+        ctx.arc(0, 0, checkedIn ? 13 : 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = checkedIn ? "#10b981" : "#fbbf24";
+        ctx.shadowColor = checkedIn ? "#10b981" : "#fbbf24";
+        ctx.shadowBlur = 16;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        const label = `${stop.flag} ${stop.city}`;
+        ctx.font = "800 21px -apple-system, sans-serif";
+        const tw = ctx.measureText(label).width;
+        const ly = i === 1 ? -44 : i === 4 ? -42 : 22;
+        roundRectPath(-tw / 2 - 14, ly, tw + 28, 34, 17);
+        ctx.fillStyle = checkedIn ? "rgba(6, 78, 59, 0.92)" : "rgba(15, 23, 42, 0.9)";
+        ctx.fill();
+        ctx.strokeStyle = checkedIn ? "#34d399" : "rgba(148,163,184,0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, 0, ly + 17);
+        ctx.restore();
+      }
+
+      if (checkedIn && dtCheck < 1.35) {
+        const p = dtCheck / 1.35;
+        const floatY = pt.y - 34 - easeOutCubic(p) * 105;
+        const alpha = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha);
+        ctx.font = "900 32px -apple-system, sans-serif";
+        const txt = "+100 P";
+        const tw = ctx.measureText(txt).width;
+        roundRectPath(pt.x - tw / 2 - 18, floatY - 24, tw + 36, 48, 24);
+        ctx.fillStyle = "#10b981";
+        ctx.shadowColor = "#10b981";
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.fillStyle = "#022c22";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, pt.x, floatY);
+
+        ctx.shadowBlur = 0;
+        ctx.font = "800 21px -apple-system, sans-serif";
+        const mTxt = `🏛️ ${stop.place} +2 P`;
+        const mw = ctx.measureText(mTxt).width;
+        roundRectPath(pt.x - mw / 2 - 14, floatY + 30, mw + 28, 34, 17);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#fde68a";
+        ctx.fillText(mTxt, pt.x, floatY + 47);
+        ctx.restore();
+      }
+    }
+  }
+
+  ctx.restore();
+
+  roundRectPath(box.x, box.y, box.w, box.h, 38);
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function computeLiveMetrics(t) {
+  let countries = 0;
+  const visited = new Set();
+  for (const s of STOPS) {
+    if (t >= s.tCheckin) {
+      visited.add(s.code);
+      countries += 1;
+    }
+  }
+
+  let smoothScore = 0;
+  if (t >= 6.0) smoothScore += 50 * easeOutCubic((t - 6.0) / 0.45);
+  for (const s of STOPS) {
+    if (t >= s.tCheckin) {
+      smoothScore += 102 * easeOutCubic((t - s.tCheckin) / 0.45);
+    }
+  }
+
+  return { score: Math.round(smoothScore), countries, stars: Math.floor(countries / 5), visited };
+}
+
+function getActiveDialogue(t) {
+  return DIALOGUES.find((d) => t >= d.start && t < d.end) || null;
+}
+
+function drawTopHUD(t, metrics) {
+  ctx.save();
+  // Sol üst marka rozeti
+  roundRectPath(44, 58, 260, 74, 24);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if (ASSETS.logo) {
+    ctx.drawImage(ASSETS.logo, 58, 69, 52, 52);
+  }
+  ctx.font = "900 33px -apple-system, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("All", 122, 95);
+  const allW = ctx.measureText("All").width;
+  ctx.fillStyle = "#22d3ee";
+  ctx.fillText("TripX", 122 + allW, 95);
+
+  // Sağ üst: Celine'in Canlı Puan & Ülke Sayacı
+  roundRectPath(W - 524, 58, 480, 74, 24);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = metrics.stars > 0 ? "#fbbf24" : "rgba(52, 211, 153, 0.48)";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.font = "800 22px -apple-system, sans-serif";
+  ctx.fillStyle = "#a5f3fc";
+  ctx.fillText("Celine:", W - 500, 95);
+
+  ctx.textAlign = "center";
+  ctx.font = "900 30px -apple-system, sans-serif";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText(`🏆 ${metrics.score} P`, W - 332, 95);
+
+  ctx.fillStyle = "rgba(148,163,184,0.35)";
+  ctx.fillRect(W - 230, 74, 2, 42);
+
+  ctx.fillStyle = "#34d399";
+  ctx.fillText(`🌍 ${metrics.countries} Ülke`, W - 134, 95);
+  ctx.restore();
+}
+
+function drawHeadline(t) {
+  let line1 = "KAÇ ÜLKE GEZDİN? 🌍";
+  let line2 = "GEZDİKÇE PUAN & ÖDÜL KAZAN";
+  let accent = "#22d3ee";
+
+  if (t >= 3.5 && t < 7.2) {
+    line1 = "1. ROTANI OLUŞTUR 🧭";
+    line2 = "AVRUPA ROTASI  +50 PUAN";
+    accent = "#38bdf8";
+  } else if (t >= 7.2 && t < 14.2) {
+    line1 = "2. CANLI CHECK-IN YAP 📍";
+    line2 = "HER ŞEHİR +100 P · MEKAN +2 P";
+    accent = "#34d399";
+  } else if (t >= 14.2 && t < 17.2) {
+    line1 = "5 ÜLKE = ⭐ 1. YILDIZ!";
+    line2 = "PUAN TOPLA · HEDİYE ÇEKİ KAZAN";
+    accent = "#fbbf24";
+  } else if (t >= 17.2) {
+    line1 = "SEN KAÇ ÜLKE GEZDİN? 👇";
+    line2 = "YORUMDA SAYINI YAZ!";
+    accent = "#22d3ee";
+  }
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 58px -apple-system, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(2, 6, 23, 0.9)";
+  ctx.shadowBlur = 16;
+  ctx.fillText(line1, W / 2, 206);
+
+  ctx.shadowBlur = 0;
+  ctx.font = "900 31px -apple-system, sans-serif";
+  const tw = ctx.measureText(line2).width;
+  roundRectPath(W / 2 - tw / 2 - 26, 254, tw + 52, 52, 26);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.fillText(line2, W / 2, 280);
+  ctx.restore();
+}
+
+/**
+ * Konuşan maskota doğru kuyruklu şık konuşma baloncuğu
+ */
+function drawDialogueBubble(t, activeDlg) {
+  if (!activeDlg) return;
+
+  const dt = t - activeDlg.start;
+  const remain = activeDlg.end - t;
+  const popIn = easeOutBack(clamp(dt / 0.28));
+  const fadeOut = remain < 0.18 ? clamp(remain / 0.18) : 1;
+
+  const isAlex = activeDlg.speaker === "alex";
+  const speakerLabel = isAlex ? "🌴 Alex" : "🌴 Celine";
+  const accent = isAlex ? "#38bdf8" : "#34d399";
+  const bgFill = isAlex ? "rgba(12, 34, 64, 0.96)" : "rgba(6, 46, 48, 0.96)";
+
+  // Baloncuk konumu: Harita (altı 1140) ile Maskotların kafaları (1345) arasında!
+  const bx = 56;
+  const bw = W - 112;
+  const bh = activeDlg.lines.length > 1 ? 148 : 118;
+  const by = 1316 - bh;
+  const tailX = isAlex ? 275 : W - 275;
+
+  ctx.save();
+  ctx.globalAlpha = clamp(fadeOut);
+  ctx.translate(W / 2, by + bh / 2);
+  ctx.scale(lerp(0.88, 1, popIn), lerp(0.88, 1, popIn));
+  ctx.translate(-W / 2, -(by + bh / 2));
+
+  // Gölge & ana baloncuk kutusu
+  ctx.shadowColor = isAlex ? "rgba(56, 189, 248, 0.35)" : "rgba(52, 211, 153, 0.35)";
+  ctx.shadowBlur = 24;
+  roundRectPath(bx, by, bw, bh, 32);
+  ctx.fillStyle = bgFill;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+
+  // Baloncuk kuyruğu (Alex'e veya Celine'e işaret eden üçgen)
+  ctx.beginPath();
+  ctx.moveTo(tailX - 22, by + bh - 2);
+  ctx.lineTo(tailX, by + bh + 24);
+  ctx.lineTo(tailX + 22, by + bh - 2);
+  ctx.closePath();
+  ctx.fillStyle = bgFill;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(tailX - 22, by + bh);
+  ctx.lineTo(tailX, by + bh + 24);
+  ctx.lineTo(tailX + 22, by + bh);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3.5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Üst sol konuşmacı rozeti
+  const tagX = isAlex ? bx + 26 : bx + bw - 196;
+  roundRectPath(tagX, by - 20, 170, 38, 19);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.font = "900 22px -apple-system, sans-serif";
+  ctx.fillStyle = "#041320";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(speakerLabel, tagX + 85, by - 1);
+
+  // Diyalog metni (daktilo/net akıcı giriş)
+  ctx.font = "800 34px -apple-system, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (activeDlg.lines.length === 1) {
+    ctx.fillText(activeDlg.lines[0], W / 2, by + bh / 2 + 6);
+  } else {
+    ctx.fillText(activeDlg.lines[0], W / 2, by + bh / 2 - 18);
+    ctx.fillText(activeDlg.lines[1], W / 2, by + bh / 2 + 28);
+  }
+  ctx.restore();
+}
+
+function drawMascots(t, metrics, activeDlg) {
+  if (!ASSETS.male || !ASSETS.female) return;
+
+  const intro = easeOutBack(clamp(t / 0.85));
+  const celebrate = t >= 14.3 && t < 17.2;
+  const alexSpeaking = activeDlg?.speaker === "alex";
+  const celineSpeaking = activeDlg?.speaker === "celine";
+
+  const bounceAlex = celebrate
+    ? Math.abs(Math.sin((t - 14.3) * 10)) * 32
+    : alexSpeaking
+    ? Math.abs(Math.sin(t * 7.5)) * 16
+    : Math.sin(t * 2.5) * 4;
+
+  const bounceCeline = celebrate
+    ? Math.abs(Math.sin((t - 14.3) * 10 + 0.8)) * 32
+    : celineSpeaking
+    ? Math.abs(Math.sin(t * 7.5)) * 16
+    : Math.sin(t * 2.5 + 1.2) * 4;
+
+  const scaleAlex = alexSpeaking ? 1.05 : 0.96;
+  const scaleCeline = celineSpeaking ? 1.05 : 0.96;
+  const tiltAlex = alexSpeaking ? Math.sin(t * 6) * 0.035 : 0;
+  const tiltCeline = celineSpeaking ? Math.sin(t * 6) * 0.035 : 0;
+
+  const size = 342;
+  const baseY = 1352;
+  const leftX = lerp(-240, 104, intro);
+  const rightX = lerp(W + 240, W - size - 104, intro);
+
+  // Alex (Sol)
+  ctx.save();
+  ctx.translate(leftX + size / 2, baseY + size / 2 - bounceAlex);
+  ctx.rotate(tiltAlex);
+  ctx.scale(scaleAlex, scaleAlex);
+  if (alexSpeaking) {
+    ctx.shadowColor = "rgba(56, 189, 248, 0.45)";
+    ctx.shadowBlur = 26;
+  } else {
+    ctx.globalAlpha = 0.86;
+  }
+  ctx.drawImage(ASSETS.male, -size / 2, -size / 2, size, size * (900 / 800));
+  ctx.restore();
+
+  // Celine (Sağ)
+  ctx.save();
+  ctx.translate(rightX + size / 2, baseY + size / 2 - bounceCeline);
+  ctx.rotate(tiltCeline);
+  ctx.scale(scaleCeline, scaleCeline);
+  if (celineSpeaking) {
+    ctx.shadowColor = "rgba(52, 211, 153, 0.45)";
+    ctx.shadowBlur = 26;
+  } else {
+    ctx.globalAlpha = 0.86;
+  }
+  ctx.drawImage(ASSETS.female, -size / 2, -size / 2, size, size * (900 / 800));
+  ctx.restore();
+
+  // İsim Etiketleri (Alex & Celine)
+  ctx.save();
+  // Alex isim hapı
+  roundRectPath(leftX + size / 2 - 74, 1718, 148, 38, 19);
+  ctx.fillStyle = alexSpeaking ? "#0ea5e9" : "rgba(15, 23, 42, 0.9)";
+  ctx.fill();
+  ctx.strokeStyle = alexSpeaking ? "#bae6fd" : "rgba(148,163,184,0.35)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.font = "900 22px -apple-system, sans-serif";
+  ctx.fillStyle = alexSpeaking ? "#041320" : "#e2e8f0";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("Alex", leftX + size / 2, 1737);
+
+  // Celine isim hapı
+  roundRectPath(rightX + size / 2 - 74, 1718, 148, 38, 19);
+  ctx.fillStyle = celineSpeaking ? "#10b981" : "rgba(15, 23, 42, 0.9)";
+  ctx.fill();
+  ctx.strokeStyle = celineSpeaking ? "#a7f3d0" : "rgba(148,163,184,0.35)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = celineSpeaking ? "#022c22" : "#e2e8f0";
+  ctx.fillText("Celine", rightX + size / 2, 1737);
+  ctx.restore();
+
+  // Alt 5 Ülke Rozet Şeridi (Celine'in ilerlemesi)
+  ctx.save();
+  roundRectPath(64, 1774, W - 128, 96, 28);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  const pillStartX = 104;
+  for (let i = 0; i < STOPS.length; i++) {
+    const s = STOPS[i];
+    const unlocked = metrics.visited.has(s.code);
+    const px = pillStartX + i * 176;
+    roundRectPath(px, 1793, 162, 58, 18);
+    ctx.fillStyle = unlocked ? "rgba(16, 185, 129, 0.22)" : "rgba(30, 41, 59, 0.65)";
+    ctx.fill();
+    ctx.strokeStyle = unlocked ? "#34d399" : "rgba(148, 163, 184, 0.2)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = "800 24px -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = unlocked ? "#ffffff" : "#64748b";
+    ctx.fillText(`${s.flag} ${s.code}`, px + 81, 1822);
+  }
+  ctx.restore();
+}
+
+function drawRouteBanner(t) {
+  if (t < 5.9 || t > 7.3) return;
+  const p = clamp((t - 5.9) / 0.3);
+  const fadeOut = t > 6.9 ? 1 - (t - 6.9) / 0.4 : 1;
+  const sc = easeOutBack(p);
+
+  ctx.save();
+  ctx.globalAlpha = clamp(fadeOut);
+  ctx.translate(W / 2, 1068);
+  ctx.scale(sc, sc);
+  roundRectPath(-330, -46, 660, 92, 28);
+  const g = ctx.createLinearGradient(-330, 0, 330, 0);
+  g.addColorStop(0, "#06b6d4");
+  g.addColorStop(1, "#2563eb");
+  ctx.fillStyle = g;
+  ctx.shadowColor = "#06b6d4";
+  ctx.shadowBlur = 24;
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 35px -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("🧭 ROTA OLUŞTURULDU  +50 P!", 0, 2);
+  ctx.restore();
+}
+
+function drawStarCelebration(t, metrics) {
+  if (t < 14.3 || t >= 17.2) return;
+  const dt = t - 14.3;
+  const sc = easeOutBack(clamp(dt / 0.45));
+
+  ctx.save();
+  for (const p of CONFETTI) {
+    const x = p.x + p.vx * dt;
+    const y = p.y0 + p.vy * dt;
+    if (y > H + 40) continue;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(p.rot0 + p.vrot * dt);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(W / 2, 745);
+  ctx.scale(sc, sc);
+  roundRectPath(-410, -195, 820, 390, 40);
+  ctx.fillStyle = "rgba(8, 16, 34, 0.94)";
+  ctx.shadowColor = "#fbbf24";
+  ctx.shadowBlur = 36;
+  ctx.fill();
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 62px -apple-system, sans-serif";
+  ctx.fillStyle = "#fde047";
+  ctx.fillText("⭐ 1. YILDIZ AÇILDI!", 0, -104);
+
+  ctx.font = "800 30px -apple-system, sans-serif";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText("Celine'in Pasaportu · Her 5 Ülke = 1 Yıldız", 0, -34);
+
+  const stats = [
+    { val: `${metrics.countries}`, lbl: "ÜLKE", color: "#34d399" },
+    { val: `${metrics.score} P`, lbl: "TOPLAM PUAN", color: "#fbbf24" },
+    { val: "⭐ 1", lbl: "YILDIZ", color: "#22d3ee" },
+  ];
+  for (let i = 0; i < 3; i++) {
+    const bx = -352 + i * 244;
+    roundRectPath(bx, 24, 216, 126, 22);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = "900 42px -apple-system, sans-serif";
+    ctx.fillStyle = stats[i].color;
+    ctx.fillText(stats[i].val, bx + 108, 74);
+
+    ctx.font = "800 19px -apple-system, sans-serif";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(stats[i].lbl, bx + 108, 120);
+  }
+  ctx.restore();
+}
+
+function drawOutroOverlay(t) {
+  if (t < 17.2) return;
+  const p = easeOutCubic((t - 17.2) / 0.45);
+
+  ctx.save();
+  ctx.globalAlpha = p;
+
+  roundRectPath(74, 360, W - 148, 740, 44);
+  const bg = ctx.createLinearGradient(74, 360, W - 74, 1100);
+  bg.addColorStop(0, "rgba(12, 27, 51, 0.96)");
+  bg.addColorStop(1, "rgba(6, 15, 32, 0.98)");
+  ctx.fillStyle = bg;
+  ctx.shadowColor = "rgba(6, 182, 212, 0.4)";
+  ctx.shadowBlur = 42;
+  ctx.fill();
+  ctx.strokeStyle = "#22d3ee";
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  if (ASSETS.logo) {
+    ctx.drawImage(ASSETS.logo, W / 2 - 72, 412, 144, 144);
+  }
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 74px -apple-system, sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("AllTripX", W / 2, 622);
+
+  ctx.font = "800 33px -apple-system, sans-serif";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText("Ücretsiz Dünya & 81 İl Gezi Haritan", W / 2, 690);
+  ctx.fillText("Rota Oluştur · Check-in Yap · Ödül Kazan", W / 2, 742);
+
+  const pulse = 1 + Math.sin((t - 17.2) * 8) * 0.025;
+  ctx.save();
+  ctx.translate(W / 2, 874);
+  ctx.scale(pulse, pulse);
+  roundRectPath(-330, -56, 660, 112, 32);
+  const btnG = ctx.createLinearGradient(-330, 0, 330, 0);
+  btnG.addColorStop(0, "#06b6d4");
+  btnG.addColorStop(1, "#10b981");
+  ctx.fillStyle = btnG;
+  ctx.fill();
+  ctx.fillStyle = "#042f2e";
+  ctx.font = "900 42px -apple-system, sans-serif";
+  ctx.fillText("🌍 alltripx.com  ·  @alltripx", 0, 2);
+  ctx.restore();
+
+  ctx.font = "800 28px -apple-system, sans-serif";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText("🔗 Link biyografide · Ücretsiz Başla!", W / 2, 998);
+
+  ctx.restore();
+}
+
+window.renderFrame = function renderFrame(t) {
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#050b18");
+  bg.addColorStop(0.5, "#09172e");
+  bg.addColorStop(1, "#040812");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const aura = ctx.createRadialGradient(W / 2, 740, 80, W / 2, 740, 680);
+  aura.addColorStop(0, "rgba(6, 182, 212, 0.22)");
+  aura.addColorStop(1, "rgba(6, 182, 212, 0)");
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, W, H);
+
+  const metrics = computeLiveMetrics(t);
+  const activeDlg = getActiveDialogue(t);
+
+  let zoom = 1.06;
+  let cLat = 45.0;
+  let cLng = 12.5;
+  if (t < 3.5) {
+    zoom = lerp(0.95, 1.08, easeOutCubic(t / 3.5));
+  } else if (t < 7.2) {
+    zoom = 1.08;
+  } else if (t < 14.3) {
+    const active = [...STOPS].reverse().find((s) => t >= s.tCheckin) || STOPS[0];
+    zoom = 1.24;
+    cLat = lerp(45.0, active.lat, 0.35);
+    cLng = lerp(12.5, active.lng, 0.35);
+  } else {
+    zoom = lerp(1.24, 1.02, easeOutCubic((t - 14.3) / 0.8));
+  }
+
+  // Harita Kutusu (Üst başlık ile konuşma baloncukları arasında mükemmel boşluk!)
+  const mapBox = { x: 44, y: 334, w: W - 88, h: 806 };
+  if (t < 17.6) {
+    drawWorldMap(mapBox, t, metrics.visited, zoom, cLat, cLng);
+  }
+
+  drawRouteBanner(t);
+  drawStarCelebration(t, metrics);
+  drawOutroOverlay(t);
+
+  drawTopHUD(t, metrics);
+  drawHeadline(t);
+  drawMascots(t, metrics, activeDlg);
+  drawDialogueBubble(t, activeDlg);
+};
+
+async function init() {
+  const [polyRes, logo, male, female] = await Promise.all([
+    fetch("/public/data/world-countries-simple.json").then((r) => r.json()),
+    loadImg("/public/icon.svg"),
+    loadImg("/marketing/mascots/alltripx-mascot-male-v2.svg"),
+    loadImg("/marketing/mascots/alltripx-mascot-female-v2.svg"),
+  ]);
+  ASSETS.polygons = polyRes;
+  ASSETS.logo = logo;
+  ASSETS.male = male;
+  ASSETS.female = female;
+  window.renderFrame(0);
+  window.__REEL_READY = true;
+}
+
+init();
+</script>
+</body>
+</html>

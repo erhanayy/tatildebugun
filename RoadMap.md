@@ -1,6 +1,6 @@
 # AllTripX (TatildeBugün) — Yol Haritası (RoadMap.md)
 
-**Son Güncelleme:** 2026-12-06  
+**Son Güncelleme:** 2026-12-09  
 Bu doküman iki ana başlık altında yönetilir:
 1. **Uygulama Özellikleri** (Teknik mimari, ürün modülleri, mağaza yayınları ve SWOT ürün fırsatları)
 2. **İş Geliştirme** (Stratejik ortaklıklar, Prontotour B2B/Affiliate, sosyal medya kanalları, gelir & büyüme hamleleri)
@@ -56,8 +56,9 @@ graph TD
 ## ⏳ Sıradaki Uygulama Özellikleri & Mağaza Yayınları
 
 ### 1.8. Mobil Mağaza Lansmanları (`v1.0.0`) — 🔥 En Yüksek Öncelik
-- [ ] **Google Play Store Üretim (Production) Başvurusu (~8 Aralık 2026):** 12/12 testçinin 14/14. günü dolduğunda `alltripx-v1.0.0-b4-release.aab` (`versionCode 4`) ile başvurunun tamamlanması (`play.google.com → alltripx.com` yüksek otoriteli backlink).
-- [ ] **Apple App Store `v1.0.0` Yayını:** Apple ID kurtarma tamamlandığında hazır Xcode Cloud (Xcode 26) kitiyle (`ci_post_clone.sh`) App Store Connect derlemesi ve incelemeye gönderim.
+- [x] **Google Play Store Üretim Erişimi Onayı (2026-12-09 — ONAYLANDI! ✅):** 24 saatten kısa sürede ilk seferde Üretim Erişimi alındı!
+- [ ] **Google Play Üretim Yayını (`alltripx-v1.0.0-b4-release.aab` — 2026-12-09 20:28 İncelemeye Gönderildi ⏳):** `versionCode 4` (Samsung Galeri 3 katmanlı EXIF GPS okuyuculu) tüm ülkeler için Üretim kanalına yüklendi ve mağaza incelemesine gönderildi (`play.google.com/store/apps/details?id=com.alltripx.app`).
+- [ ] **Apple App Store `v1.0.0` Yayını (~15 Aralık 2026 sonrası):** Apple ID kurtarma **15 Aralık**'ta açıldığında hazır Xcode Cloud (Xcode 26) kitiyle (`ci_post_clone.sh`) App Store Connect derlemesi ve incelemeye gönderim.
 
 ### 1.9. `v2.13.0` Canlıya Alım & Otomasyon *(Google Play Onayından Hemen Sonra)*
 - [ ] Local test amaçlı eklenen manuel Sarı/Yeşil ve test çek taleplerinin temizlenmesi.
@@ -132,7 +133,7 @@ Bu bölüm; ortaklıklar, tur operatörü anlaşmaları, sosyal medya marka varl
 | :--- | :--- | :--- |
 | **1. Uygulama Özellikleri** | Faz 1.1–1.6: Fotoğraflı Mekan · Akıllı Rota · Native EXIF GPS · Check-in · SEO 5.158 URL · 8 Partner | ✅ **Canlıda (`v2.12.1`)** |
 | **1. Uygulama Özellikleri** | Faz 1.7: Ödül Cüzdanı (🟡→🟢 + Hediye Çeki) · 5 Sekmeli Admin · 4 Modlu & QR'lı Hikaye Kartı | ✅ **Hazır (`feature/v2.13`)** |
-| **1. Uygulama Özellikleri** | Faz 1.8–1.9: Google Play (~8 Ara) · App Store `v1.0.0` · `v2.13.0` Canlıya Alım + Cron | ⏳ **Sırada (~2 gün)** |
+| **1. Uygulama Özellikleri** | Faz 1.8–1.9: Google Play (⏳ İncelemede, 8 Ara) · App Store (~15 Ara) · `v2.13.0` Canlıya Alım | ⏳ **Onay Bekleniyor** |
 | **1. Uygulama Özellikleri** | Faz 1.10–1.12: Yeme-İçme/Kafe · `👍/👎` Oy · Grup Oylaması · SEO 1.373 Sayfa | 📝 **Planlandı (`v2.14+`)** |
 | **1. Uygulama Özellikleri** | Faz 1.13–1.14: Geofencing · AllTripX PRO · 3D Video · Photobook · Gemini Vision | 📅 **2027 Fazı** |
 | **2. İş Geliştirme** | Faz 2.2: `@alltripx` Sosyal Medya Marka Koruması (IG, YT, FB, X ✅ · TikTok ⏳) | ✅ **4/5 Kilitlendi** |
