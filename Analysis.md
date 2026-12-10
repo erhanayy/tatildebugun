@@ -5732,3 +5732,20 @@ Kullanıcının onayıyla Travelpayouts'ta halihazırda açık ve Türkiye ağı
   - Apple Developer üyeliği 7 dakikada aktif oldu (`Team ID: 2Y92U5WQ3S`, `Apple App ID: 6845211644`), EU DSA (`non-trader`) tamamlandı, `1206×2622` Dynamic Island EN/TR ekran görüntüleri üretilip App Store Connect'e yüklendi.
   - Xcode Cloud (`Xcode 27.2`) ilk derlemesinde `ci_post_clone.sh` ve Pods kurulumu başarıyla geçti; yalnızca `IPHONEOS_DEPLOYMENT_TARGET = 14.0` nedeniyle 15 hedef uyarısı görüldü. `ios/App/Podfile` (`platform :ios, '15.0'` + `post_install` 15.0 kilidi) ve `ios/App/App.xcodeproj/project.pbxproj` (`15.0` + `DEVELOPMENT_TEAM = 2Y92U5WQ3S`) güncellenerek `main`'e (sıfır web değişikliği) ve `feature/v2.13-social-showcase` dalına pushlandı.
 - **🎉 App Store Review Gönderimi Tamamlandı (2026-12-10 00:18):** Xcode Cloud Build 3 (`0` hata, yeşil tik) `1.0.0` sürümüne bağlandı; `App Privacy` yayınlandı, `Age Rating (13+)`, `174 ülke` (`China mainland` hariç) ve `review@alltripx.com` demo bilgileri tamamlanarak **`1 Item Submitted`** ile Apple App Review'a gönderildi (`https://apps.apple.com/app/id6845211644`, ≤48 saat inceleme).
+
+---
+
+## 134. Apple App Store Guideline 2.1(a) iOS 27 SDK `UIScene` Lifecycle Düzeltmesi (2026-12-10)
+
+- **Red Nedeni:** İlk gönderim (`1.0.0 (3)`) Apple App Review tarafından `Guideline 2.1(a) - Performance: App Completeness` (`crashed on launch` — `iPad Air 11-inch (M3)`, `iPadOS 27.2.1`) gerekçesiyle reddedildi. Politika/gizlilik/içerik veya WebView ile ilgili hiçbir sorun bildirilmedi.
+- **Kök Neden:** Xcode Cloud Build 3’ü **Xcode 27.2 (iOS/iPadOS 27 SDK)** ile derledi. iOS/iPadOS 27 SDK’da Apple, **`UIScene` yaşam döngüsünü** zorunlu kıldığından `UIApplicationSceneManifest` bulunmayan eski `AppDelegate`-only Capacitor şablonları açılışta sistem seviyesinde `SIGTRAP` (`UIScene life cycle is required`) ile kapanmaktadır.
+- **Uyumluluk Doğrulaması:** Mevcut Capacitor 7 eklentileri (`@capacitor/splash-screen`, `@capacitor/status-bar`, `CapacitorBridge`, `PhotoGpsPlugin`) incelendi ve hepsinin `UIWindowScene` / `NotificationCenter` ile tam uyumlu olduğu teyit edildi (paket sürüm yükseltmesi veya web değişikliği gerekmedi).
+- **Yapılan Değişiklikler (Yalnızca 4 iOS Dosyası):**
+  1. [ios/App/App/SceneDelegate.swift](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/ios/App/App/SceneDelegate.swift): `UIWindowSceneDelegate` sınıfı oluşturuldu; `Main.storyboard` (`AllTripXViewController`) pencere sahnesini yönetir ve soğuk/sıcak açılış Deep Link (`openURLContexts`) + Universal Link (`continue userActivity`) olaylarını `ApplicationDelegateProxy.shared` katmanına aktarır.
+  2. [ios/App/App/Info.plist](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/ios/App/App/Info.plist): `UIApplicationSceneManifest` (`UIApplicationSupportsMultipleScenes = false`, `UISceneDelegateClassName = $(PRODUCT_MODULE_NAME).SceneDelegate`, `UISceneStoryboardFile = Main`) eklendi, eski `UIMainStoryboardFile` kaldırıldı.
+  3. [ios/App/App/AppDelegate.swift](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/ios/App/App/AppDelegate.swift): `@main` özniteliğine geçildi, çakışan `var window: UIWindow?` kaldırıldı ve `application(_:configurationForConnecting:options:)` (`Default Configuration`) eklendi.
+  4. [ios/App/App.xcodeproj/project.pbxproj](file:///Users/erhanayyildiz/Desktop/Work/TatildeBugun/ios/App/App.xcodeproj/project.pbxproj): `SceneDelegate.swift` `PBXFileReference`, `PBXBuildFile`, `App` grubu ve `Sources` derleme fazına eklendi.
+- **Lokal Doğrulama:**
+  - `plutil -lint ios/App/App/Info.plist` & `project.pbxproj`: **OK** (derlenen `App.app/Info.plist` içinde `UISceneDelegateClassName = "App.SceneDelegate"` doğrulandı).
+  - `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator build`: **`** BUILD SUCCEEDED **`** (0 hata, 0 Swift uyarısı).
+  - **iPhone 16 Pro** & **iPad Air 11-inch (M2)** simülatörlerinde canlı kurulum ve açılış testi yapıldı: sıfır çökme, SplashScreen akıcı kapandı, canlı `https://alltripx.com` arayüzü her iki cihazda görsel olarak doğrulandı.

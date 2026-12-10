@@ -73,7 +73,7 @@ Bu doküman, **Alex & Celine** resmi maskot serisinin **4 günlük (8 video: 4 T
   ```
 - **X (Twitter) Ana Tweet + Yanıt:**
   - *Ana Tweet:* `Roma'da 2 günde geri dönmeden 8 ikonik mekanı gezdiren akıllı yürüyüş rotası 🇮🇹🚶‍♂️ Giderken lazım olur, kaydet! Bir sonraki rota hangi şehir olsun? 👇 #AllTripX #Roma`
-  - *Altına Yanıt:* `Roma dahil 169 şehrin ücretsiz 1–5 günlük yürüyüş rotaları burada 👉 https://alltripx.com/cities/rome`
+  - *Altına Yanıt:* `Roma dahil 169 şehrin ücretsiz 1–5 günlük yürüyüş rotaları burada 👉 https://alltripx.com/destinations/rome-it`
 
 ### 🇬🇧 English Copy-Paste Captions
 - **YouTube Shorts Title:**
@@ -92,7 +92,7 @@ Bu doküman, **Alex & Celine** resmi maskot serisinin **4 günlük (8 video: 4 T
   ```
 - **X (Twitter) Main Post + Reply:**
   - *Main Post:* `Best 2-day Rome walking route with zero backtracking 🇮🇹🚶 8 iconic sights mapped in 2 clean loops. Save this for your Italy trip! Which city next? 👇 #AllTripX #Rome`
-  - *Reply:* `Explore 169 free smart walking city guides (Rome, Paris, Tokyo, London & more) 👉 https://alltripx.com/cities/rome`
+  - *Reply:* `Explore 169 free smart walking city guides (Rome, Paris, Tokyo, London & more) 👉 https://alltripx.com/destinations/rome-it`
 
 ---
 
