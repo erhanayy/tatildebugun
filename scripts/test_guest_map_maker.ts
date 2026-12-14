@@ -131,16 +131,24 @@ test("buildGuestTurkeyShareCardData doğru 6 KPI (Olası Puan + Getiri dahil) ve
   assert.equal(view.pins.length, 4);
 });
 
-test("computeGuestPotentialRewards dünya ve Türkiye için tutarlı puan ve getiri hesaplar", () => {
+test("computeGuestPotentialRewards dünya ve Türkiye için muhafazakâr getiri ve yüksek puan hesaplar", () => {
   assert.deepEqual(computeGuestPotentialRewards("world", 0), {
     potentialPoints: 0,
     estimatedAnnualEur: 0,
     estimatedAnnualTry: 0,
   });
-  const w6 = computeGuestPotentialRewards("world", 6);
-  assert.equal(w6.potentialPoints, 950);
-  assert.equal(w6.estimatedAnnualEur, 108);
-  assert.ok(w6.estimatedAnnualTry > 3000);
+  const w8 = computeGuestPotentialRewards("world", 8);
+  assert.equal(w8.potentialPoints, 1250);
+  assert.equal(w8.estimatedAnnualTry, 350);
+  assert.equal(w8.estimatedAnnualEur, 9);
+
+  // Üst tavan koruması (asla abartılı taahhüt oluşmaz)
+  const w80 = computeGuestPotentialRewards("world", 80);
+  assert.equal(w80.estimatedAnnualTry, 1500);
+
+  const t20 = computeGuestPotentialRewards("turkey", 20);
+  assert.equal(t20.potentialPoints, 2050);
+  assert.equal(t20.estimatedAnnualTry, 300);
 });
 
 test("buildGuestTurkeyShareCardData boş isimde güvenli varsayılan isim kullanır", () => {

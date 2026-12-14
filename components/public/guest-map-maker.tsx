@@ -689,12 +689,17 @@ export function GuestMapMaker({
               <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-200/80">
-                    {isEn ? "Est. Travel Cashback / Yr" : "Olası Yıllık Getirin"}
+                    {isEn ? "Est. Reward Pool Share" : "Olası Yıllık Getirin"}
                   </div>
                   <div className="text-lg font-black text-emerald-300 tabular-nums">
                     {isEn
                       ? `~€${potentialRewards.estimatedAnnualEur.toLocaleString("en-US")}`
                       : `~${potentialRewards.estimatedAnnualTry.toLocaleString("tr-TR")} ₺`}
+                  </div>
+                  <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
+                    {isEn
+                      ? "Distributed by point rank"
+                      : "Puan sıralamasına göre tahmini havuz payı"}
                   </div>
                 </div>
                 <Coins className="w-5 h-5 text-emerald-300 shrink-0" />
@@ -983,7 +988,7 @@ export function GuestMapMaker({
 
                     <div className="rounded-2xl bg-emerald-500/12 border border-emerald-400/45 p-3 text-left">
                       <div className="text-[11px] font-extrabold uppercase tracking-wide text-emerald-200">
-                        💸 {isEn ? "Est. Travel Reward" : "Olası Yıllık Getirin"}
+                        💸 {isEn ? "Est. Reward Pool Share" : "Olası Yıllık Getirin"}
                       </div>
                       <div className="text-xl font-black text-emerald-300 tabular-nums mt-0.5">
                         {isEn
@@ -992,8 +997,8 @@ export function GuestMapMaker({
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5">
                         {isEn
-                          ? "Cashback on flights, eSIM & car rentals"
-                          : "Uçuş, eSIM & araç kiralamada geri ödeme"}
+                          ? "Estimated seasonal pool share by point rank"
+                          : "Sezon havuzundan puan sıralamasına göre tahmini pay"}
                       </div>
                     </div>
                   </div>

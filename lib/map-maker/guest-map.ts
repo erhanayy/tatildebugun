@@ -47,14 +47,14 @@ export function computeGuestPotentialRewards(
   if (safeCount === 0) {
     return { potentialPoints: 0, estimatedAnnualEur: 0, estimatedAnnualTry: 0 };
   }
-  // AllTripX puan modeli: canlı check-in +100 P, rota +50 P, ülke/şehir keşif bonusu
+  // AllTripX puan modeli: yüksek ve motive edici başlangıç puanı (8 ülke = +1.250 P)
   const potentialPoints = mode === "world" ? safeCount * 150 + 50 : safeCount * 100 + 50;
-  // Uçuş, eSIM, araç kiralama & tur partnerlerinden tahmini yıllık seyahat getirisi
-  const estimatedAnnualEur =
+  // Muhafazakâr, taahhüt oluşturmayan tahmini yıllık partner geri ödemesi (8 ülke ≈ 350 ₺ / €9)
+  const estimatedAnnualTry =
     mode === "world"
-      ? Math.min(600, Math.max(20, safeCount * 18))
-      : Math.min(350, Math.max(15, safeCount * 8));
-  const estimatedAnnualTry = Math.round((estimatedAnnualEur * 38) / 50) * 50;
+      ? Math.min(1500, Math.max(50, Math.round((safeCount * 43.75) / 25) * 25))
+      : Math.min(750, Math.max(50, Math.round((safeCount * 15) / 25) * 25));
+  const estimatedAnnualEur = Math.max(2, Math.round(estimatedAnnualTry / 38));
   return { potentialPoints, estimatedAnnualEur, estimatedAnnualTry };
 }
 
@@ -685,7 +685,7 @@ export function buildGuestTurkeyShareCardData(
         bg: "rgba(245, 158, 11, 0.14)",
       },
       {
-        label: isEn ? "EST. TRAVEL REWARD / YR" : "💸 OLASI GETİRİ / YIL",
+        label: isEn ? "EST. POOL SHARE · BY RANK" : "💸 OLASI PAY · PUAN SIRASI",
         value: isEn
           ? `~€${rewards.estimatedAnnualEur.toLocaleString("en-US")}`
           : `~${rewards.estimatedAnnualTry.toLocaleString("tr-TR")} ₺`,
@@ -695,8 +695,8 @@ export function buildGuestTurkeyShareCardData(
       },
     ],
     customCtaPrompt: isEn
-      ? "Sign up free on AllTripX to claim your points & travel rewards!"
-      : "Puan ve getiri için AllTripX’e ücretsiz kaydol!",
+      ? "Sign up free — seasonal rewards are shared by point rank!"
+      : "Ücretsiz kaydol — sezon ödülleri puan sıralamasına göre dağılır!",
   };
 }
 
@@ -815,7 +815,7 @@ export function buildGuestWorldShareCardData(
         bg: "rgba(245, 158, 11, 0.14)",
       },
       {
-        label: isEn ? "EST. TRAVEL REWARD / YR" : "💸 OLASI GETİRİ / YIL",
+        label: isEn ? "EST. POOL SHARE · BY RANK" : "💸 OLASI PAY · PUAN SIRASI",
         value: isEn
           ? `~€${rewards.estimatedAnnualEur.toLocaleString("en-US")}`
           : `~${rewards.estimatedAnnualTry.toLocaleString("tr-TR")} ₺`,
@@ -825,8 +825,8 @@ export function buildGuestWorldShareCardData(
       },
     ],
     customCtaPrompt: isEn
-      ? "Sign up free on AllTripX to claim your points & travel rewards!"
-      : "Puan ve getiri için AllTripX’e ücretsiz kaydol!",
+      ? "Sign up free — seasonal rewards are shared by point rank!"
+      : "Ücretsiz kaydol — sezon ödülleri puan sıralamasına göre dağılır!",
   };
 }
 
