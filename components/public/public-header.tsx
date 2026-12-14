@@ -39,6 +39,14 @@ export function PublicHeader({ activePath }: PublicHeaderProps) {
             <Compass className="w-4 h-4 shrink-0" />
             <span>{isEn ? "City Guides" : "Şehir Rehberleri"}</span>
           </Link>
+
+          <Link
+            href={isEn ? "/map-maker?mode=world&lang=en" : "/haritam"}
+            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border bg-emerald-500/15 border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/25 transition-colors min-h-[44px]"
+          >
+            <span>🌍</span>
+            <span>{isEn ? "Free Map Maker" : "Üyeliksiz Haritanı Çıkar"}</span>
+          </Link>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
