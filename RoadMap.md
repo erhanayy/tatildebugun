@@ -125,6 +125,12 @@ Bu bölüm; ortaklıklar, tur operatörü anlaşmaları, sosyal medya marka varl
 - [ ] **Ekip Üyesi Yetkilendirme (Aile / Ortak):** GitHub Collaborator, Search Console, GCP (`Viewer`), YouTube Studio, Facebook Sayfa ve AllTripX `admin` yetkilerinin tanımlanması + paylaşımlı parola kasası (Apple Parolalar / Bitwarden) kurulumu.
 - [ ] **Looker Studio (Google Data Studio) Canlı Pano:** Search Console + trafik + büyüme metriklerini tek ekranda izleyen paylaşılabilir canlı yönetim raporunun kurulması.
 
+### 2.6. Organik Büyüme & Viral Kullanıcı Kazanımı (0 → İlk 1.000 Yabancı Kullanıcı Backlog’u) — 🔥 Aktif
+- [x] **1. Üyeliksiz “20 Saniyede Haritanı Çıkar & Paylaş” Viral Aracı (`/haritam` & `/map-maker`):** Kayıt olmadan Türkiye 81 İl (7 bölge) ve Dünya 175+ Ülke (6 kıta) interaktif SVG haritası, 6 kademeli rütbe, 1080×1920 Story & 1080×1080 Kare PNG indirme, QR kodlu viral döngü ve `/register` dönüştürme köprüsü.
+- [ ] **2. Hazır Seyahat Toplulukları Lansmanı (⏳ Mağaza Onayları Sonrası):** Facebook Türkiye Gezi Grupları (*Interrail Türkiye, Çok Gezenler Kulübü, Gezginler*), Reddit (`r/TravelMaps`, `r/SideProject`, `r/solotravel`, `r/iosapps`, `r/androidapps`), Ekşi Sözlük ve **Product Hunt / Show HN** lansman paketi.
+- [ ] **3. SEO (`v2.13`) Canlıya Alım + İlk 10 Dış Backlink Hamlesi (⏳ Mağaza Onayları Sonrası):** Google Play & App Store mağaza linkleri + Product Hunt, AlternativeTo, Reddit, IndieHackers, Medium/Substack rehber yazıları ile domain otoritesi ve organik Google trafiği hızlandırma.
+- [ ] **4. 500 TL Mikro Gerçeklik Reklam Testi (⏳ Mağaza Onayları Sonrası, Opsiyonel):** Animasyon yerine gerçek elde telefonla 10 saniyede Türkiye haritası boyama videosu ile 3 günlük Meta/Google App maliyet testi (CPI ölçümü).
+
 ---
 
 ## 📊 Master Özet Tablosu
@@ -140,3 +146,4 @@ Bu bölüm; ortaklıklar, tur operatörü anlaşmaları, sosyal medya marka varl
 | **2. İş Geliştirme** | Faz 2.1: **Prontotour Stratejik İş Birliği** (Affiliate + Tur Yolcusu + Lig Sponsorluğu) | 🎯 **Play + `v2.13` Sonrası** |
 | **2. İş Geliştirme** | Faz 2.3–2.4: AdSense · Yeni Partnerler · Hediye Çeki API · Mikro-Influencer Elçiler | 📝 **Planlandı** |
 | **2. İş Geliştirme** | Faz 2.5: Ekip Yetkilendirme (`NewEmployee.md`) & Looker Studio Canlı Pano | 🔥 **Aktif** |
+| **2. İş Geliştirme** | Faz 2.6: Organik Büyüme & Viral Kazanım (1: `/haritam` ✅ · 2–4: Topluluklar, Backlink, 500 TL Test ⏳) | 🔥 **Aktif** |

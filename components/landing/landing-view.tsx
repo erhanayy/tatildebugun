@@ -184,6 +184,14 @@ export function LandingView({ cities = [], featuredTravelers = [] }: LandingView
                 </span>
               </div>
             </Link>
+
+            <Link
+              href={isEn ? "/map-maker?mode=world&lang=en" : "/haritam"}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold min-h-[44px] transition-colors"
+            >
+              <Globe2 className="w-4 h-4 text-emerald-300 shrink-0" />
+              <span>{isEn ? "Free Map Maker" : "Üyeliksiz Haritanı Çıkar"}</span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -325,6 +333,22 @@ export function LandingView({ cities = [], featuredTravelers = [] }: LandingView
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>{isEn ? "Pin My Map (+10 pts)" : "Haritama Pin Ekle (+10 P)"}</span>
           </button>
+        </div>
+
+        {/* Üyeliksiz 20 Saniyede Viral Harita Yapıcı Hızlı Giriş Bandı */}
+        <div className="max-w-2xl mx-auto pt-1 flex flex-wrap items-center justify-center gap-2">
+          <Link
+            href={isEn ? "/map-maker?mode=world&lang=en" : "/haritam"}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-extrabold min-h-[44px] shadow-md shadow-emerald-950/40 transition-all"
+          >
+            <span>🌍</span>
+            <span>
+              {isEn
+                ? "No Sign-Up: Build Your World & Turkey Map Story Card in 20s"
+                : "Üyeliksiz: 20 Saniyede Dünya & 81 İl Haritanı Çıkar · Puan & Getirini Gör"}
+            </span>
+            <ArrowRight className="w-4 h-4 text-emerald-300 shrink-0" />
+          </Link>
         </div>
       </section>
 

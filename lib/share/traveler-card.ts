@@ -43,6 +43,22 @@ export interface TravelerShareCardData {
   pinCoords: ShareCardPin[];
   visitedCountriesSummary?: VisitedCountrySummary[];
   seasonYear?: number;
+  /** İsteğe bağlı özel paylaşım linki / QR hedefi (ör. üyeliksiz /haritam viral kartları) */
+  customShareUrl?: {
+    displayUrl: string;
+    fullUrl: string;
+    isPersonalMap?: boolean;
+  };
+  /** İsteğe bağlı özel 4'lü KPI kutuları (ör. üyeliksiz harita modunda Bölge / Kalan İl) */
+  customKpis?: Array<{
+    label: string;
+    value: string;
+    color: string;
+    border: string;
+    bg: string;
+  }>;
+  /** İsteğe bağlı özel alt meydan okuma metni */
+  customCtaPrompt?: string;
 }
 
 /** ISO_A2 -> Array of polygon outer rings ([lng, lat][]) */
@@ -90,8 +106,15 @@ export function buildSafeCardDisplayName(
  * Yalnızca `mapPrivacy === "public"` ve `@username` tanımlıysa kişisel harita linkini döndürür.
  */
 export function buildSafeCardShareUrl(
-  data: Pick<TravelerShareCardData, "username" | "mapPrivacy">
+  data: Pick<TravelerShareCardData, "username" | "mapPrivacy" | "customShareUrl">
 ): { displayUrl: string; fullUrl: string; isPersonalMap: boolean } {
+  if (data.customShareUrl?.displayUrl && data.customShareUrl?.fullUrl) {
+    return {
+      displayUrl: data.customShareUrl.displayUrl,
+      fullUrl: data.customShareUrl.fullUrl,
+      isPersonalMap: Boolean(data.customShareUrl.isPersonalMap),
+    };
+  }
   const cleanUser = data.username?.trim().replace(/^@/, "") || "";
   if (data.mapPrivacy === "public" && cleanUser) {
     return {
@@ -421,16 +444,18 @@ export function resolveScopedCardView(
       mapLabel: `${flag} ${countryName.toLocaleUpperCase(isEn ? "en-US" : "tr-TR")} ${
         isEn ? "ROUTE MAP" : "GEZİ HARİTASI"
       }`,
-      kpis,
+      kpis: data.customKpis && data.customKpis.length > 0 ? data.customKpis : kpis,
       chipsTitle: isEn ? "EXPLORED CITIES" : "GEZİLEN ŞEHİRLER",
       chips: cities.slice(0, 6).map((c) => `📍 ${c}`),
-      ctaPrompt: isTurkey
-        ? isEn
-          ? "How many of Turkey's 81 provinces have you explored?"
-          : "Sen Türkiye'nin 81 ilinden kaçını gezdin?"
-        : isEn
-          ? `How many cities in ${countryName} have you explored?`
-          : `Sen ${countryName} içinde kaç şehir gezdin?`,
+      ctaPrompt:
+        data.customCtaPrompt ||
+        (isTurkey
+          ? isEn
+            ? "How many of Turkey's 81 provinces have you explored?"
+            : "Sen Türkiye'nin 81 ilinden kaçını gezdin?"
+          : isEn
+            ? `How many cities in ${countryName} have you explored?`
+            : `Sen ${countryName} içinde kaç şehir gezdin?`),
       shareCaption: isTurkey
         ? isEn
           ? `My AllTripX Turkey Map 🇹🇷 ${cityCount}/81 Provinces (${turkeyPct}%) · ${totalDays} Days — ${shareUrl.fullUrl}`
@@ -538,50 +563,55 @@ export function resolveScopedCardView(
     starsText,
     coveragePillText: isEn ? `${worldPct}% of World` : `Dünyanın %${worldPct}'i`,
     mapLabel: isEn ? "MY EXPLORED WORLD" : "KEŞFETTİĞİM DÜNYA",
-    kpis: [
-      {
-        label: isEn ? "COUNTRIES" : "ÜLKE",
-        value: data.countryCount.toLocaleString(numLocale),
-        color: "#22d3ee",
-        border: "rgba(34, 211, 238, 0.35)",
-        bg: "rgba(6, 182, 212, 0.08)",
-      },
-      {
-        label: isEn ? "CITIES" : "ŞEHİR",
-        value: data.cityCount.toLocaleString(numLocale),
-        color: "#34d399",
-        border: "rgba(52, 211, 153, 0.35)",
-        bg: "rgba(16, 185, 129, 0.08)",
-      },
-      {
-        label:
-          data.poiCount > 0
-            ? isEn
-              ? "LANDMARKS"
-              : "MEKAN"
-            : isEn
-              ? "TRAVEL DAYS"
-              : "SEYAHAT GÜNÜ",
-        value: (data.poiCount > 0 ? data.poiCount : data.totalDays).toLocaleString(numLocale),
-        color: "#a78bfa",
-        border: "rgba(167, 139, 250, 0.35)",
-        bg: "rgba(139, 92, 246, 0.08)",
-      },
-      {
-        label: isEn ? "EXPLORER PTS" : "GEZGİN PUANI",
-        value: data.score.toLocaleString(numLocale),
-        color: "#fbbf24",
-        border: "rgba(251, 191, 36, 0.35)",
-        bg: "rgba(245, 158, 11, 0.08)",
-      },
-    ],
+    kpis:
+      data.customKpis && data.customKpis.length > 0
+        ? data.customKpis
+        : [
+            {
+              label: isEn ? "COUNTRIES" : "ÜLKE",
+              value: data.countryCount.toLocaleString(numLocale),
+              color: "#22d3ee",
+              border: "rgba(34, 211, 238, 0.35)",
+              bg: "rgba(6, 182, 212, 0.08)",
+            },
+            {
+              label: isEn ? "CITIES" : "ŞEHİR",
+              value: data.cityCount.toLocaleString(numLocale),
+              color: "#34d399",
+              border: "rgba(52, 211, 153, 0.35)",
+              bg: "rgba(16, 185, 129, 0.08)",
+            },
+            {
+              label:
+                data.poiCount > 0
+                  ? isEn
+                    ? "LANDMARKS"
+                    : "MEKAN"
+                  : isEn
+                    ? "TRAVEL DAYS"
+                    : "SEYAHAT GÜNÜ",
+              value: (data.poiCount > 0 ? data.poiCount : data.totalDays).toLocaleString(numLocale),
+              color: "#a78bfa",
+              border: "rgba(167, 139, 250, 0.35)",
+              bg: "rgba(139, 92, 246, 0.08)",
+            },
+            {
+              label: isEn ? "EXPLORER PTS" : "GEZGİN PUANI",
+              value: data.score.toLocaleString(numLocale),
+              color: "#fbbf24",
+              border: "rgba(251, 191, 36, 0.35)",
+              bg: "rgba(245, 158, 11, 0.08)",
+            },
+          ],
     chipsTitle: isEn ? "TOP DESTINATIONS" : "EN ÇOK GEZİLENLER",
     chips: data.topCountries
       .slice(0, 5)
       .map((c) => `${countryCodeToFlagEmoji(c.countryCode)} ${c.countryName}`),
-    ctaPrompt: isEn
-      ? "How many countries have you explored?"
-      : "Sen kaç ülke gezdin? Dünyanı haritala & yarış!",
+    ctaPrompt:
+      data.customCtaPrompt ||
+      (isEn
+        ? "How many countries have you explored?"
+        : "Sen kaç ülke gezdin? Dünyanı haritala & yarış!"),
     shareCaption: isEn
       ? `My AllTripX Traveler Card 🌍 ${data.countryCount} Countries · ${data.cityCount} Cities · ${data.score.toLocaleString("en-US")} pts — ${shareUrl.fullUrl}`
       : `AllTripX Gezgin Karnem 🌍 ${data.countryCount} Ülke · ${data.cityCount} Şehir · ${data.score.toLocaleString("tr-TR")} Puan — ${shareUrl.fullUrl}`,
@@ -1074,44 +1104,49 @@ export function renderTravelerShareCardCanvas(
   ctx.restore();
   cursorY += mapH + (isStory ? 40 : 22);
 
-  // 6. KPI Kartları
+  // 6. KPI Kartları (4 standart veya 6 kart: 4 temel + 2 Olası Puan & Olası Getiri kutusu)
   if (isStory) {
-    const gap = 24;
+    const hasSix = view.kpis.length > 4;
+    const gap = hasSix ? 18 : 24;
     const cardW = (contentW - gap) / 2;
-    const cardH = 192;
+    const cardH = hasSix ? 138 : 192;
     view.kpis.forEach((k, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const cx = padX + col * (cardW + gap);
       const cy = cursorY + row * (cardH + gap);
 
-      drawRoundedRect(ctx, cx, cy, cardW, cardH, 30);
+      drawRoundedRect(ctx, cx, cy, cardW, cardH, hasSix ? 24 : 30);
       ctx.fillStyle = k.bg;
       ctx.fill();
       ctx.strokeStyle = k.border;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = hasSix && idx >= 4 ? 2.6 : 2;
       ctx.stroke();
 
       ctx.fillStyle = k.color;
-      ctx.font = `900 68px ${fontSans}`;
+      ctx.font = `900 ${hasSix ? 48 : 68}px ${fontSans}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(k.value, cx + cardW / 2, cy + 82);
+      ctx.fillText(k.value, cx + cardW / 2, cy + (hasSix ? 55 : 82), cardW - 28);
 
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = `800 21px ${fontSans}`;
-      ctx.fillText(k.label, cx + cardW / 2, cy + 146);
+      ctx.fillStyle = hasSix && idx >= 4 ? "#f8fafc" : "#cbd5e1";
+      ctx.font = `800 ${hasSix ? 18 : 21}px ${fontSans}`;
+      ctx.fillText(k.label, cx + cardW / 2, cy + (hasSix ? 105 : 146), cardW - 24);
     });
-    cursorY += cardH * 2 + gap + 40;
+    const rowsCount = Math.ceil(view.kpis.length / 2);
+    cursorY += cardH * rowsCount + gap * (rowsCount - 1) + (hasSix ? 22 : 40);
   } else {
-    const gap = 18;
+    const hasSix = view.kpis.length > 4;
+    const topKpis = view.kpis.slice(0, 4);
+    const extraKpis = hasSix ? view.kpis.slice(4, 6) : [];
+    const gap = 16;
     const cardW = (contentW - gap * 3) / 4;
-    const cardH = 148;
-    view.kpis.forEach((k, idx) => {
+    const cardH = hasSix ? 96 : 148;
+    topKpis.forEach((k, idx) => {
       const cx = padX + idx * (cardW + gap);
       const cy = cursorY;
 
-      drawRoundedRect(ctx, cx, cy, cardW, cardH, 24);
+      drawRoundedRect(ctx, cx, cy, cardW, cardH, hasSix ? 18 : 24);
       ctx.fillStyle = k.bg;
       ctx.fill();
       ctx.strokeStyle = k.border;
@@ -1119,20 +1154,48 @@ export function renderTravelerShareCardCanvas(
       ctx.stroke();
 
       ctx.fillStyle = k.color;
-      ctx.font = `900 46px ${fontSans}`;
+      ctx.font = `900 ${hasSix ? 34 : 46}px ${fontSans}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(k.value, cx + cardW / 2, cy + 60);
+      ctx.fillText(k.value, cx + cardW / 2, cy + (hasSix ? 37 : 60), cardW - 18);
 
       ctx.fillStyle = "#cbd5e1";
-      ctx.font = `800 16px ${fontSans}`;
-      ctx.fillText(k.label, cx + cardW / 2, cy + 114);
+      ctx.font = `800 ${hasSix ? 13 : 16}px ${fontSans}`;
+      ctx.fillText(k.label, cx + cardW / 2, cy + (hasSix ? 73 : 114), cardW - 16);
     });
-    cursorY += cardH + 24;
+    cursorY += cardH + (hasSix ? 12 : 24);
+
+    if (extraKpis.length > 0) {
+      const exGap = 16;
+      const exW = (contentW - exGap) / 2;
+      const exH = 74;
+      extraKpis.forEach((k, idx) => {
+        const cx = padX + idx * (exW + exGap);
+        const cy = cursorY;
+
+        drawRoundedRect(ctx, cx, cy, exW, exH, 20);
+        ctx.fillStyle = k.bg;
+        ctx.fill();
+        ctx.strokeStyle = k.border;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.fillStyle = k.color;
+        ctx.font = `900 30px ${fontSans}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(k.value, cx + exW / 2, cy + 28, exW - 24);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = `800 13px ${fontSans}`;
+        ctx.fillText(k.label, cx + exW / 2, cy + 56, exW - 20);
+      });
+      cursorY += exH + 14;
+    }
   }
 
   // 7. Ülke / Şehir Çipleri
-  if (view.chips.length > 0) {
+  if (view.chips.length > 0 && (isStory || view.kpis.length <= 4)) {
     if (isStory) {
       ctx.fillStyle = "#94a3b8";
       ctx.font = `800 20px ${fontSans}`;
